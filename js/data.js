@@ -1,0 +1,419 @@
+// ══ CHARACTERS (19 total) ══
+const CHARS=[
+  {id:'vex',   name:'Vex',       color:'#4af',icon:'◉',coop:false,
+   desc:'L\'avventuriero classico. Statistiche bilanciate, nessun punto debole.',
+   guide:'Ottimo per imparare il gioco. Usa gli item per specializzarti. Il dash ti salva nei momenti difficili.',
+   stats:{hp:100,spd:185,dmg:12,fr:0.18},passive:'Nessuno',pdesc:'Nessun bonus speciale.',shoot:'std'},
+  {id:'bryn',  name:'Bryn',      color:'#f8a',icon:'♡',coop:false,
+   desc:'Robusta e tenace. Tanti HP, lenta, cura bonus dai cuori.',
+   guide:'Avanza lentamente ma incassa tutto. Priorità agli item curativi e +MaxHP. Il dash compensa la bassa velocità.',
+   stats:{hp:160,spd:145,dmg:9,fr:0.23},passive:'Golosa',pdesc:'Cuori danno +15HP extra.',shoot:'std'},
+  {id:'kael',  name:'Kael',      color:'#f84',icon:'◆',coop:false,
+   desc:'Pistolero letale. Pochissimi HP, danno altissimo, drop di rarità aumentata.',
+   guide:'Gioca aggressivo: entra, spara, esci. Usa il dash spesso. Con Kael ogni item è più raro: sfruttalo.',
+   stats:{hp:58,spd:202,dmg:22,fr:0.11},passive:'Fortuna',pdesc:'Drop rarity +1 tier.',shoot:'std'},
+  {id:'zara',  name:'Zara',      color:'#88f',icon:'☆',coop:false,
+   desc:'Velocissima e velenosa. Fragilissima, ma i suoi proiettili avvelenano sempre.',
+   guide:'Kita e scappa. Il veleno fa il lavoro: spara e poi mantieni distanza. Item di velocità la rendono inarrestabile.',
+   stats:{hp:55,spd:235,dmg:7,fr:0.14},passive:'Malefico',pdesc:'Proiettili sempre velenosi.',shoot:'std'},
+  {id:'rex',   name:'Rex',       color:'#f44',icon:'⬡',coop:false,
+   desc:'Tank demolente. Lentissimo, enorme, ogni proiettile esplode per default.',
+   guide:'Spara nell\'area e lascia che le esplosioni facciano i danni. Item di velocità sono essenziali. Evita le stanze strette.',
+   stats:{hp:210,spd:112,dmg:15,fr:0.32},passive:'Esplosivo',pdesc:'Ogni proiettile esplode.',shoot:'std'},
+  {id:'mira',  name:'Mira',      color:'#4f4',icon:'◎',coop:false,
+   desc:'Cecchina silenziosa. Proiettile unico penetrante, ricarica lenta, danno enorme.',
+   guide:'Allinea i nemici prima di sparare: un colpo può colpire 4-5 nemici. Con +DMG items diventa devastante.',
+   stats:{hp:78,spd:170,dmg:40,fr:0.60},passive:'Piercing',pdesc:'Proiettili attraversano tutto.',shoot:'pierce'},
+  {id:'echo',  name:'Echo',      color:'#fa8',icon:'≋',coop:false,
+   desc:'Bersagliere acustico. Spara a ventaglio, proiettili rimbalzano sulle pareti.',
+   guide:'In stanze chiuse è devastante: i rimbalzi moltiplicano i danni. Posizionati agli angoli.',
+   stats:{hp:88,spd:178,dmg:9,fr:0.21},passive:'Risonanza',pdesc:'Bullet rimbalzano sulle pareti.',shoot:'fan'},
+  {id:'shade', name:'Shade',     color:'#aaf',icon:'◈',coop:false,
+   desc:'Incorporeo e sfuggente. Il dash attraversa letteralmente i muri.',
+   guide:'Usa il dash per uscire da situazioni disperate. Puoi raggiungere item o porte attraverso le pareti.',
+   stats:{hp:70,spd:198,dmg:11,fr:0.17},passive:'Fase',pdesc:'Dash ignora i muri.',shoot:'std'},
+  {id:'finn',  name:'Finn',      color:'#4fc',icon:'∿',coop:false,
+   desc:'Bersagliere rimbalzante. Bullet rimbalzano 2 volte di default.',
+   guide:'Punta alle pareti per colpire i nemici da angoli inaspettati. In stanze piccole è fortissimo.',
+   stats:{hp:84,spd:182,dmg:10,fr:0.20},passive:'Rimbalzo',pdesc:'Bullet rimbalzano 2 volte.',shoot:'bounce'},
+  {id:'vael',  name:'Vael',      color:'#c8f',icon:'∞',coop:false,
+   desc:'Maga caotica. Proiettili cercanti che inseguono i nemici automaticamente.',
+   guide:'Non devi mirare: spara e muoviti. Ottima con item di fuoco rapido. Difficile da usare male.',
+   stats:{hp:74,spd:155,dmg:13,fr:0.23},passive:'Inseguimento',pdesc:'Proiettili inseguono i nemici.',shoot:'homing'},
+  {id:'torr',  name:'Torr',      color:'#ff4',icon:'⚡',coop:false,
+   desc:'Conduttore elettrico. Proiettili veloci, si divide in 3 all\'impatto.',
+   guide:'Spara in mezzo ai gruppi: ogni bullet si divide in 3. Con fan shot o double diventa chaos totale.',
+   stats:{hp:80,spd:188,dmg:8,fr:0.16},passive:'Scarica',pdesc:'Bullet si dividono in 3 all\'impatto.',shoot:'std'},
+  {id:'omen',  name:'Omen',      color:'#f0f',icon:'⊛',coop:false,
+   desc:'Profeta oscuro. Lento, bullet con aura danno nel tempo ai nemici vicini.',
+   guide:'I bullet lasciano un\'aura di danno: usali per creare zone pericolose. Ottimo contro boss fermi.',
+   stats:{hp:95,spd:158,dmg:11,fr:0.19},passive:'Presagio',pdesc:'Bullet emettono aura danno.',shoot:'std'},
+  {id:'dust',  name:'Dust',      color:'#cca',icon:'≈',coop:false,
+   desc:'Vagabondo del deserto. Spara polvere: bullet lenti ma avvelenano E bruciano.',
+   guide:'I tuoi bullet sono lenti ma applicano due stati. Eccellente contro tank e boss.',
+   stats:{hp:92,spd:172,dmg:9,fr:0.20},passive:'Tossico',pdesc:'Bullet avvelenano e bruciano.',shoot:'std'},
+  {id:'nyx',   name:'Nyx',       color:'#80f',icon:'☽',coop:false,
+   desc:'Furtiva notturna. Invisibile durante il dash, bullet teleportano un nemico casuale.',
+   guide:'Usa il dash per sfuggire: diventi invisibile. I tuoi bullet sono deboli ma disorientano i nemici.',
+   stats:{hp:68,spd:210,dmg:9,fr:0.18},passive:'Ombra',pdesc:'Dash rende invisibili per 0.5s.',shoot:'std'},
+  {id:'bulk',  name:'Bulk',      color:'#a64',icon:'⊞',coop:false,
+   desc:'Colosso bruto. HP massimi altissimi, spara tre proiettili lenti e pesanti.',
+   guide:'Incassa colpi, spara lento ma pesante. Con item di danno diventa un carrarmato.',
+   stats:{hp:250,spd:105,dmg:18,fr:0.35},passive:'Corazza',pdesc:'Danni ricevuti ridotti del 20%.',shoot:'triple'},
+  {id:'spark', name:'Spark',     color:'#ff8',icon:'*',coop:false,
+   desc:'Frenetico. Spara molto veloce ma con danno bassissimo. Overflow di bullet.',
+   guide:'Tieni premuto e inondi la stanza. Item di danno sono priorità assoluta. Eccellente contro gruppi.',
+   stats:{hp:72,spd:195,dmg:5,fr:0.07},passive:'Pioggia',pdesc:'Fire rate estremo.',shoot:'std'},
+  {id:'grave', name:'Grave',     color:'#888',icon:'☠',coop:false,
+   desc:'Non morto. Inizia con 1 HP ma il 30% dei danni ricevuti si converte in danno.',
+   guide:'Sei quasi morto dall\'inizio. Ogni volta che incassi colpi diventi più forte. Ottieni subito un item cuore.',
+   stats:{hp:1,spd:180,dmg:14,fr:0.18},passive:'Risorto',pdesc:'30% danni ricevuti → bonus DMG.',shoot:'std'},
+  {id:'lyra',  name:'Lyra',      color:'#f48',icon:'♪',coop:false,
+   desc:'Bardessa magica. Bullet orbitano attorno a lei prima di partire.',
+   guide:'I bullet girano attorno a te: usali come scudo temporaneo. Con multishot è devastante.',
+   stats:{hp:85,spd:178,dmg:12,fr:0.20},passive:'Melodia',pdesc:'Bullet orbitano 0.3s prima di partire.',shoot:'orbit'},
+  {id:'gale',  name:'Gale',      color:'#8f8',icon:'≈',coop:false,
+   desc:'Mago del vento. Estremamente veloce, bassa salute, proiettili veloci.',
+   guide:'Sfrutta la mobilità per schivare tutto. I tuoi proiettili sono molto rapidi.',
+   stats:{hp:60,spd:240,dmg:10,fr:0.15},passive:'Zefiro',pdesc:'Altissima velocità base.',shoot:'std'},
+  {id:'terra', name:'Terra',     color:'#864',icon:'▤',coop:false,
+   desc:'Golem di pietra. Lentissimo, salute immensa, danni base ridotti.',
+   guide:'Sei un carrarmato inarrestabile. Non puoi schivare molto, incassa i colpi.',
+   stats:{hp:300,spd:90,dmg:8,fr:0.12},passive:'Roccia',pdesc:'Salute estrema.',shoot:'std'},
+  {id:'pyro',  name:'Pyro',      color:'#f60',icon:'🔥',coop:false,
+   desc:'Piromane folle. I suoi proiettili applicano sempre bruciatura.',
+   guide:'Appicca il fuoco e ritirati. Ottimo contro gruppi e boss. Molto fragile.',
+   stats:{hp:65,spd:180,dmg:9,fr:0.16},passive:'Incendiario',pdesc:'Proiettili infuocati.',shoot:'std'},
+  {id:'frost', name:'Frost',     color:'#8ff',icon:'❄',coop:false,
+   desc:'Regina del gelo. I proiettili rallentano i nemici congelandoli.',
+   guide:'Congela i nemici per avere il pieno controllo della stanza.',
+   stats:{hp:75,spd:160,dmg:10,fr:0.18},passive:'Permafrost',pdesc:'Proiettili congelanti.',shoot:'std'},
+  {id:'luna',  name:'Luna',      color:'#eef',icon:'☽',coop:false,
+   desc:'Sacerdotessa della notte. Molto debole, ma ruba vita ai nemici.',
+   guide:'Sfrutta il vampirismo naturale per sopravvivere.',
+   stats:{hp:55,spd:170,dmg:11,fr:0.18},passive:'Preghiera',pdesc:'Ruba HP per kill.',shoot:'std'},
+  {id:'sol',   name:'Sol',       color:'#ff0',icon:'☀',coop:false,
+   desc:'Paladino radioso. Resistente, inizia con un\'aura e una barriera.',
+   guide:'La presenza brucia i deboli e hai uno scudo iniziale.',
+   stats:{hp:120,spd:150,dmg:15,fr:0.25},passive:'Aura Luce',pdesc:'Aura danno e barriera.',shoot:'std'},
+  {id:'jester',name:'Jester',    color:'#f0f',icon:'🃏',coop:false,
+   desc:'Caos fatto persona. Statistiche mediocri ma parte con un item raro.',
+   guide:'Spera nella fortuna. Ogni partita è unica.',
+   stats:{hp:80,spd:165,dmg:10,fr:0.18},passive:'Azzardo',pdesc:'Item raro gratis all\'inizio.',shoot:'std'},
+  {id:'ninja', name:'Ninja',     color:'#aaa',icon:'⚔',coop:false,
+   desc:'Maestro d\'armi. Spara a ventaglio cortissimo, ma estremamente rapido.',
+   guide:'Avvicinati tantissimo per colpire, danno colossale al secondo.',
+   stats:{hp:50,spd:220,dmg:7,fr:0.08},passive:'Lame corte',pdesc:'Gittata minima, fuoco rapido.',shoot:'fan'},
+  {id:'sniper',name:'Sniper',    color:'#4a4',icon:'⌖',coop:false,
+   desc:'Tiratore scelto. Danno enorme, colpi penetranti ma ricarica lenta.',
+   guide:'Allinea i nemici. I tuoi colpi viaggiano velocissimi e trapassano.',
+   stats:{hp:70,spd:180,dmg:45,fr:0.70},passive:'Occhio di falco',pdesc:'Colpi penetranti velocissimi.',shoot:'pierce'},
+  {id:'mech',  name:'Mech',      color:'#ccc',icon:'⚙',coop:false,
+   desc:'Colosso meccanico. Corazzato e lancia missili esplosivi.',
+   guide:'Punta sulle esplosioni ad area. Perfetto per ripulire stanze affollate.',
+   stats:{hp:150,spd:120,dmg:14,fr:0.30},passive:'Missili',pdesc:'Proiettili esplosivi.',shoot:'std'},
+  {id:'duo',   name:'Eos & Nox', color:'#ff8',icon:'⊕',coop:true,
+   desc:'CO-OP: due anime, un\'unica run. WASD+Shift = Eos | Frecce+Enter = Nox.',
+   guide:'Coordinatevi: Eos mira col mouse, Nox insegue automaticamente. Condividete gli item strategicamente.',
+   stats:{hp:80,spd:175,dmg:10,fr:0.17},passive:'Dualità',pdesc:'Due personaggi controllati separatamente.',shoot:'std'},
+];
+
+// ══ FLOORS (10 total) ══
+const FLOORS=[
+  {name:'Caverna',    color:'#8a6a3a',wc:'#3a2810',fc:'#181008',gc:'#1e1610',bossId:'slime'},
+  {name:'Cripta',     color:'#6a7a9a',wc:'#1a2230',fc:'#0e1018',gc:'#121620',bossId:'knight'},
+  {name:'Inferno',    color:'#c04020',wc:'#3a0800',fc:'#180400',gc:'#200800',bossId:'demon'},
+  {name:'Abisso',     color:'#4040c0',wc:'#080820',fc:'#040412',gc:'#08081a',bossId:'void'},
+  {name:'Santuario',  color:'#c0c040',wc:'#2a2800',fc:'#181400',gc:'#201c00',bossId:'angel'},
+  {name:'Caos',       color:'#e040e0',wc:'#280028',fc:'#100010',gc:'#180018',bossId:'chaos'},
+  {name:'Macchina',   color:'#40c0c0',wc:'#003030',fc:'#001818',gc:'#002020',bossId:'machine'},
+  {name:'Sangue',     color:'#c00020',wc:'#2a0008',fc:'#120004',gc:'#1a0008',bossId:'blood'},
+  {name:'Eterno',     color:'#8080ff',wc:'#101030',fc:'#080818',gc:'#0c0c22',bossId:'eternal'},
+  {name:'Oblio',      color:'#aaaaaa',wc:'#111111',fc:'#080808',gc:'#0e0e0e',bossId:'oblivion'},
+  {name:'Giungla',    color:'#20c020',wc:'#083008',fc:'#041804',gc:'#082008',bossId:'golem'},
+  {name:'Palude',     color:'#408040',wc:'#102010',fc:'#081008',gc:'#0c180c',bossId:'serpent'},
+  {name:'Deserto',    color:'#c0c020',wc:'#303008',fc:'#181804',gc:'#202008',bossId:'dragon'},
+  {name:'Ghiacciaio', color:'#80ffff',wc:'#103030',fc:'#081818',gc:'#0c2020',bossId:'titan'},
+  {name:'Vulcano',    color:'#ff4000',wc:'#401000',fc:'#200800',gc:'#300c00',bossId:'dragon'},
+  {name:'Rovine',     color:'#808080',wc:'#202020',fc:'#101010',gc:'#181818',bossId:'golem'},
+  {name:'Cielo',      color:'#ffffff',wc:'#404040',fc:'#202020',gc:'#303030',bossId:'chimera'},
+  {name:'Città',      color:'#404080',wc:'#101020',fc:'#080810',gc:'#0c0c18',bossId:'mechboss'},
+  {name:'Fabbrica',   color:'#808040',wc:'#202010',fc:'#101008',gc:'#18180c',bossId:'mechboss'},
+  {name:'Cimitero',   color:'#400040',wc:'#100010',fc:'#080008',gc:'#0c000c',bossId:'lich'},
+  {name:'Nido',       color:'#c04080',wc:'#301020',fc:'#180810',gc:'#200c18',bossId:'spider'},
+  {name:'Prigione',   color:'#606060',wc:'#181818',fc:'#0c0c0c',gc:'#121212',bossId:'warden'},
+  {name:'Oasi',       color:'#40c0ff',wc:'#103040',fc:'#081820',gc:'#0c2030',bossId:'serpent'},
+  {name:'Miniere',    color:'#604020',wc:'#181008',fc:'#0c0804',gc:'#120c06',bossId:'golem'},
+  {name:'Torre',      color:'#a0a0ff',wc:'#282840',fc:'#141420',gc:'#1e1e30',bossId:'titan'},
+  {name:'Sogno',      color:'#ff80ff',wc:'#402040',fc:'#201020',gc:'#301830',bossId:'phantom'},
+  {name:'Incubo',     color:'#800000',wc:'#200000',fc:'#100000',gc:'#180000',bossId:'lich'},
+  {name:'Limbo',      color:'#aaaaaa',wc:'#222222',fc:'#111111',gc:'#1a1a1a',bossId:'phantom'},
+  {name:'Astrale',    color:'#4040ff',wc:'#101040',fc:'#080820',gc:'#0c0c30',bossId:'omega'},
+  {name:'Nucleo',     color:'#ff0000',wc:'#400000',fc:'#200000',gc:'#300000',bossId:'omega'},
+];
+function getFloor(fi){return FLOORS[Math.min(fi,FLOORS.length-1)];}
+
+// ══ RARITY ══
+const RARITY={
+  common:   {label:'Comune',     color:'#aaa',glow:'#666'},
+  rare:     {label:'Raro',       color:'#4af',glow:'#29f'},
+  legendary:{label:'Leggendario',color:'#fa0',glow:'#f80'},
+  cursed:   {label:'Maledetto',  color:'#c0f',glow:'#80a'},
+};
+function rollRarity(bias=0){const r=Math.random();if(r<0.04+bias*0.08)return'cursed';if(r<0.10+bias*0.1)return'legendary';if(r<0.38+bias*0.15)return'rare';return'common';}
+
+// ══ ITEMS ══
+const ITEMS=[
+  {id:'heart',   name:'Cuore',          icon:'♥',color:'#e44',rar:'common',   desc:'+30 HP.',               price:14,stack:true, apply:p=>{p.hp=Math.min(p.hp+30,p.maxHp);}},
+  {id:'boot',    name:'Stivali',        icon:'⊞',color:'#8f8',rar:'common',   desc:'+20 velocità.',         price:14,stack:true, apply:p=>{p.spd+=20;}},
+  {id:'ring',    name:'Anello',         icon:'◎',color:'#c8f',rar:'common',   desc:'Fuoco più rapido.',     price:16,stack:true, apply:p=>{p.fr=Math.max(0.07,p.fr-0.022);}},
+  {id:'bomb',    name:'Bomba',          icon:'✦',color:'#f64',rar:'common',   desc:'+10 DMG, -8 HP.',       price:10,stack:false,apply:p=>{p.dmg+=10;p.hp=Math.max(1,p.hp-8);}},
+  {id:'pill',    name:'Pillola',        icon:'○',color:'#faa',rar:'common',   desc:'Recupera 22 HP.',       price:12,stack:false,apply:p=>{p.hp=Math.min(p.hp+22,p.maxHp);}},
+  {id:'bag',     name:'Borsa monete',   icon:'◉',color:'#fd0',rar:'common',   desc:'+12 monete.',           price:8, stack:true, apply:p=>{p.coins+=12;}},
+  {id:'rope',    name:'Corda',          icon:'~',color:'#a84',rar:'common',   desc:'Dash CD -0.12.',        price:14,stack:true, apply:p=>{p.dashMaxCd=Math.max(0.35,p.dashMaxCd-0.12);}},
+  {id:'nail',    name:'Chiodo',         icon:'†',color:'#888',rar:'common',   desc:'+5 DMG.',               price:10,stack:true, apply:p=>{p.dmg+=5;}},
+  {id:'bandage', name:'Benda',          icon:'✚',color:'#fcc',rar:'common',   desc:'+15 MaxHP.',            price:13,stack:true, apply:p=>{p.maxHp+=15;p.hp=Math.min(p.hp+15,p.maxHp);}},
+  {id:'lens',    name:'Lente',          icon:'⊙',color:'#adf',rar:'common',   desc:'+10% vel bullet.',      price:12,stack:true, apply:p=>{p.bspd=Math.min(2.5,(p.bspd||1)+0.12);}},
+  {id:'gloves',  name:'Guanti',         icon:'◻',color:'#dca',rar:'common',   desc:'+6 DMG, +8 vel.',       price:13,stack:true, apply:p=>{p.dmg+=6;p.spd+=8;}},
+  {id:'coal',    name:'Carbone',        icon:'■',color:'#444',rar:'common',   desc:'+6 DMG.',               price:9, stack:true, apply:p=>{p.dmg+=6;}},
+  {id:'sponge',  name:'Spugna',         icon:'▪',color:'#fa8',rar:'common',   desc:'+10 MaxHP.',            price:11,stack:true, apply:p=>{p.maxHp+=10;p.hp=Math.min(p.hp+10,p.maxHp);}},
+  {id:'vial',    name:'Fialetta',       icon:'!',color:'#f6f',rar:'common',   desc:'Recupera 15 HP.',       price:11,stack:false,apply:p=>{p.hp=Math.min(p.hp+15,p.maxHp);}},
+  {id:'tooth',   name:'Dente',          icon:'U',color:'#eed',rar:'common',   desc:'+5 MaxHP, +3 DMG.',     price:10,stack:true, apply:p=>{p.maxHp+=5;p.dmg+=3;}},
+  {id:'thorn',   name:'Spina',          icon:'*',color:'#6a4',rar:'common',   desc:'+8 DMG.',               price:11,stack:true, apply:p=>{p.dmg+=8;}},
+  {id:'feather', name:'Piuma',          icon:'/',color:'#eee',rar:'common',   desc:'+15 velocità.',         price:11,stack:true, apply:p=>{p.spd+=15;}},
+  {id:'key',     name:'Chiave',         icon:'P',color:'#880',rar:'common',   desc:'+8 monete.',            price:8, stack:true, apply:p=>{p.coins+=8;}},
+  {id:'dice',    name:'Dado',           icon:'⚄',color:'#f8f',rar:'common',   desc:'Effetto casuale.',      price:9, stack:false,apply:p=>{p.dmg+=Math.floor(Math.random()*8)+1;p.spd+=Math.floor(Math.random()*20);}},
+  {id:'marble',  name:'Biglia',         icon:'◔',color:'#8cf',rar:'common',   desc:'+1 rimbalzo bullet.',   price:15,stack:true, apply:p=>{p.bounces=(p.bounces||0)+1;}},
+  {id:'sword',   name:'Lama affilata',  icon:'⚔',color:'#8cf',rar:'rare',    desc:'+14 DMG.',              price:24,stack:true, apply:p=>{p.dmg+=14;}},
+  {id:'shield',  name:'Scudo',          icon:'⬡',color:'#fb8',rar:'rare',    desc:'+40 MaxHP.',            price:30,stack:true, apply:p=>{p.maxHp+=40;p.hp=Math.min(p.hp+40,p.maxHp);}},
+  {id:'heart2',  name:'Cuore d\'oro',   icon:'❤',color:'#fa0',rar:'rare',    desc:'+25 MaxHP e cura.',     price:26,stack:true, apply:p=>{p.maxHp+=25;p.hp=Math.min(p.hp+25,p.maxHp);}},
+  {id:'poison',  name:'Veleno',         icon:'⚗',color:'#6f4',rar:'rare',    desc:'Bullet avvelenano.',    price:28,stack:false,apply:p=>{p.fx.poison=true;}},
+  {id:'freeze',  name:'Cristallo',      icon:'❄',color:'#8ff',rar:'rare',    desc:'Bullet congelano.',     price:28,stack:false,apply:p=>{p.fx.freeze=true;}},
+  {id:'dagger',  name:'Pugnale',        icon:'†',color:'#adf',rar:'rare',    desc:'+7 DMG, fuoco++.',      price:24,stack:true, apply:p=>{p.dmg+=7;p.fr=Math.max(0.07,p.fr-0.02);}},
+  {id:'wings',   name:'Ali di cera',    icon:'∧',color:'#fef',rar:'rare',    desc:'+30 vel, dash++.',      price:28,stack:true, apply:p=>{p.spd+=30;p.dashMaxCd=Math.max(0.3,p.dashMaxCd-0.15);}},
+  {id:'lantern', name:'Lanterna',       icon:'⊛',color:'#ff4',rar:'rare',    desc:'Bullet bruciano.',      price:26,stack:false,apply:p=>{p.fx.burn=true;}},
+  {id:'charm',   name:'Amuleto',        icon:'◇',color:'#f8c',rar:'rare',    desc:'+1 barriera per stanza.',price:32,stack:false,apply:p=>{p.fx.barrierEntry=true;}},
+  {id:'glyph',   name:'Glifo antico',   icon:'Ω',color:'#c8f',rar:'rare',    desc:'+15 DMG, +15 vel.',    price:28,stack:true, apply:p=>{p.dmg+=15;p.spd+=15;}},
+  {id:'rune',    name:'Runa di potere', icon:'R',color:'#a8f',rar:'rare',    desc:'+10% DMG,VEL,FR.',      price:32,stack:true, apply:p=>{p.dmg=Math.round(p.dmg*1.1);p.spd=Math.round(p.spd*1.1);p.fr=Math.max(0.07,p.fr*0.9);}},
+  {id:'eyeball', name:'Occhio magico',  icon:'◉',color:'#f88',rar:'rare',    desc:'Bullet inseguono.',     price:34,stack:false,apply:p=>{p.fx.homing=true;}},
+  {id:'magnet',  name:'Magnete',        icon:'∪',color:'#48f',rar:'rare',    desc:'Monete attratte auto.', price:24,stack:false,apply:p=>{p.fx.magnet=true;}},
+  {id:'prism',   name:'Prisma',         icon:'△',color:'#8ff',rar:'rare',    desc:'Bullet si divide in 3.',price:32,stack:false,apply:p=>{p.fx.split=true;}},
+  {id:'ankh',    name:'Ankh',           icon:'☥',color:'#ff0',rar:'rare',    desc:'Respawn 1 volta.',      price:40,stack:false,apply:p=>{p.fx.ankh=(p.fx.ankh||0)+1;}},
+  {id:'compass', name:'Bussola',        icon:'N',color:'#8af',rar:'rare',    desc:'Rivela mappa.',         price:22,stack:false,apply:p=>{p.fx.mapReveal=true;}},
+  {id:'bell',    name:'Campanella',     icon:'∫',color:'#ff8',rar:'rare',    desc:'Stun 1s entrata stanza.',price:28,stack:false,apply:p=>{p.fx.stunEntry=true;}},
+  {id:'fossil',  name:'Fossile',        icon:'⊃',color:'#a84',rar:'rare',    desc:'+30 MaxHP, +8 DMG.',    price:26,stack:true, apply:p=>{p.maxHp+=30;p.dmg+=8;}},
+  {id:'cross',   name:'Croce sacra',    icon:'✝',color:'#ff8',rar:'rare',    desc:'+12 DMG, +20 MaxHP.',   price:28,stack:true, apply:p=>{p.dmg+=12;p.maxHp+=20;}},
+  {id:'star',    name:'Stella cadente', icon:'★',color:'#ff0',rar:'legendary',desc:'+8 DMG,+18vel,+18HP.',  price:44,stack:true, apply:p=>{p.dmg+=8;p.spd+=18;p.maxHp+=18;p.hp=Math.min(p.hp+18,p.maxHp);}},
+  {id:'potion',  name:'Pozione suprema',icon:'⚗',color:'#f6f',rar:'legendary',desc:'HP al massimo.',        price:42,stack:false,apply:p=>{p.hp=p.maxHp;}},
+  {id:'explode', name:'Orbe esplosivo', icon:'💥',color:'#f90',rar:'legendary',desc:'Bullet esplodono.',     price:48,stack:false,apply:p=>{p.fx.explode=true;}},
+  {id:'vampire', name:'Vampiro',        icon:'⛧',color:'#a00',rar:'legendary',desc:'+3 HP per kill.',       price:52,stack:false,apply:p=>{p.fx.vampire=true;}},
+  {id:'double',  name:'Doppio colpo',   icon:'≋',color:'#ff8',rar:'legendary',desc:'2 proiettili per tiro.',price:56,stack:false,apply:p=>{p.fx.double=true;}},
+  {id:'barrier', name:'Barriera sacra', icon:'◈',color:'#88f',rar:'legendary',desc:'Assorbe 1 colpo.',      price:50,stack:false,apply:p=>{p.barrier=(p.barrier||0)+1;}},
+  {id:'sacred',  name:'Cuore sacro',    icon:'☯',color:'#fff',rar:'legendary',desc:'MaxHP *1.5, cura.',     price:60,stack:false,apply:p=>{p.maxHp=Math.round(p.maxHp*1.5);p.hp=p.maxHp;}},
+  {id:'soul',    name:'Anima di potere',icon:'⊙',color:'#8ff',rar:'legendary',desc:'+tutto +15.',            price:65,stack:true, apply:p=>{p.dmg+=15;p.spd+=20;p.maxHp+=25;p.hp=Math.min(p.hp+25,p.maxHp);p.fr=Math.max(0.07,p.fr-0.03);}},
+  {id:'tech',    name:'Tecnologia',     icon:'⊗',color:'#4cf',rar:'legendary',desc:'+40% bspd, +20% DMG.',  price:52,stack:true, apply:p=>{p.bspd=Math.min(2.5,(p.bspd||1)+0.4);p.dmg=Math.round(p.dmg*1.2);}},
+  {id:'abaddon', name:'Abaddon',        icon:'✠',color:'#808',rar:'legendary',desc:'+40 DMG, MaxHP /2.',     price:50,stack:false,apply:p=>{p.dmg+=40;p.maxHp=Math.max(20,Math.round(p.maxHp*0.5));p.hp=Math.min(p.hp,p.maxHp);}},
+  {id:'deal',    name:'Patto diabolico',icon:'✖',color:'#c0f',rar:'cursed',  desc:'+35 DMG, MaxHP -40%.',   price:0, stack:false,apply:p=>{p.dmg+=35;p.maxHp=Math.max(20,Math.round(p.maxHp*0.6));p.hp=Math.min(p.hp,p.maxHp);}},
+  {id:'curse',   name:'Maledizione',    icon:'☠',color:'#c0f',rar:'cursed',  desc:'+50 DMG, HP -1/s.',      price:0, stack:false,apply:p=>{p.dmg+=50;p.fx.cursed=true;}},
+  {id:'wrath',   name:'Ira',            icon:'≠',color:'#c0f',rar:'cursed',  desc:'+25 DMG, fuoco++.',      price:0, stack:false,apply:p=>{p.dmg+=25;p.fr=Math.max(0.06,p.fr-0.04);p.fx.wrath=true;}},
+  {id:'sloth',   name:'Accidia',        icon:'◌',color:'#c0f',rar:'cursed',  desc:'+60 DMG, FR = 2.2s.',    price:0, stack:false,apply:p=>{p.dmg+=60;p.fr=2.2;}},
+  {id:'doom',    name:'Condanna',       icon:'⊝',color:'#c0f',rar:'cursed',  desc:'+80 DMG, muori in 3min.',price:0, stack:false,apply:p=>{p.dmg+=80;p.fx.doomed=Date.now()+180000;}},
+  {id:'greed',   name:'Avidità',        icon:'$',color:'#c0f',rar:'cursed',  desc:'Monete→DMG.',            price:0, stack:false,apply:p=>{const b=Math.floor(p.coins*0.5);p.dmg+=b;p.coins=0;}},
+  {id:'mirror',  name:'Specchio oscuro',icon:'▬',color:'#c0f',rar:'cursed',  desc:'Controlli invertiti.',   price:0, stack:false,apply:p=>{p.fx.inverted=true;}},
+  {id:'lust',    name:'Lussuria',       icon:'♡',color:'#c0f',rar:'cursed',  desc:'Kill→+5vel (cap+100).',  price:0, stack:false,apply:p=>{p.fx.lust=true;}},
+];
+
+// ══ BOSS HELPERS ══
+function bSpawn(st,x,y,col,hp,spd){
+  const room=st.map[st.currentRoom];if(!room)return;
+  room.enemies.push({x,y,type:'normal',elite:false,r:10,hp,maxHp:hp,spd,color:col,dmgM:0.5,coinM:0,isBoss:false,shoot:false,keep:false,sCd:0,sI:0,pDmg:0,pCol:'#fff',frozen:0,poisoned:0,burning:0,mini:true});
+}
+function bRing(st,e,n,spd,col,dmg,offset=0){for(let i=0;i<n;i++){const a=offset+i/n*Math.PI*2;st.eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:6,dmg,life:2.4,color:col});}}
+function bAimed(st,e,px,py,n,spread,spd,col,dmg){const a=Math.atan2(py-e.y,px-e.x);for(let s=0;s<n;s++){const off=n===1?0:(s-(n-1)/2)*spread;st.eBullets.push({x:e.x,y:e.y,vx:Math.cos(a+off)*spd,vy:Math.sin(a+off)*spd,r:5,dmg,life:1.8,color:col});}}
+function bShootAt(st,e,angle,spd,col,dmg){st.eBullets.push({x:e.x,y:e.y,vx:Math.cos(angle)*spd,vy:Math.sin(angle)*spd,r:5,dmg,life:2.2,color:col});}
+function bMoveToward(e,px,py,dt){const a=Math.atan2(py-e.y,px-e.x);e.x+=Math.cos(a)*e.spd*dt;e.y+=Math.sin(a)*e.spd*dt;}
+
+// ══ BOSS DEFS ══
+const BDEFS={
+  slime:{name:'Re Melma',color:'#4c4',r:32,hpB:220,spdB:52,
+    init(e){e.t=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;
+      bMoveToward(e,p.x,p.y,dt);e.t+=dt;
+      if(e.t>2.5){e.t=0;for(let i=0;i<3;i++)bSpawn(st,e.x+(i-1)*44,e.y,'#6e6',40,80);bRing(st,e,6,120,'#4f4',10);}
+    }},
+  knight:{name:'Cavaliere Oscuro',color:'#88a',r:28,hpB:260,spdB:40,
+    init(e){e.chCd=2.2;e.charging=0;e.cdir={x:1,y:0};e.shT=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;
+      e.chCd-=dt;e.shT+=dt;
+      if(e.charging>0){e.charging-=dt;e.x+=e.cdir.x*410*dt;e.y+=e.cdir.y*410*dt;}
+      else if(e.chCd<=0){const a=Math.atan2(p.y-e.y,p.x-e.x);e.cdir={x:Math.cos(a),y:Math.sin(a)};e.charging=0.36;e.chCd=2+Math.random();}
+      else{bMoveToward(e,p.x,p.y,dt);}
+      if(e.shT>4){e.shT=0;bRing(st,e,8,200,'#88a',12);}
+    }},
+  demon:{name:'Demone Infernale',color:'#c22',r:30,hpB:300,spdB:48,
+    init(e){e.t=0;e.oA=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;
+      bMoveToward(e,p.x,p.y,dt);e.t+=dt;e.oA+=dt*2.2;
+      if(e.t>0.85){e.t=0;bRing(st,e,8,195,'#f44',11,e.oA);bAimed(st,e,p.x,p.y,3,0.28,285,'#f80',13);}
+    }},
+  void:{name:'Signore del Vuoto',color:'#448',r:34,hpB:340,spdB:34,
+    init(e){e.pull=0;e.ring=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;
+      e.pull+=dt;e.ring+=dt;
+      if(e.pull>2.2){e.pull=0;const a=Math.atan2(e.y-p.y,e.x-p.x);p.x=clamp(p.x+Math.cos(a)*140,WALL+p.r,W-WALL-p.r);p.y=clamp(p.y+Math.sin(a)*140,WALL+p.r,H-WALL-p.r);}
+      if(e.ring>1.1){e.ring=0;bRing(st,e,12,165,'#88f',9);}
+      bMoveToward(e,p.x,p.y,dt);
+    }},
+  angel:{name:'Angelo Corrotto',color:'#ee8',r:28,hpB:380,spdB:60,
+    init(e){e.beam=0;e.clone=0;e.sA=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;
+      e.beam+=dt;e.clone+=dt;e.sA+=dt*3.2;
+      if(e.beam>1.1){e.beam=0;bAimed(st,e,p.x,p.y,5,0.18,315,'#ff8',10);}
+      if(e.clone>4){e.clone=0;bSpawn(st,e.x+(Math.random()-0.5)*70,e.y+(Math.random()-0.5)*70,'#cc8',60,112);}
+      bShootAt(st,e,e.sA,200,'#ffe',8);
+      bMoveToward(e,p.x,p.y,dt);
+    }},
+  chaos:{name:'Lord del Caos',color:'#c0f',r:36,hpB:420,spdB:65,
+    init(e){e.t=0;e.mT=0;e.mode=0;e.sA=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;
+      e.t+=dt;e.mT+=dt;e.sA+=dt*4;
+      if(e.mT>3.2){e.mT=0;e.mode=(e.mode+1)%4;}
+      if(e.mode===0){bAimed(st,e,p.x,p.y,3,0.38,255,'#c0f',12);bMoveToward(e,p.x,p.y*1.5*dt,dt);}
+      else if(e.mode===1){if(e.t>0.16){e.t=0;bShootAt(st,e,e.sA,225,'#f0c',10);}}
+      else if(e.mode===2){if(e.t>1.7){e.t=0;bRing(st,e,16,245,'#80f',9);}}
+      else{if(e.t>2){e.t=0;e.x=WALL+50+Math.random()*(W-WALL*2-100);e.y=WALL+50+Math.random()*(H-WALL*2-100);bRing(st,e,8,305,'#fff',13);}}
+      e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
+    }},
+  machine:{name:'Macchina Omicida',color:'#4cc',r:34,hpB:460,spdB:30,
+    init(e){e.t=0;e.lt=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;
+      e.t+=dt;e.lt+=dt;
+      if(e.t>0.65){e.t=0;bRing(st,e,4,215,(Date.now()/500|0)%2?'#4cc':'#0ff',10,(Date.now()/1200));}
+      if(e.lt>2.8){e.lt=0;bAimed(st,e,p.x,p.y,9,0.1,370,'#0ff',15);}
+      e.x=clamp(e.x+Math.cos(Date.now()/1000)*e.spd*dt,WALL+e.r,W-WALL-e.r);
+      e.y=clamp(e.y+Math.sin(Date.now()/1400)*e.spd*dt,WALL+e.r,H-WALL-e.r);
+    }},
+  blood:{name:'Mare di Sangue',color:'#c00',r:36,hpB:500,spdB:55,
+    init(e){e.t=0;e._split=false;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;
+      bMoveToward(e,p.x,p.y,dt);e.t+=dt;
+      if(e.t>0.55){e.t=0;bAimed(st,e,p.x,p.y,5,0.32,225,'#c00',13);bRing(st,e,10,95,'#800',8);}
+      if(e.hp<e.maxHp*0.5&&!e._split){e._split=true;bSpawn(st,e.x-55,e.y,'#e00',90,85);bSpawn(st,e.x+55,e.y,'#e00',90,85);}
+      e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
+    }},
+  eternal:{name:'Essere Eterno',color:'#88f',r:32,hpB:560,spdB:50,
+    init(e){e.sA=0;e.t=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;
+      e.sA+=dt*1.9;e.t+=dt;
+      bAimed(st,e,p.x,p.y,1,0,310,'#fff',15);
+      bShootAt(st,e,e.sA,205,'#88f',10);bShootAt(st,e,e.sA+Math.PI,205,'#88f',10);
+      if(e.t>0.5){e.t=0;bAimed(st,e,p.x,p.y,3,0.22,260,'#aaf',9);}
+      bMoveToward(e,p.x,p.y,dt);
+      e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
+    }},
+  oblivion:{name:'Oblio',color:'#888',r:40,hpB:650,spdB:44,
+    init(e){e.t=0;e.sA=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;
+      e.t+=dt;e.sA+=dt*5;
+      if(e.t>0.25){e.t=0;bRing(st,e,6,235,'#aaa',12,e.sA);bAimed(st,e,p.x,p.y,3,0.15,310,'#fff',15);for(let i=0;i<2;i++){const a=Math.random()*Math.PI*2;st.eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*270,vy:Math.sin(a)*270,r:5,dmg:10,life:2,color:'#666'});}}
+      bMoveToward(e,p.x,p.y,dt);
+      e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
+    }},
+  golem:{name:'Golem Antico',color:'#886',r:40,hpB:500,spdB:30,
+    init(e){e.t=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;bMoveToward(e,p.x,p.y,dt);e.t+=dt;
+      if(e.t>3){e.t=0;bRing(st,e,12,180,'#aa8',12);bSpawn(st,e.x+40,e.y,'#664',50,60);}
+    }},
+  dragon:{name:'Drago Infernale',color:'#f40',r:45,hpB:600,spdB:45,
+    init(e){e.t=0;e.breath=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;
+      if(e.t>4){e.breath+=dt;if(e.breath<1.5){bAimed(st,e,p.x,p.y,5,0.4,250,'#f80',15);}else{e.t=0;e.breath=0;}}
+      else bMoveToward(e,p.x,p.y,dt);
+    }},
+  lich:{name:'Lich',color:'#408',r:30,hpB:450,spdB:50,
+    init(e){e.t=0;e.sA=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;e.sA+=dt*3;
+      if(e.t>1.5){e.t=0;bShootAt(st,e,e.sA,200,'#84f',10);bShootAt(st,e,e.sA+Math.PI,200,'#84f',10);bAimed(st,e,p.x,p.y,1,0,300,'#f0f',12);}
+      bMoveToward(e,p.x,p.y,dt*0.5);
+    }},
+  serpent:{name:'Serpente Gigante',color:'#2a2',r:35,hpB:550,spdB:65,
+    init(e){e.t=0;e.dir=1;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;
+      if(e.t>2){e.dir*=-1;e.t=0;bRing(st,e,8,220,'#4f4',11);}
+      e.x+=Math.cos(e.t*e.dir*4)*e.spd*dt*2;e.y+=Math.sin(e.t*e.dir*4)*e.spd*dt*2;
+      bMoveToward(e,p.x,p.y,dt);
+    }},
+  spider:{name:'Madre Ragno',color:'#626',r:38,hpB:480,spdB:55,
+    init(e){e.t=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;bMoveToward(e,p.x,p.y,dt);
+      if(e.t>2.5){e.t=0;bAimed(st,e,p.x,p.y,7,0.2,180,'#a4a',10);bSpawn(st,e.x-30,e.y,'#414',30,90);bSpawn(st,e.x+30,e.y,'#414',30,90);}
+    }},
+  phantom:{name:'Fantasma',color:'#aaa',r:32,hpB:400,spdB:70,
+    init(e){e.t=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;
+      if(e.t>3){e.t=0;e.x=p.x+(Math.random()-0.5)*200;e.y=p.y+(Math.random()-0.5)*200;bRing(st,e,16,150,'#fff',14);}
+      bMoveToward(e,p.x,p.y,dt*0.8);
+    }},
+  titan:{name:'Titano',color:'#aaf',r:48,hpB:700,spdB:25,
+    init(e){e.t=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;bMoveToward(e,p.x,p.y,dt);
+      if(e.t>1){e.t=0;bAimed(st,e,p.x,p.y,3,0.3,280,'#fff',18);}
+    }},
+  warden:{name:'Custode',color:'#444',r:36,hpB:650,spdB:35,
+    init(e){e.t=0;e.sA=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;e.sA+=dt*2;bMoveToward(e,p.x,p.y,dt);
+      if(e.t>0.5){e.t=0;bShootAt(st,e,e.sA,250,'#f00',12);bShootAt(st,e,e.sA+Math.PI/2,250,'#f00',12);bShootAt(st,e,e.sA+Math.PI,250,'#f00',12);bShootAt(st,e,e.sA-Math.PI/2,250,'#f00',12);}
+    }},
+  chimera:{name:'Chimera',color:'#da4',r:42,hpB:600,spdB:55,
+    init(e){e.t=0;e.mode=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;bMoveToward(e,p.x,p.y,dt);
+      if(e.t>2.5){e.t=0;e.mode=(e.mode+1)%3;
+        if(e.mode===0) bAimed(st,e,p.x,p.y,5,0.2,250,'#f00',12);
+        else if(e.mode===1) bRing(st,e,10,200,'#0f0',10);
+        else bShootAt(st,e,Math.atan2(p.y-e.y,p.x-e.x),350,'#00f',20);
+      }
+    }},
+  mechboss:{name:'Mega-Mech',color:'#0ff',r:45,hpB:800,spdB:30,
+    init(e){e.t=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;
+      if(e.t>0.8){e.t=0;bAimed(st,e,p.x,p.y,3,0.1,300,'#0ff',15);}
+      e.x=clamp(e.x+Math.cos(Date.now()/800)*e.spd*dt*2,WALL+e.r,W-WALL-e.r);
+      e.y=clamp(e.y+Math.sin(Date.now()/1200)*e.spd*dt*2,WALL+e.r,H-WALL-e.r);
+    }},
+  omega:{name:'Omega',color:'#fff',r:50,hpB:1000,spdB:60,
+    init(e){e.t=0;e.sA=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;e.sA+=dt*4;
+      bMoveToward(e,p.x,p.y,dt);
+      if(e.t>0.3){e.t=0;bRing(st,e,8,250,'#f0f',12,e.sA);bAimed(st,e,p.x,p.y,3,0.2,350,'#fff',15);}
+    }},
+};
+
+// ══ ENEMY TYPES ══
+const ET={
+  normal: {color:'#c84',r:14,hpM:1,   sM:1,   dM:1,  cM:1,  shoot:false,keep:false},
+  fast:   {color:'#c4f',r:9, hpM:0.4, sM:2.1, dM:0.6,cM:0.6,shoot:false,keep:false},
+  tank:   {color:'#48f',r:22,hpM:4.2, sM:0.4, dM:2.2,cM:2.5,shoot:false,keep:false},
+  shooter:{color:'#4d4',r:13,hpM:0.8, sM:0.6, dM:0,  cM:1.2,shoot:true, keep:true, si:1.5,pd:10,pc:'#4f4'},
+  bomber: {color:'#f84',r:12,hpM:0.6, sM:1.4, dM:0,  cM:1.0,shoot:true, keep:false,si:2.2,pd:16,pc:'#f84'},
+};
