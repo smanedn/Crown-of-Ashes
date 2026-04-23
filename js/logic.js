@@ -27,6 +27,18 @@ function update(dt){
     if(!p)return;
     if(p.fx.cursed)p.hp-=1.2*dt;
     if(p.fx.doomed&&Date.now()>p.fx.doomed)p.hp=0;
+    // Blood ring drain
+    if(p.fx.bloodring)p.hp-=2*dt;
+    // Regen
+    if(p.fx.regen)p.hp=Math.min(p.hp+1*dt,p.maxHp);
+    // Wraith intangibility cycling
+    if(p.fx.wraith){
+      p.fx.wraithTimer=(p.fx.wraithTimer||0)+dt;
+      if(!p.fx.wraithPhase&&p.fx.wraithTimer>=5){p.fx.wraithPhase=true;p.fx.wraithTimer=0;p.invincible=1;showMsg('Incorporeo!','#b8e');}
+      if(p.fx.wraithPhase&&p.fx.wraithTimer>=1){p.fx.wraithPhase=false;p.fx.wraithTimer=0;}
+    }
+    // Void absorb timer
+    if(p.fx.voidAbsorb){p.fx.voidTimer=(p.fx.voidTimer||0)+dt;}
     if(p.hp<0)p.hp=0;
   });
   if(p1.hp<=0&&(!isCoop||!p2||p2.hp<=0)){scene='gameover';return;}
@@ -65,7 +77,13 @@ function update(dt){
     for(let i=room.enemies.length-1;i>=0;i--){
       const e=room.enemies[i];
       if(dist2(b.x,b.y,e.x,e.y)<(e.r+b.r)*(e.r+b.r)){
-        e.hp-=b.dmg;particle(b.x,b.y,b.color,4);
+        // Berserk rage bonus
+        let dmg=b.dmg+getBerserkDmg(state.p1);
+        // Critical hit
+        if(rollCrit(state.p1)){dmg=Math.round(dmg*2);floatText(b.x,b.y-10,'CRIT!','#ff0');}
+        // Boss damage bonus
+        if(e.isBoss&&state.p1.fx.bossDmg)dmg=Math.round(dmg*1.25);
+        e.hp-=dmg;particle(b.x,b.y,b.color,4);
         if(b.freeze)e.frozen=Math.max(e.frozen||0,2.2);
         if(b.poison)e.poisoned=Math.max(e.poisoned||0,4);
         if(b.burn)  e.burning=Math.max(e.burning||0,3);
@@ -98,6 +116,10 @@ function update(dt){
       else{e.x+=Math.cos(a)*sp*dt;e.y+=Math.sin(a)*sp*dt;}
       e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
       if(e.shoot){e.sCd-=dt;if(e.sCd<=0){e.sCd=e.sI*(0.75+Math.random()*0.5);const a2=Math.atan2(target.y-e.y,target.x-e.x);state.eBullets.push({x:e.x,y:e.y,vx:Math.cos(a2)*270,vy:Math.sin(a2)*270,r:5,dmg:e.pDmg,life:1.5,color:e.pCol});}}
+      // Healer: heal nearby allies
+      if(ET[e.type]&&ET[e.type].isHealer){
+        room.enemies.forEach(ally=>{if(ally!==e&&dist2(e.x,e.y,ally.x,ally.y)<120*120&&ally.hp<ally.maxHp){ally.hp=Math.min(ally.hp+15*dt,ally.maxHp);}});
+      }
     }
     activePlayers.forEach(p=>{
       if(p.fx.fly||p.invincible>0||p.dashing>0)return;
@@ -115,9 +137,25 @@ function update(dt){
   state.eBullets=state.eBullets.filter(b=>{
     b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
     if(b.life<=0||b.x<WALL||b.x>W-WALL||b.y<WALL||b.y>H-WALL)return false;
+    // Void absorb: absorb 1 enemy bullet every 3s
+    if(p1.fx.voidAbsorb&&p1.fx.voidTimer>=3&&dist2(b.x,b.y,p1.x,p1.y)<60*60){
+      p1.fx.voidTimer=0;
+      const a=Math.atan2(b.vy,b.vx);
+      state.bullets.push({x:p1.x,y:p1.y,vx:Math.cos(a+Math.PI)*350,vy:Math.sin(a+Math.PI)*350,r:6,dmg:p1.dmg*1.5,life:1.5,color:'#88f'});
+      floatText(p1.x,p1.y-15,'ASSORBI!','#448');
+      return false;
+    }
     let hit=false;
     activePlayers.forEach(p=>{
       if(hit||p.fx.fly||p.invincible>0||p.dashing>0)return;
+      // Wraith phase: intangible to bullets
+      if(p.fx.wraithPhase)return;
+      // Reflect: 20% chance to deflect
+      if(p.fx.reflect&&Math.random()<0.2&&dist2(b.x,b.y,p.x,p.y)<(p.r+b.r+8)*(p.r+b.r+8)){
+        b.vx*=-1;b.vy*=-1;b.life=1.5;b.dmg=p.dmg;
+        state.bullets.push({...b,color:'#aef'});
+        hit=true;return;
+      }
       if(dist2(b.x,b.y,p.x,p.y)<(p.r+b.r)*(p.r+b.r)){
         const extra=(p.fx.wrath?1.35:1)*(CHARS[p.charIdx].id==='bulk'?0.8:1);
         hurtPlayer(p,b.dmg*extra);hit=true;
@@ -151,6 +189,19 @@ function updatePlayer(p,dt,slot,room){
       p.dashVy=0;  // ← KEY FIX: zero velocity on end
       p.dashCd=p.dashMaxCd;
       p.x=clamp(p.x,WALL+p.r,W-WALL-p.r);p.y=clamp(p.y,WALL+p.r,H-WALL-p.r);
+      // Chrono: slow nearby enemies on dash end
+      if(p.fx.chronoDash){
+        const room2=state.map[state.currentRoom];
+        room2.enemies.forEach(e=>{if(dist2(p.x,p.y,e.x,e.y)<140*140){e.frozen=Math.max(e.frozen||0,1.5);}});
+        showMsg('Tempo rallentato!','#4df');
+      }
+      // Plague: poison cloud on dash end
+      if(p.fx.plagueDash){
+        const room2=state.map[state.currentRoom];
+        room2.enemies.forEach(e=>{if(dist2(p.x,p.y,e.x,e.y)<100*100){e.poisoned=Math.max(e.poisoned||0,4);e.burning=Math.max(e.burning||0,3);}});
+        for(let i=0;i<8;i++){const a=i/8*Math.PI*2;state.particles.push({x:p.x,y:p.y,vx:Math.cos(a)*80,vy:Math.sin(a)*80,life:0.6,color:'#6a4'});}
+        showMsg('Nube tossica!','#6a4');
+      }
     }
   } else {
     // Normal movement only when fully done dashing

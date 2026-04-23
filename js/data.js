@@ -1,4 +1,4 @@
-// ══ CHARACTERS (19 total) ══
+// ══ CHARACTERS (39 total) ══
 const CHARS=[
   {id:'vex',   name:'Vex',       color:'#4af',icon:'◉',coop:false,
    desc:'L\'avventuriero classico. Statistiche bilanciate, nessun punto debole.',
@@ -112,6 +112,47 @@ const CHARS=[
    desc:'Colosso meccanico. Corazzato e lancia missili esplosivi.',
    guide:'Punta sulle esplosioni ad area. Perfetto per ripulire stanze affollate.',
    stats:{hp:150,spd:120,dmg:14,fr:0.30},passive:'Missili',pdesc:'Proiettili esplosivi.',shoot:'std'},
+  // ── NEW CHARACTERS ──
+  {id:'wraith', name:'Wraith',    color:'#b8e',icon:'👻',coop:false,
+    desc:'Spirito errante. Diventa intangibile ogni 5s per 1s, ignorando i proiettili nemici.',
+    guide:'Attacca durante la fase tangibile e usa l\'intangibilità per evitare bullet hell.',
+    stats:{hp:55,spd:215,dmg:11,fr:0.16},passive:'Incorporeo',pdesc:'Intangibile ogni 5s per 1s.',shoot:'std'},
+  {id:'alch',  name:'Alchemist', color:'#af4',icon:'⚗',coop:false,
+    desc:'Maestro delle pozioni. Tutti gli effetti curativi sono raddoppiati.',
+    guide:'Priorità agli item curativi. Le pozioni valgono il doppio, le combo curative ti rendono inarrestabile.',
+    stats:{hp:90,spd:165,dmg:11,fr:0.19},passive:'Alchimia',pdesc:'Cure raddoppiate.',shoot:'std'},
+  {id:'berserk',name:'Berserk',  color:'#d44',icon:'💢',coop:false,
+    desc:'Guerriero furioso. Più sei ferito, più colpisci forte. +50% DMG a 1HP.',
+    guide:'Gioca al limite della morte. Non curarti troppo: la furia è la tua arma migliore.',
+    stats:{hp:180,spd:155,dmg:8,fr:0.20},passive:'Furia',pdesc:'+DMG% con HP bassi.',shoot:'std'},
+  {id:'summoner',name:'Evocatore',color:'#8a8',icon:'⊕',coop:false,
+    desc:'Ogni 10 uccisioni evoca un alleato temporaneo che combatte per te.',
+    guide:'Accumula kill e lascia che gli alleati facciano il lavoro sporco. Supporta con fuoco a distanza.',
+    stats:{hp:100,spd:145,dmg:9,fr:0.22},passive:'Evocazione',pdesc:'Alleato ogni 10 kill.',shoot:'std'},
+  {id:'chrono',name:'Chrono',    color:'#4df',icon:'⏳',coop:false,
+    desc:'Manipolatore del tempo. Il dash rallenta tutti i nemici vicini per 1.5s.',
+    guide:'Usa il dash tatticamente: rallenta i gruppi e poi eliminali. Il tempo è la tua arma.',
+    stats:{hp:65,spd:200,dmg:12,fr:0.17},passive:'Dilatazione',pdesc:'Dash rallenta nemici.',shoot:'std'},
+  {id:'plague',name:'Pestilenza',color:'#6a4',icon:'☣',coop:false,
+    desc:'Portatore di piaga. Il dash lascia una nube tossica che avvelena e brucia.',
+    guide:'Corri attraverso i nemici con il dash. La nube velenosa fa il resto del lavoro.',
+    stats:{hp:130,spd:140,dmg:8,fr:0.22},passive:'Miasma',pdesc:'Dash = nube tossica.',shoot:'std'},
+  {id:'mimic',name:'Mimic',      color:'#da8',icon:'🎭',coop:false,
+    desc:'Mutaforma. Copia la passiva dell\'ultimo personaggio nel roster (random).',
+    guide:'Ogni run è diversa. Adattati alla passiva che ricevi e sfruttala al massimo.',
+    stats:{hp:85,spd:180,dmg:11,fr:0.18},passive:'Imitazione',pdesc:'Passiva casuale.',shoot:'std'},
+  {id:'gambler',name:'Scommessa',color:'#fc4',icon:'🎲',coop:false,
+    desc:'Giocatore d\'azzardo. Ogni item ha 50% chance di doppio effetto o nessuno.',
+    guide:'La fortuna è tutto. A volte sei devastante, a volte sei disperato. Rischia!',
+    stats:{hp:80,spd:175,dmg:12,fr:0.18},passive:'Fortuna Folle',pdesc:'Item 50/50 doppio o nullo.',shoot:'std'},
+  {id:'twin',  name:'Gemello',   color:'#f8f',icon:'⇄',coop:false,
+    desc:'Anima divisa. Spara simultaneamente avanti e dietro, ma con metà danno.',
+    guide:'Posizionati tra gruppi di nemici. Ogni proiettile vale la metà ma colpisci ovunque.',
+    stats:{hp:78,spd:185,dmg:14,fr:0.15},passive:'Dualismo',pdesc:'Spara in 2 direzioni.',shoot:'twin'},
+  {id:'voidc', name:'Vuoto',     color:'#448',icon:'◯',coop:false,
+    desc:'Entità del vuoto. Assorbe 1 bullet nemico ogni 3s e lo rilancia potenziato.',
+    guide:'Aspetta i proiettili nemici, assorbili e rilanciali. Perfetto contro boss.',
+    stats:{hp:70,spd:170,dmg:10,fr:0.20},passive:'Assorbimento',pdesc:'Assorbe e rilancia bullet.',shoot:'std'},
   {id:'duo',   name:'Eos & Nox', color:'#ff8',icon:'⊕',coop:true,
    desc:'CO-OP: due anime, un\'unica run. WASD+Shift = Eos | Frecce+Enter = Nox.',
    guide:'Coordinatevi: Eos mira col mouse, Nox insegue automaticamente. Condividete gli item strategicamente.',
@@ -150,6 +191,17 @@ const FLOORS=[
   {name:'Limbo',      color:'#aaaaaa',wc:'#222222',fc:'#111111',gc:'#1a1a1a',bossId:'phantom'},
   {name:'Astrale',    color:'#4040ff',wc:'#101040',fc:'#080820',gc:'#0c0c30',bossId:'omega'},
   {name:'Nucleo',     color:'#ff0000',wc:'#400000',fc:'#200000',gc:'#300000',bossId:'omega'},
+  // ── NEW FLOORS ──
+  {name:'Abisso Marino',color:'#206080',wc:'#082028',fc:'#041018',gc:'#061820',bossId:'kraken'},
+  {name:'Forgia',       color:'#e08020',wc:'#381808',fc:'#1c0c04',gc:'#281008',bossId:'forge'},
+  {name:'Cattedrale',   color:'#e0d8c0',wc:'#383020',fc:'#1c1810',gc:'#282018',bossId:'necro'},
+  {name:'Giardino',     color:'#40a060',wc:'#103018',fc:'#08180c',gc:'#0c2012',bossId:'hydra'},
+  {name:'Specchio',     color:'#c0c0e0',wc:'#303040',fc:'#181820',gc:'#20202c',bossId:'phantom'},
+  {name:'Tomba dei Re', color:'#c0a040',wc:'#302808',fc:'#181404',gc:'#201c08',bossId:'lich'},
+  {name:'Laboratorio',  color:'#40e040',wc:'#084008',fc:'#042004',gc:'#063006',bossId:'mechboss'},
+  {name:'Arena',        color:'#c04040',wc:'#301010',fc:'#180808',gc:'#200c0c',bossId:'reaper'},
+  {name:'Nexus',        color:'#a060e0',wc:'#281840',fc:'#140c20',gc:'#1c1030',bossId:'omega'},
+  {name:'Trono',        color:'#f0c040',wc:'#382808',fc:'#1c1404',gc:'#281c08',bossId:'reaper'},
 ];
 function getFloor(fi){return FLOORS[Math.min(fi,FLOORS.length-1)];}
 
@@ -221,6 +273,17 @@ const ITEMS=[
   {id:'greed',   name:'Avidità',        icon:'$',color:'#c0f',rar:'cursed',  desc:'Monete→DMG.',            price:0, stack:false,apply:p=>{const b=Math.floor(p.coins*0.5);p.dmg+=b;p.coins=0;}},
   {id:'mirror',  name:'Specchio oscuro',icon:'▬',color:'#c0f',rar:'cursed',  desc:'Controlli invertiti.',   price:0, stack:false,apply:p=>{p.fx.inverted=true;}},
   {id:'lust',    name:'Lussuria',       icon:'♡',color:'#c0f',rar:'cursed',  desc:'Kill→+5vel (cap+100).',  price:0, stack:false,apply:p=>{p.fx.lust=true;}},
+  // ── NEW ITEMS ──
+  {id:'crown',   name:'Corona di Cenere',icon:'♛',color:'#f80',rar:'legendary',desc:'+25 DMG,+25 MaxHP,+15vel.',price:70,stack:false,apply:p=>{p.dmg+=25;p.maxHp+=25;p.hp=Math.min(p.hp+25,p.maxHp);p.spd+=15;}},
+  {id:'darkblade',name:'Lama Oscura',    icon:'⚔',color:'#a4f',rar:'legendary',desc:'20% colpo critico.',     price:55,stack:false,apply:p=>{p.fx.crit=(p.fx.crit||0.05)+0.15;}},
+  {id:'holyampoule',name:'Ampolla Sacra',icon:'✦',color:'#ff8',rar:'rare',    desc:'+40 HP recupero.',       price:28,stack:false,apply:p=>{p.hp=Math.min(p.hp+40,p.maxHp);}},
+  {id:'brokenclock',name:'Orologio Rotto',icon:'⌚',color:'#8cf',rar:'rare',   desc:'-15% FR, +20 vel.',      price:26,stack:true, apply:p=>{p.fr=Math.max(0.07,p.fr*0.85);p.spd+=20;}},
+  {id:'bloodring',name:'Anello Sangue',  icon:'◎',color:'#c00',rar:'cursed',  desc:'+30 DMG, -2HP/s.',       price:0, stack:false,apply:p=>{p.dmg+=30;p.fx.bloodring=true;}},
+  {id:'bosseye', name:'Occhio Bestia',   icon:'◉',color:'#f48',rar:'rare',    desc:'+25% DMG ai boss.',      price:32,stack:false,apply:p=>{p.fx.bossDmg=true;}},
+  {id:'cloak',   name:'Mantello',        icon:'▿',color:'#88a',rar:'common',  desc:'+12 vel, Dash CD -0.1.', price:14,stack:true, apply:p=>{p.spd+=12;p.dashMaxCd=Math.max(0.3,p.dashMaxCd-0.1);}},
+  {id:'elixir',  name:'Elisir',          icon:'⚗',color:'#4f8',rar:'common',  desc:'+8 MaxHP, +4 DMG.',      price:12,stack:true, apply:p=>{p.maxHp+=8;p.hp=Math.min(p.hp+8,p.maxHp);p.dmg+=4;}},
+  {id:'relic',   name:'Reliquia',        icon:'☥',color:'#ffa',rar:'legendary',desc:'Rigenera 1 HP/s.',       price:60,stack:false,apply:p=>{p.fx.regen=true;}},
+  {id:'magicmirror',name:'Specchio Magico',icon:'◇',color:'#aef',rar:'rare',  desc:'Riflette 20% bullet.',   price:30,stack:false,apply:p=>{p.fx.reflect=true;}},
 ];
 
 // ══ BOSS HELPERS ══
@@ -407,6 +470,65 @@ const BDEFS={
       bMoveToward(e,p.x,p.y,dt);
       if(e.t>0.3){e.t=0;bRing(st,e,8,250,'#f0f',12,e.sA);bAimed(st,e,p.x,p.y,3,0.2,350,'#fff',15);}
     }},
+  // ── NEW BOSSES ──
+  hydra:{name:'Idra',color:'#4a4',r:40,hpB:580,spdB:40,
+    init(e){e.t=0;e._split1=false;e._split2=false;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;bMoveToward(e,p.x,p.y,dt);e.t+=dt;
+      if(e.t>1.2){e.t=0;bAimed(st,e,p.x,p.y,5,0.25,220,'#6c6',12);bRing(st,e,6,160,'#4a4',9);}
+      if(e.hp<e.maxHp*0.6&&!e._split1){e._split1=true;bSpawn(st,e.x-60,e.y,'#6a6',120,95);bSpawn(st,e.x+60,e.y,'#6a6',120,95);showMsg('L\'Idra genera teste!','#4a4');}
+      if(e.hp<e.maxHp*0.25&&!e._split2){e._split2=true;bSpawn(st,e.x,e.y-50,'#8c8',80,110);bSpawn(st,e.x,e.y+50,'#8c8',80,110);}
+      e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
+    }},
+  necro:{name:'Necromante',color:'#608',r:30,hpB:500,spdB:45,
+    init(e){e.t=0;e.tp=0;e.sA=0;e.sumT=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;e.tp+=dt;e.sA+=dt*2.5;e.sumT+=dt;
+      if(e.t>0.8){e.t=0;bAimed(st,e,p.x,p.y,3,0.2,260,'#a4f',12);}
+      bShootAt(st,e,e.sA,180,'#80f',8);
+      if(e.tp>3.5){e.tp=0;e.x=WALL+60+Math.random()*(W-WALL*2-120);e.y=WALL+60+Math.random()*(H-WALL*2-120);bRing(st,e,10,200,'#c0f',10);}
+      if(e.sumT>5){e.sumT=0;for(let i=0;i<3;i++)bSpawn(st,e.x+(i-1)*50,e.y+40,'#a08',55,85);showMsg('Risorgete!','#a4f');}
+      bMoveToward(e,p.x,p.y,dt*0.4);
+      e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
+    }},
+  kraken:{name:'Kraken',color:'#2688',r:44,hpB:620,spdB:35,
+    init(e){e.t=0;e.sA=0;e.ink=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;e.sA+=dt*1.8;e.ink+=dt;
+      // Spiral tentacle bullets
+      if(e.t>0.3){e.t=0;for(let i=0;i<3;i++){const a=e.sA+i*Math.PI*2/3;bShootAt(st,e,a,195,'#48a',10);}}
+      // Ink splash — aimed burst
+      if(e.ink>2.5){e.ink=0;bAimed(st,e,p.x,p.y,7,0.15,250,'#246',14);}
+      bMoveToward(e,p.x,p.y,dt);
+      e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
+    }},
+  forge:{name:'Forgia Vivente',color:'#e80',r:38,hpB:700,spdB:28,
+    init(e){e.t=0;e.sA=0;e.turret=0;e.shieldHp=3;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;e.sA+=dt*3;e.turret+=dt;
+      // Rotating laser-like rapid fire
+      if(e.t>0.15){e.t=0;bShootAt(st,e,e.sA,280,'#f80',9);bShootAt(st,e,e.sA+Math.PI,280,'#f80',9);}
+      // Spawn turret minions
+      if(e.turret>4){e.turret=0;bSpawn(st,WALL+50+Math.random()*(W-WALL*2-100),WALL+50+Math.random()*(H-WALL*2-100),'#c60',45,0);showMsg('Torretta piazzata!','#f80');}
+      // Slow movement
+      bMoveToward(e,p.x,p.y,dt);
+      e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
+    }},
+  reaper:{name:'Mietitore',color:'#400',r:36,hpB:900,spdB:55,
+    init(e){e.t=0;e.tp=0;e.sA=0;e.wave=0;e.phase=0;},
+    upd(e,dt,st){
+      const p=st.p1;if(!p)return;e.t+=dt;e.tp+=dt;e.sA+=dt*3.5;e.wave+=dt;
+      // Phase 2 at 50% HP
+      if(e.hp<e.maxHp*0.5&&e.phase===0){e.phase=1;e.spd+=20;showMsg('Il Mietitore si scatena!','#f00');}
+      // Teleport
+      if(e.tp>2.5){e.tp=0;e.x=p.x+(Math.random()-0.5)*180;e.y=p.y+(Math.random()-0.5)*180;e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);bRing(st,e,12,220,'#800',14);}
+      // Scythe wave
+      if(e.wave>1.2){e.wave=0;const a=Math.atan2(p.y-e.y,p.x-e.x);for(let i=-3;i<=3;i++)bShootAt(st,e,a+i*0.12,300,'#f00',e.phase?18:14);}
+      // Spiral in phase 2
+      if(e.phase&&e.t>0.2){e.t=0;bShootAt(st,e,e.sA,240,'#c00',11);}
+      bMoveToward(e,p.x,p.y,dt);
+      e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
+    }},
 };
 
 // ══ ENEMY TYPES ══
@@ -416,4 +538,7 @@ const ET={
   tank:   {color:'#48f',r:22,hpM:4.2, sM:0.4, dM:2.2,cM:2.5,shoot:false,keep:false},
   shooter:{color:'#4d4',r:13,hpM:0.8, sM:0.6, dM:0,  cM:1.2,shoot:true, keep:true, si:1.5,pd:10,pc:'#4f4'},
   bomber: {color:'#f84',r:12,hpM:0.6, sM:1.4, dM:0,  cM:1.0,shoot:true, keep:false,si:2.2,pd:16,pc:'#f84'},
+  // ── NEW ENEMY TYPES ──
+  healer: {color:'#4f8',r:11,hpM:0.5, sM:0.8, dM:0,  cM:1.5,shoot:false,keep:true, si:0,pd:0,pc:'#4f8',isHealer:true},
+  shield: {color:'#88c',r:18,hpM:2.5, sM:0.5, dM:1.5,cM:2.0,shoot:false,keep:false,isShield:true},
 };

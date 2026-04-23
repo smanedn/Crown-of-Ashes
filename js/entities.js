@@ -34,6 +34,32 @@ function mkPlayer(ci,ox=0,oy=0){
        p.inv.push({id:item.id,count:1,def:item}); item.apply(p);
     }
   }
+  // ── NEW CHARACTER PASSIVES ──
+  if(ch.id==='wraith') {p.fx.wraith=true; p.fx.wraithTimer=0; p.fx.wraithPhase=false;}
+  if(ch.id==='alch') p.fx.doubleHeal=true;
+  if(ch.id==='berserk') p.fx.berserk=true;
+  if(ch.id==='summoner') {p.fx.summoner=true; p.fx.summonKills=0;}
+  if(ch.id==='chrono') p.fx.chronoDash=true;
+  if(ch.id==='plague') {p.fx.plagueDash=true; p.fx.poison=true;}
+  if(ch.id==='mimic') {
+    // Copy a random existing character's passive
+    const others=CHARS.filter(c=>c.id!=='mimic'&&c.id!=='duo'&&c.passive!=='Nessuno');
+    if(others.length){
+      const pick=others[Math.floor(Math.random()*others.length)];
+      p.fx.mimicSrc=pick.id;
+      // Apply that character's passive
+      if(pick.id==='zara') p.fx.poison=true;
+      if(pick.id==='rex'||pick.id==='mech') p.fx.explode=true;
+      if(pick.id==='vael') p.fx.homing=true;
+      if(pick.id==='torr') p.fx.split=true;
+      if(pick.id==='pyro') p.fx.burn=true;
+      if(pick.id==='frost') p.fx.freeze=true;
+      if(pick.id==='luna') p.fx.vampire=true;
+      if(pick.id==='sol') {p.fx.aura=true; p.barrier=1;}
+    }
+  }
+  if(ch.id==='gambler') p.fx.gambler=true;
+  if(ch.id==='voidc') {p.fx.voidAbsorb=true; p.fx.voidTimer=0;}
   return p;
 }
 
@@ -51,7 +77,7 @@ function spawnEnemies(isBoss){
   const fi=state.floorIdx;
   // Harder: more enemies per room, higher base stats
   const n=5+Math.min(fi,7)+Math.floor(Math.random()*3),list=[];
-  const types=fi<2?['normal','fast']:fi<4?['normal','fast','tank','shooter']:['normal','fast','tank','shooter','bomber'];
+  const types=fi<2?['normal','fast']:fi<4?['normal','fast','tank','shooter']:fi<6?['normal','fast','tank','shooter','bomber']:['normal','fast','tank','shooter','bomber','healer','shield'];
   const Ws=types.map((t,i)=>({t,w:Math.max(1,5-i+Math.floor(fi/2))}));
   const tot=Ws.reduce((s,e)=>s+e.w,0);
   for(let i=0;i<n;i++){let r=Math.random()*tot,ch='normal';for(const w of Ws){r-=w.w;if(r<=0){ch=w.t;break;}}list.push(mkEnemy(ch,Math.random()<0.08+fi*0.025));}
@@ -77,6 +103,14 @@ function mkEnemy(type,elite=false){
 // ══ ADD ITEM ══
 function addItem(p,def){
   if(p.charIdx===1&&(def.id==='heart'||def.id==='pill'))p.hp=Math.min(p.hp+15,p.maxHp);
+  // Alchemist: double healing items
+  if(p.fx.doubleHeal&&(def.id==='heart'||def.id==='pill'||def.id==='heart2'||def.id==='potion'||def.id==='holyampoule'||def.id==='vial')){
+    def.apply(p); // apply twice
+  }
+  // Gambler: 50/50 double or nothing
+  if(p.fx.gambler){
+    if(Math.random()<0.5){def.apply(p);showMsg('DOPPIO!','#ff0');} else {showMsg('NULLA!','#c00');return;}
+  }
   const ex=p.inv.find(e=>e.id===def.id&&def.stack);
   if(ex){ex.count++;def.apply(p);}
   else{p.inv.push({id:def.id,count:1,def});def.apply(p);}
@@ -105,6 +139,7 @@ function doShoot(p,tx,ty){
   if(ch.shoot==='fan'){[a-0.3,a,a+0.3].forEach(an=>state.bullets.push(mk(an,p.dmg*0.8)));}
   else if(ch.shoot==='bounce'){const b=mk(a);b.bounceLeft=(p.bounces||0)+2;state.bullets.push(b);}
   else if(ch.shoot==='triple'){[-0.2,0,0.2].forEach(off=>state.bullets.push(mk(a+off,p.dmg*0.9)));}
+  else if(ch.shoot==='twin'){state.bullets.push(mk(a,p.dmg*0.55));state.bullets.push(mk(a+Math.PI,p.dmg*0.55));}
   else if(ch.shoot==='orbit'){
     // bullet appears offset, travels toward target
     const offset=Math.PI/2;state.bullets.push(mk(a));
@@ -143,16 +178,34 @@ function killEnemy(room,i,e){
   state.p1.coins+=coins;state.totalCoins+=coins;
   floatText(e.x,e.y,`+${coins}`,'#ffd700');
   [state.p1,state.p2].forEach(p=>{if(!p||p.hp<=0)return;if(p.fx.vampire){p.hp=Math.min(p.hp+3,p.maxHp);floatText(e.x,e.y-14,'+3hp','#e44');}if(p.fx.lust&&p.lustKills<20){p.spd+=5;p.lustKills++;floatText(e.x,e.y-22,'+vel','#f8a');}});
+  // Summoner: track kills for ally spawning
+  if(state.p1.fx.summoner){state.p1.fx.summonKills=(state.p1.fx.summonKills||0)+1;if(state.p1.fx.summonKills>=10){state.p1.fx.summonKills=0;bSpawn(state,state.p1.x+(Math.random()-0.5)*60,state.p1.y+(Math.random()-0.5)*60,'#8f8',60,100);showMsg('Alleato evocato!','#8a8');}}
   const dr=e.isBoss?1:e.elite?0.68:0.24;
   if(Math.random()<dr){const rar=e.isBoss?'legendary':rollRarity(e.elite?0.35:0);const pool=ITEMS.filter(it=>it.rar===rar);if(pool.length)room.items.push({x:e.x,y:e.y,r:13,def:pool[Math.floor(Math.random()*pool.length)]});}
   room.enemies.splice(i,1);state.p1.kills++;
   if(room.enemies.length===0){
     room.cleared=true;
+    // Room clear bonus coins
+    const bonus=2+Math.floor(state.floorIdx*0.8)+Math.floor(Math.random()*3);
+    state.p1.coins+=bonus;state.totalCoins+=bonus;
     if(room.type==='boss'){
       room.trapdoor=true;
       if(state.floorIdx>=WIN_FLOOR){scene='endlesschoice';return;}
-      showMsg(`${e.bossName||'Boss'} sconfitto!`,'#ff0');
-    } else showMsg('Stanza liberata!','#4f4');
+      showMsg(`${e.bossName||'Boss'} sconfitto! +${bonus}💰`,'#ff0');
+    } else showMsg(`Stanza liberata! +${bonus}💰`,'#4f4');
   }
   checkLvl();
+}
+
+// ── BERSERK RAGE: computes bonus dmg based on missing HP ──
+function getBerserkDmg(p){
+  if(!p.fx.berserk)return 0;
+  const missingRatio=1-(p.hp/p.maxHp);
+  return Math.round(p.dmg*missingRatio*0.5); // up to +50% dmg at 1 HP
+}
+
+// ── CRITICAL HIT CHECK ──
+function rollCrit(p){
+  const chance=p.fx.crit||0.05; // 5% base
+  return Math.random()<chance;
 }

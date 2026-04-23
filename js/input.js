@@ -4,11 +4,17 @@ function handleClick(mx,my){
     [[H/2+8,()=>scene='charsel'],[H/2+52,()=>scene='guide']].forEach(([by,act])=>{if(mx>=W/2-80&&mx<=W/2+80&&my>=by&&my<=by+34)act();});
   }
   if(scene==='charsel'){
-    const cols=5,cw=W/cols,rh=150;
-    const selRow = Math.floor(charSel/cols);
-    const scrollY = Math.max(0, (selRow - 2) * rh);
-    CHARS.forEach((ch,i)=>{const col=i%cols,row=Math.floor(i/cols);const cx=cw*col+cw/2,cy=78+row*rh - scrollY;if(dist2(mx,my,cx,cy)<32*32)charSel=i;});
-    if(mx>=W/2-55&&mx<=W/2+55&&my>=H-34&&my<=H-10)initGame();
+    // Left arrow click
+    const arrowLx=W/2-180, arrowRx=W/2+180, arrowY=H/2-10;
+    if(dist2(mx,my,arrowLx,arrowY)<30*30)charSel=(charSel-1+CHARS.length)%CHARS.length;
+    // Right arrow click
+    if(dist2(mx,my,arrowRx,arrowY)<30*30)charSel=(charSel+1)%CHARS.length;
+    // Play button
+    const btnW=130,btnH=28,btnX=W/2-btnW/2,btnY=H-38;
+    if(mx>=btnX&&mx<=btnX+btnW&&my>=btnY&&my<=btnY+btnH)initGame();
+    // Character icon click to confirm
+    const iconX=W/2,iconY=H/2-10;
+    if(dist2(mx,my,iconX,iconY)<38*38)initGame();
   }
   if(scene==='guide'){
     const tabs=[0,1,2];tabs.forEach(i=>{const tx=W/2-((3-1)*100)/2+i*100;if(mx>=tx-46&&mx<=tx+46&&my>=32&&my<=54)guideTab=i;});
@@ -36,8 +42,6 @@ window.addEventListener('keydown',e=>{
   else if(scene==='charsel'){
     if(k==='ArrowLeft')charSel=(charSel-1+CHARS.length)%CHARS.length;
     if(k==='ArrowRight')charSel=(charSel+1)%CHARS.length;
-    if(k==='ArrowUp')charSel=(charSel-5+CHARS.length)%CHARS.length;
-    if(k==='ArrowDown')charSel=(charSel+5)%CHARS.length;
     if(k==='Enter')initGame();if(k==='Escape')scene='menu';
   }
   else if(scene==='guide'){
@@ -67,6 +71,10 @@ window.addEventListener('keyup',e=>{
 });
 
 window.addEventListener('wheel', e => {
+  if (scene === 'charsel') {
+    if(e.deltaY>0)charSel=(charSel+1)%CHARS.length;
+    else charSel=(charSel-1+CHARS.length)%CHARS.length;
+  }
   if (scene === 'game' && state && state.showInv) {
     invScroll = Math.max(0, invScroll + Math.sign(e.deltaY) * 52);
     const maxScroll = Math.max(0, Math.ceil(state.p1.inv.length / 6) * 52 - 400);

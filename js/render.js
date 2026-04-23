@@ -34,40 +34,166 @@ function drawMenu(){
   ctx.textAlign='left';
 }
 
+// ── Hex helper: expand #rgb → #rrggbb so appending alpha works ──
+function hex6(c){if(c.length===4)return'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];return c;}
+
+// ── ASH PARTICLES for char sel ──
+const _ashParts=[];for(let i=0;i<40;i++)_ashParts.push({x:Math.random()*720,y:Math.random()*560,vx:(Math.random()-0.5)*12,vy:-Math.random()*18-6,s:Math.random()*2.5+0.8,a:Math.random()*0.35+0.05});
+function _updateAsh(){_ashParts.forEach(p=>{p.x+=p.vx*0.016;p.y+=p.vy*0.016;p.x+=Math.sin(Date.now()/2000+p.s*10)*0.3;if(p.y<-10){p.y=H+10;p.x=Math.random()*W;}if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;});}
+
 function drawCharSel(){
-  ctx.fillStyle='#040408';ctx.fillRect(0,0,W,H);scanlines();
-  const vg=ctx.createRadialGradient(W/2,H/2,60,W/2,H/2,H);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,0.75)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#06060a';ctx.fillRect(0,0,W,H);
+  // Subtle dark gradient bands (like Isaac's basement)
+  for(let i=0;i<H;i+=4){ctx.fillStyle=`rgba(${8+Math.sin(i*0.02)*3},${4+Math.sin(i*0.03)*2},${2},${0.3+Math.sin(i*0.05+Date.now()/3000)*0.08})`;ctx.fillRect(0,i,W,3);}
+  scanlines();
+
+  // Ash particles
+  _updateAsh();
+  _ashParts.forEach(p=>{ctx.fillStyle=`rgba(180,140,90,${p.a})`;ctx.fillRect(p.x|0,p.y|0,p.s,p.s);});
+
+  // Spotlight cone from top
+  const spotG=ctx.createRadialGradient(W/2,60,10,W/2,H/2+30,260);
+  spotG.addColorStop(0,'rgba(255,220,140,0.10)');spotG.addColorStop(0.4,'rgba(200,160,80,0.04)');spotG.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=spotG;ctx.fillRect(0,0,W,H);
+
+  // Side darkness vignette
+  const vig=ctx.createRadialGradient(W/2,H/2-20,100,W/2,H/2,H*0.85);
+  vig.addColorStop(0,'rgba(0,0,0,0)');vig.addColorStop(1,'rgba(0,0,0,0.8)');
+  ctx.fillStyle=vig;ctx.fillRect(0,0,W,H);
+
+  const ch=CHARS[charSel];
+  const t=Date.now()/1000;
   ctx.textAlign='center';
-  ctx.fillStyle='#e8c060';ctx.font='bold 18px monospace';ctx.shadowColor='#c84';ctx.shadowBlur=10;ctx.fillText('SCEGLI IL DISCENDENTE',W/2,30);ctx.shadowBlur=0;
-  const cols=5,cw=W/cols,rh=150;
-  const selRow = Math.floor(charSel/cols);
-  const scrollY = Math.max(0, (selRow - 2) * rh);
-  CHARS.forEach((ch,i)=>{
-    const col=i%cols,row=Math.floor(i/cols);
-    const cx=cw*col+cw/2,cy=78+row*rh - scrollY;
-    if(cy < -50 || cy > H + 50) return;
-    const sel=charSel===i,hov=dist2(mouse.x,mouse.y,cx,cy)<32*32;
-    if(sel){ctx.shadowColor=ch.color;ctx.shadowBlur=20;ctx.strokeStyle=ch.color;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,30,0,Math.PI*2);ctx.stroke();ctx.shadowBlur=0;}
-    ctx.fillStyle=sel?ch.color+'22':'rgba(0,0,0,0.3)';ctx.beginPath();ctx.arc(cx,cy,28,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle=ch.color;ctx.font='bold 22px monospace';ctx.shadowColor=sel?ch.color:'transparent';ctx.shadowBlur=sel?8:0;ctx.fillText(ch.icon,cx,cy+8);ctx.shadowBlur=0;
-    ctx.fillStyle=sel?'#fff':'#999';ctx.font=(sel?'bold ':'')+'9px monospace';ctx.fillText(ch.name,cx,cy+40);
-    if(ch.coop){ctx.fillStyle='#ff8';ctx.font='7px monospace';ctx.fillText('CO-OP',cx,cy+50);}
-    const sv=[ch.stats.hp/260,ch.stats.spd/240,ch.stats.dmg/45,1/ch.stats.fr/10];
-    ['#e44','#8f8','#f84','#c8f'].forEach((c,si)=>{ctx.fillStyle='#1a1a1a';ctx.fillRect(cx-22,cy+52+si*9,44,6);ctx.fillStyle=c;ctx.fillRect(cx-22,cy+52+si*9,44*Math.min(1,sv[si]),6);});
+
+  // ── Title ──
+  ctx.fillStyle='#e8c060';ctx.font='bold 16px monospace';ctx.shadowColor='#c84';ctx.shadowBlur=12;
+  ctx.fillText('SCEGLI IL DISCENDENTE',W/2,28);ctx.shadowBlur=0;
+
+  // ── Stone Pedestal ──
+  const pedY=H/2+50, pedW=140, pedH=28;
+  ctx.beginPath();
+  ctx.moveTo(W/2-pedW/2-12,pedY+pedH);ctx.lineTo(W/2-pedW/2+8,pedY);
+  ctx.lineTo(W/2+pedW/2-8,pedY);ctx.lineTo(W/2+pedW/2+12,pedY+pedH);ctx.closePath();
+  const pedGrad=ctx.createLinearGradient(0,pedY,0,pedY+pedH);
+  pedGrad.addColorStop(0,'#3a3028');pedGrad.addColorStop(0.5,'#2a2018');pedGrad.addColorStop(1,'#1a1410');
+  ctx.fillStyle=pedGrad;ctx.fill();
+  ctx.strokeStyle='#4a3820';ctx.lineWidth=1.5;ctx.stroke();
+  // Pedestal top surface highlight
+  ctx.beginPath();ctx.moveTo(W/2-pedW/2+8,pedY);ctx.lineTo(W/2+pedW/2-8,pedY);
+  ctx.strokeStyle='rgba(232,192,96,0.25)';ctx.lineWidth=1;ctx.stroke();
+  // Pedestal glow reflection
+  const refG=ctx.createRadialGradient(W/2,pedY,5,W/2,pedY,80);
+  refG.addColorStop(0,hex6(ch.color)+'18');refG.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=refG;ctx.fillRect(W/2-90,pedY-10,180,30);
+
+  // ── Character Icon — big, centered, bobbing ──
+  const bobY=Math.sin(t*1.8)*5;
+  const iconX=W/2, iconY=H/2-10+bobY;
+
+  // Character glow circle (pulsating)
+  const glowR=48+Math.sin(t*2.5)*6;
+  const glowG=ctx.createRadialGradient(iconX,iconY,8,iconX,iconY,glowR);
+  glowG.addColorStop(0,hex6(ch.color)+'30');glowG.addColorStop(0.6,hex6(ch.color)+'10');glowG.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=glowG;ctx.beginPath();ctx.arc(iconX,iconY,glowR,0,Math.PI*2);ctx.fill();
+
+  // Character circle base
+  ctx.fillStyle=hex6(ch.color)+'18';ctx.beginPath();ctx.arc(iconX,iconY,38,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=hex6(ch.color)+'66';ctx.lineWidth=2;ctx.beginPath();ctx.arc(iconX,iconY,38,0,Math.PI*2);ctx.stroke();
+
+  // Character icon
+  ctx.fillStyle=ch.color;ctx.font='bold 52px monospace';
+  ctx.shadowColor=ch.color;ctx.shadowBlur=22;
+  ctx.fillText(ch.icon,iconX,iconY+18);ctx.shadowBlur=0;
+
+  // CO-OP badge
+  if(ch.coop){
+    ctx.fillStyle='rgba(0,0,0,0.6)';roundRect(iconX-24,iconY-52,48,16,3);ctx.fill();
+    ctx.fillStyle='#ff8';ctx.font='bold 9px monospace';ctx.fillText('CO-OP',iconX,iconY-40);
+  }
+
+  // ── Character Name ──
+  ctx.fillStyle=ch.color;ctx.font='bold 22px monospace';
+  ctx.shadowColor=ch.color;ctx.shadowBlur=14;
+  ctx.fillText(ch.name,W/2,62);ctx.shadowBlur=0;
+
+  // ── Navigation Arrows ──
+  const arrowLx=W/2-180, arrowRx=W/2+180, arrowY=H/2-10;
+  const lHov=dist2(mouse.x,mouse.y,arrowLx,arrowY)<30*30;
+  const rHov=dist2(mouse.x,mouse.y,arrowRx,arrowY)<30*30;
+  // Pulse animation for arrows
+  const arrowPulse=Math.sin(t*3)*0.15+0.85;
+
+  // Left arrow
+  ctx.fillStyle=lHov?'#e8c060':`rgba(180,140,80,${0.35*arrowPulse})`;
+  ctx.font=`bold ${lHov?36:30}px monospace`;
+  ctx.shadowColor=lHov?'#e8c060':'transparent';ctx.shadowBlur=lHov?12:0;
+  ctx.fillText('◀',arrowLx,arrowY+10);ctx.shadowBlur=0;
+
+  // Right arrow
+  ctx.fillStyle=rHov?'#e8c060':`rgba(180,140,80,${0.35*arrowPulse})`;
+  ctx.font=`bold ${rHov?36:30}px monospace`;
+  ctx.shadowColor=rHov?'#e8c060':'transparent';ctx.shadowBlur=rHov?12:0;
+  ctx.fillText('▶',arrowRx,arrowY+10);ctx.shadowBlur=0;
+
+  // ── Counter ──
+  ctx.fillStyle='#5a4a30';ctx.font='bold 11px monospace';
+  ctx.fillText(`${charSel+1} / ${CHARS.length}`,W/2,pedY+pedH+16);
+
+  // ── Stat Bars Panel ──
+  const panelY=pedY+pedH+28, panelW=340, panelX=W/2-panelW/2;
+  ctx.fillStyle='rgba(0,0,0,0.55)';roundRect(panelX,panelY,panelW,82,5);ctx.fill();
+  ctx.strokeStyle='rgba(232,192,96,0.12)';ctx.lineWidth=1;roundRect(panelX,panelY,panelW,82,5);ctx.stroke();
+
+  const sv=[ch.stats.hp/300,ch.stats.spd/240,ch.stats.dmg/50,Math.min(1,(1/ch.stats.fr)/14)];
+  const sLabels=['♥ HP','⚡ VEL','⚔ DMG','🔥 FR'];
+  const sColors=['#ee4444','#88ff88','#ff8844','#cc88ff'];
+  const barW=130, barH=8, barX=panelX+120, barGap=17;
+
+  sv.forEach((v,si)=>{
+    const by=panelY+12+si*barGap;
+    ctx.fillStyle='#888';ctx.font='bold 9px monospace';ctx.textAlign='right';
+    ctx.fillText(sLabels[si],barX-8,by+7);ctx.textAlign='center';
+    ctx.fillStyle='#1a1a1a';roundRect(barX,by,barW,barH,3);ctx.fill();
+    // Bar fill with slight gradient
+    const bfG=ctx.createLinearGradient(barX,0,barX+barW*Math.min(1,v),0);
+    bfG.addColorStop(0,sColors[si]);bfG.addColorStop(1,hex6(sColors[si])+'aa');
+    ctx.fillStyle=bfG;roundRect(barX,by,barW*Math.min(1,v),barH,3);ctx.fill();
+    // Value text
+    const vals=[ch.stats.hp,ch.stats.spd,ch.stats.dmg,(1/ch.stats.fr).toFixed(1)+'/s'];
+    ctx.fillStyle='#999';ctx.font='8px monospace';ctx.textAlign='left';
+    ctx.fillText(vals[si],barX+barW+6,by+7);
   });
-  // Info panel
-  const ch=CHARS[charSel],infoY=H-104;
-  ctx.fillStyle='rgba(0,0,0,0.7)';roundRect(W/2-240,infoY,480,68,6);ctx.fill();ctx.strokeStyle=ch.color+'66';ctx.lineWidth=1;roundRect(W/2-240,infoY,480,68,6);ctx.stroke();
-  ctx.fillStyle=ch.color;ctx.font='bold 13px monospace';ctx.fillText(`${ch.icon} ${ch.name}`,W/2,infoY+16);
-  ctx.fillStyle='#ccc';ctx.font='11px monospace';ctx.fillText(ch.desc,W/2,infoY+32);
-  ctx.fillStyle=ch.color;ctx.font='bold 10px monospace';ctx.fillText(`◆ ${ch.passive}: ${ch.pdesc}`,W/2,infoY+50);
-  // Play button
-  const bx=W/2-55,by=H-10;
-  const hov=mouse.x>=bx&&mouse.x<=bx+110&&mouse.y>=by-22&&mouse.y<=by;
-  ctx.fillStyle=hov?'rgba(80,160,80,0.2)':'rgba(0,0,0,0.4)';ctx.strokeStyle=hov?'#4c4':'#2a4a2a';ctx.lineWidth=hov?2:1;
-  roundRect(bx,by-22,110,24,4);ctx.fill();ctx.stroke();
-  ctx.fillStyle=hov?'#8f8':'#4c4';ctx.font='bold 13px monospace';ctx.fillText('▶ Gioca',W/2,by-5);
-  ctx.fillStyle='#333';ctx.font='8px monospace';ctx.fillText('← → ↑ ↓ naviga  ·  Invio conferma  ·  Esc torna',W/2,H-1);
+  ctx.textAlign='center';
+
+  // ── Passive + Description ──
+  const descY=panelY+88;
+  ctx.fillStyle='rgba(0,0,0,0.45)';roundRect(panelX,descY,panelW,68,5);ctx.fill();
+  ctx.strokeStyle=hex6(ch.color)+'22';ctx.lineWidth=1;roundRect(panelX,descY,panelW,68,5);ctx.stroke();
+
+  // Passive
+  ctx.fillStyle=ch.color;ctx.font='bold 10px monospace';
+  ctx.fillText(`◆ ${ch.passive}`,W/2,descY+14);
+  ctx.fillStyle='#999';ctx.font='9px monospace';
+  ctx.fillText(ch.pdesc,W/2,descY+28);
+
+  // Description (word-wrapped)
+  ctx.fillStyle='#777';ctx.font='9px monospace';
+  const dw=panelW-24,words=ch.desc.split(' ');let line='',ly=descY+44;
+  words.forEach(w=>{const tt=line+w+' ';if(ctx.measureText(tt).width>dw&&line){ctx.fillText(line.trim(),W/2,ly);line=w+' ';ly+=12;}else line=tt;});
+  if(line)ctx.fillText(line.trim(),W/2,ly);
+
+  // ── Play Button ──
+  const btnW=130,btnH=28,btnX=W/2-btnW/2,btnY=H-38;
+  const bHov=mouse.x>=btnX&&mouse.x<=btnX+btnW&&mouse.y>=btnY&&mouse.y<=btnY+btnH;
+  ctx.fillStyle=bHov?'rgba(80,180,80,0.2)':'rgba(0,0,0,0.5)';
+  ctx.strokeStyle=bHov?'#4c4':'#2a4a2a';ctx.lineWidth=bHov?2:1;
+  roundRect(btnX,btnY,btnW,btnH,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle=bHov?'#8f8':'#4c4';ctx.font='bold 14px monospace';
+  ctx.fillText('▶  GIOCA',W/2,btnY+19);
+
+  // ── Hint ──
+  ctx.fillStyle='#2a2218';ctx.font='8px monospace';
+  ctx.fillText('← → naviga  ·  Invio conferma  ·  Esc torna',W/2,H-4);
   ctx.textAlign='left';
 }
 
