@@ -1,5 +1,6 @@
 // ══ INIT GAME ══
 function initGame(ci){
+  if(typeof deleteSavedRun==='function')deleteSavedRun();
   charSel=ci??charSel;
   const ch=CHARS[charSel];
   const isCoop=ch.coop;
@@ -41,7 +42,11 @@ function update(dt){
     if(p.fx.voidAbsorb){p.fx.voidTimer=(p.fx.voidTimer||0)+dt;}
     if(p.hp<0)p.hp=0;
   });
-  if(p1.hp<=0&&(!isCoop||!p2||p2.hp<=0)){scene='gameover';return;}
+  if(p1.hp<=0&&(!isCoop||!p2||p2.hp<=0)){
+    if(typeof recordRunAndClearSave==='function')recordRunAndClearSave();
+    scene='gameover';
+    return;
+  }
 
   if(state.showInv){updateInvHover();return;}
   if(state.transition){updateTr(dt);return;}
@@ -257,6 +262,7 @@ function nextFloor(){
   state.bullets=[];state.eBullets=[];state.particles=[];
   const isE=state.floorIdx>WIN_FLOOR;
   showMsg(isE?`∞ ${fl.name} — Piano ${state.floorIdx+1}`:`${fl.name} — Piano ${state.floorIdx+1}/${WIN_FLOOR+1}`,isE?'#c0f':'#4af');
+  if(typeof saveCurrentRun==='function')saveCurrentRun(true,true);
 }
 
 function checkLvl(){

@@ -21,5 +21,7 @@ let scene='menu',charSel=0;
 let guideTab=0; // 0=controls, 1=rooms, 2=chars
 let guideCharPage=0;
 let invScroll=0;
+let dmgFlash=0; // red overlay timer when player takes damage
+// state also contains: smallKeys, hasBigKey, itemChoice (set in initGame/loadSavedRun)
 
 const WIN_FLOOR=29;

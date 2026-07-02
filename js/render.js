@@ -21,12 +21,15 @@ function drawMenu(){
   for(let s=5;s>=0;s--){ctx.fillStyle=`rgba(180,80,0,${0.05+s*0.03})`;ctx.font='bold 54px monospace';ctx.fillText('CROWN OF ASHES',W/2+s,H/2-116+s);}
   ctx.fillStyle='#e8c060';ctx.font='bold 54px monospace';ctx.shadowColor='#c84';ctx.shadowBlur=26;ctx.fillText('CROWN OF ASHES',W/2,H/2-116);ctx.shadowBlur=0;
   ctx.fillStyle='#7a5030';ctx.font='bold 16px monospace';ctx.fillText('— un dungeon senza fine —',W/2,H/2-72);
-  [['▶  Gioca',H/2+8],['?  Guida',H/2+52]].forEach(([lbl,by])=>{
+  const hasSave=hasSavedRun();
+  const buttons=hasSave?[['↺  Continua',H/2-36],['▶  Gioca',H/2+8],['?  Guida',H/2+52]]:[['▶  Gioca',H/2+8],['?  Guida',H/2+52]];
+  buttons.forEach(([lbl,by])=>{
     const hov=mouse.x>=W/2-80&&mouse.x<=W/2+80&&mouse.y>=by&&mouse.y<=by+34;
     ctx.fillStyle=hov?'rgba(232,192,96,0.13)':'rgba(0,0,0,0.5)';ctx.strokeStyle=hov?'#e8c060':'#4a3820';ctx.lineWidth=hov?1.5:1;
     roundRect(W/2-80,by,160,34,4);ctx.fill();ctx.stroke();
     ctx.fillStyle=hov?'#fff':'#c8a060';ctx.font=(hov?'bold ':'')+'15px monospace';ctx.fillText(lbl,W/2,by+22);
   });
+  if(hasSave){ctx.fillStyle='#4a6a88';ctx.font='10px monospace';ctx.fillText('Premi [C] per caricare l’ultima run salvata',W/2,H/2+96);}
   // Character icons
   const ic=CHARS.slice(0,10);
   ic.forEach((ch,i)=>{ctx.fillStyle=ch.color+'cc';ctx.font='14px monospace';ctx.fillText(ch.icon,W/2-((ic.length-1)*30)/2+i*30,H-22);});
@@ -566,7 +569,7 @@ function drawEndlessChoice(){
 function drawPause(){
   ctx.fillStyle='rgba(0,0,0,0.82)';ctx.fillRect(0,0,W,H);
   ctx.textAlign='center';ctx.fillStyle='#e8c060';ctx.font='bold 30px monospace';ctx.shadowColor='#c84';ctx.shadowBlur=14;ctx.fillText('PAUSA',W/2,H/2-16);ctx.shadowBlur=0;
-  [['[P] / [Esc]','riprendi'],['[R]','ricomincia'],['[M]','menu']].forEach(([k,v],i)=>{ctx.fillStyle='#666';ctx.font='12px monospace';ctx.fillText(`${k}  ${v}`,W/2,H/2+14+i*20);});
+  [['[P] / [Esc]','riprendi'],['[F5]','salva run'],['[F9]','carica run'],['[R]','ricomincia'],['[M]','menu']].forEach(([k,v],i)=>{ctx.fillStyle='#666';ctx.font='12px monospace';ctx.fillText(`${k}  ${v}`,W/2,H/2+6+i*18);});
   ctx.textAlign='left';
 }
 
@@ -578,8 +581,12 @@ function drawGameOver(){
   const p=state.p1,ch=CHARS[state.charIdx];
   ctx.fillStyle=ch.color;ctx.font='bold 13px monospace';ctx.fillText(`${ch.icon} ${ch.name}`,W/2,H/2-22);
   ctx.fillStyle='#777';ctx.font='12px monospace';
-  const fi=state.floorIdx;ctx.fillText(`Piani: ${fi}${fi>WIN_FLOOR?' (Endless)':` / ${WIN_FLOOR+1}`}  ·  Uccisi: ${p.kills}  ·  Lvl ${p.lvl}`,W/2,H/2+6);
+  const fi=state.floorIdx+1,isE=state.floorIdx>WIN_FLOOR;
+  ctx.fillText(`Piani: ${fi}${isE?' (Endless)':` / ${WIN_FLOOR+1}`}  ·  Uccisi: ${p.kills}  ·  Lvl ${p.lvl}`,W/2,H/2+6);
   ctx.fillText(`Oggetti: ${p.inv.length}  ·  Monete: ¢${state.totalCoins}  ·  ${Math.floor(state.time/60)}:${String(Math.floor(state.time%60)).padStart(2,'0')}`,W/2,H/2+26);
-  ctx.fillStyle='#c84';ctx.font='bold 14px monospace';ctx.fillText('[Invio] Riprova  ·  [Esc] Menu',W/2,H/2+62);
+  const sc=getSaveScores(),bestTime=Math.max(0,Math.floor(sc.bestTime||0));
+  ctx.fillStyle='#666';ctx.font='10px monospace';
+  ctx.fillText(`Record — Piano: ${sc.bestFloor} · Uccisi: ${sc.bestKills} · Tempo: ${Math.floor(bestTime/60)}:${String(bestTime%60).padStart(2,'0')} · Run: ${sc.totalRuns}`,W/2,H/2+44);
+  ctx.fillStyle='#c84';ctx.font='bold 14px monospace';ctx.fillText('[Invio] Riprova  ·  [Esc] Menu',W/2,H/2+66);
   ctx.textAlign='left';
 }

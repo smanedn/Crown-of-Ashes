@@ -1,7 +1,14 @@
 // ══ INPUT ══
+function getMenuActions(){
+  const acts=[];
+  if(hasSavedRun())acts.push({y:H/2-36,act:()=>loadSavedRun()});
+  acts.push({y:H/2+8,act:()=>scene='charsel'});
+  acts.push({y:H/2+52,act:()=>scene='guide'});
+  return acts;
+}
 function handleClick(mx,my){
   if(scene==='menu'){
-    [[H/2+8,()=>scene='charsel'],[H/2+52,()=>scene='guide']].forEach(([by,act])=>{if(mx>=W/2-80&&mx<=W/2+80&&my>=by&&my<=by+34)act();});
+    getMenuActions().forEach(({y,act})=>{if(mx>=W/2-80&&mx<=W/2+80&&my>=y&&my<=y+34)act();});
   }
   if(scene==='charsel'){
     // Left arrow click
@@ -25,7 +32,10 @@ function handleClick(mx,my){
     }
   }
   if(scene==='endlesschoice'){
-    if(mx>=W/2-150&&mx<=W/2+150){if(my>=H/2+10&&my<=H/2+66){nextFloor();scene='game';}else if(my>=H/2+80&&my<=H/2+136)scene='menu';}
+    if(mx>=W/2-150&&mx<=W/2+150){
+      if(my>=H/2+10&&my<=H/2+66){nextFloor();scene='game';}
+      else if(my>=H/2+80&&my<=H/2+136){if(typeof recordRunAndClearSave==='function')recordRunAndClearSave();scene='menu';}
+    }
   }
   if(scene==='game'&&state&&!state.showInv){
     const room=state.map[state.currentRoom];
@@ -38,7 +48,17 @@ function buyShop(it){const p=state.p1;if(p.coins>=it.price){p.coins-=it.price;ad
 window.addEventListener('keydown',e=>{
   let mk=e.key; if(mk.length===1) mk=mk.toLowerCase();
   keys[mk]=true;const k=e.key;
-  if(scene==='menu'){if(k==='Enter')scene='charsel';}
+  if((k==='F5'||k==='F9')&&(scene==='game'||scene==='pause')){
+    e.preventDefault();
+    if(k==='F5')saveCurrentRun();
+    else if(!loadSavedRun())showMsg('Nessun salvataggio trovato.','#f44');
+    return;
+  }
+  if(scene==='menu'){
+    if(k==='Enter')scene='charsel';
+    if((k==='c'||k==='C')&&hasSavedRun())loadSavedRun();
+    if(k==='g'||k==='G')scene='guide';
+  }
   else if(scene==='charsel'){
     if(k==='ArrowLeft')charSel=(charSel-1+CHARS.length)%CHARS.length;
     if(k==='ArrowRight')charSel=(charSel+1)%CHARS.length;
@@ -50,15 +70,22 @@ window.addEventListener('keydown',e=>{
     if(k==='1')guideTab=0;if(k==='2')guideTab=1;if(k==='3')guideTab=2;
     if(k==='Enter'||k==='Escape'){scene='menu';}
   }
-  else if(scene==='endlesschoice'){if(k==='Enter'){nextFloor();scene='game';}if(k==='Escape')scene='menu';}
+  else if(scene==='endlesschoice'){
+    if(k==='Enter'){nextFloor();scene='game';}
+    if(k==='Escape'){if(typeof recordRunAndClearSave==='function')recordRunAndClearSave();scene='menu';}
+  }
   else if(scene==='gameover'){if(k==='Enter')initGame(state.charIdx);if(k==='Escape')scene='menu';}
-  else if(scene==='pause'){if(k==='p'||k==='P'||k==='Escape')scene='game';if(k==='r'||k==='R')initGame(state.charIdx);if(k==='m'||k==='M')scene='menu';}
+  else if(scene==='pause'){
+    if(k==='p'||k==='P'||k==='Escape')scene='game';
+    if(k==='r'||k==='R'){if(typeof recordRunAndClearSave==='function')recordRunAndClearSave();initGame(state.charIdx);}
+    if(k==='m'||k==='M'){if(typeof recordRunAndClearSave==='function')recordRunAndClearSave();scene='menu';}
+  }
   else if(scene==='game'){
     if(k==='Tab'){e.preventDefault();state.showInv=!state.showInv;}
     if(k==='p'||k==='P'||k==='Escape')scene='pause';
     if(k==='Shift'){e.preventDefault();if(!state.showInv)tryDash('p1');}
     if(k==='Enter'&&state.isCoop)tryDash('p2');
-    if(k==='r'||k==='R')initGame(state.charIdx);
+    if(k==='r'||k==='R'){if(typeof recordRunAndClearSave==='function')recordRunAndClearSave();initGame(state.charIdx);}
     if((k==='q'||k==='Q')&&state.showInv&&state.isCoop)state.invTarget=state.invTarget===1?2:1;
     if((k==='e'||k==='E')&&!state.showInv){const room=state.map[state.currentRoom];if(room.type==='shop'&&room.shopItems)room.shopItems.forEach(it=>{if(!it.sold&&it._near)buyShop(it);});}
   }
