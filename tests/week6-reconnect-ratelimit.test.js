@@ -66,7 +66,7 @@ async function connectClient(wsUrl, { name = 'Player', resumeToken = undefined }
 
 test('week6: disconnect invulnerability + reconnect with resumeToken across floor change', async () => {
   process.env.LOG_SILENT = '1';
-  const srv = createGameServer({ port: 0, host: '127.0.0.1', reconnectGraceMs: 5000, emptyRoomTtlMs: 10000 });
+  const srv = createGameServer({ port: 0, host: '127.0.0.1', dbPath: ':memory:', reconnectGraceMs: 5000, emptyRoomTtlMs: 10000 });
   const { port } = await srv.listen();
   const wsUrl = `ws://127.0.0.1:${port}`;
 
@@ -153,7 +153,7 @@ test('week6: disconnect invulnerability + reconnect with resumeToken across floo
 
 test('week6: two tabs with same resumeToken replaces the old tab cleanly', async () => {
   process.env.LOG_SILENT = '1';
-  const srv = createGameServer({ port: 0, host: '127.0.0.1' });
+  const srv = createGameServer({ port: 0, host: '127.0.0.1', dbPath: ':memory:' });
   const { port } = await srv.listen();
   const wsUrl = `ws://127.0.0.1:${port}`;
 
@@ -194,6 +194,7 @@ test('week6: expired disconnected player is removed, solo continues, empty room 
   const srv = createGameServer({
     port: 0,
     host: '127.0.0.1',
+    dbPath: ':memory:',
     reconnectGraceMs: 120,
     emptyRoomTtlMs: 180,
   });
@@ -236,7 +237,7 @@ test('week6: expired disconnected player is removed, solo continues, empty room 
 
 test('week6: input burst rate limiter drops excess inputs and disconnects abuser', async () => {
   process.env.LOG_SILENT = '1';
-  const srv = createGameServer({ port: 0, host: '127.0.0.1', maxInputsPerSec: 15 });
+  const srv = createGameServer({ port: 0, host: '127.0.0.1', dbPath: ':memory:', maxInputsPerSec: 15 });
   const { port } = await srv.listen();
   const wsUrl = `ws://127.0.0.1:${port}`;
 

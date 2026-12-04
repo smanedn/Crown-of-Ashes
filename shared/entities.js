@@ -49,6 +49,8 @@ export function mkPlayer(id, ci, ox = 0, oy = 0, rngLoot) {
     charIdx: ci,
     lustKills: 0,
     graveExtra: 0,
+    damageDealt: 0,
+    tookDamageThisFloor: false,
   };
 
   // Passives
@@ -259,6 +261,7 @@ export function hurtPlayer(world, p, dmg) {
     }
   }
   p.hp -= dmg;
+  p.tookDamageThisFloor = true;
   p.invincible = Math.max(p.invincible, 0.1);
   world.events.push({ type: 'playerHurt', playerId: p.id, dmg });
   if (p.hp <= 0) {
@@ -438,6 +441,7 @@ export function killEnemy(world, room, i, e, killer) {
 
   room.enemies.splice(i, 1);
   primary.kills++;
+  world.events.push({ type: 'enemyKilled', killerId: primary.id, isBoss: Boolean(e.isBoss) });
 
   if (room.enemies.length === 0) {
     room.cleared = true;

@@ -21,6 +21,7 @@ export function renderFrame() {
       drawGame();
       drawHUD();
       if (client.world.msg && client.world.msg.t > 0) drawMsg();
+      if (client.achToast && client.achToast.t > 0) drawAchievementToast();
       if (ui.showDebug) drawDebugOverlay();
     }
   } else if (ui.scene === 'pause' && client.world) {
@@ -922,4 +923,30 @@ function drawDebugOverlay() {
     ctx.fillText(line, x + 8, y + 15 + i * 14);
   });
   ctx.restore();
+}
+
+function drawAchievementToast() {
+  const toast = client.achToast;
+  if (!toast) return;
+  const alpha = Math.min(1, toast.t, (4.2 - toast.t) * 3 + 0.2);
+  ctx.save();
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  const bw = 320, bh = 42, bx = W / 2 - bw / 2, by = 32;
+  ctx.fillStyle = 'rgba(16, 12, 4, 0.92)';
+  roundRect(bx, by, bw, bh, 6);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 1.5;
+  roundRect(bx, by, bw, bh, 6);
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd700';
+  ctx.font = 'bold 11px monospace';
+  ctx.fillText(`🏆 OBIETTIVO: ${toast.label}`, W / 2, by + 17);
+  ctx.fillStyle = '#ccc';
+  ctx.font = '9px monospace';
+  const sub = toast.reward ? `${toast.desc} (+${toast.reward.ref})` : toast.desc;
+  ctx.fillText(sub, W / 2, by + 32);
+  ctx.restore();
+  ctx.textAlign = 'left';
 }

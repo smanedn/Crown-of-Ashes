@@ -9,11 +9,13 @@ import {
   sendReady,
   sendStartGame,
   setPlayerName,
+  requestProfile,
   onNetChange,
 } from './net.js';
 
 const ONLINE_CHARS = CHARS.map((ch, idx) => ({ ...ch, idx })).filter(ch => !ch.coop);
 let selectedOnlinePos = 0;
+let showProfilePanel = false;
 
 function getEl(id) {
   return document.getElementById(id);
@@ -66,7 +68,10 @@ export function syncLobbyUi() {
   getEl('btn-create-room').disabled = !canAct;
   getEl('btn-join-room').disabled = !canAct;
 
-  if (!inRoom) return;
+  if (!inRoom) {
+    renderProfilePanel();
+    return;
+  }
 
   const lobby = netState.lobby;
   const me = getLocalLobbyPlayer();
@@ -108,6 +113,47 @@ export function syncLobbyUi() {
   startBtn.style.display = isHost ? 'inline-block' : 'none';
   startBtn.disabled = !allReady;
   startBtn.textContent = allReady ? '▶ Avvia Partita' : 'In attesa di tutti i Pronto...';
+}
+
+function renderProfilePanel() {
+  const panel = getEl('online-profile-panel');
+  if (!panel) return;
+  panel.style.display = showProfilePanel ? 'flex' : 'none';
+  if (!showProfilePanel) return;
+
+  const prof = netState.profile;
+  const summary = getEl('profile-summary');
+  const achList = getEl('profile-ach-list');
+  const runsList = getEl('profile-runs-list');
+  if (!prof) {
+    summary.textContent = 'Connessione al profilo in corso...';
+    achList.innerHTML = '';
+    runsList.innerHTML = '';
+    return;
+  }
+
+  const doneCount = prof.achievements.filter(a => a.doneAt).length;
+  summary.textContent = `Sbloccati: ${prof.unlocks.length} · Obiettivi: ${doneCount}/${prof.achievements.length} · Partite: ${prof.recentRuns.length}`;
+
+  achList.innerHTML = '';
+  for (const a of prof.achievements) {
+    const row = document.createElement('div');
+    row.className = `profile-row${a.doneAt ? ' done' : ''}`;
+    row.innerHTML = `<span>${a.doneAt ? '✓' : '○'} ${escapeHtml(a.label)}</span><span class="profile-meta">${a.progress}/${a.target}</span>`;
+    achList.appendChild(row);
+  }
+
+  runsList.innerHTML = '';
+  if (!prof.recentRuns.length) {
+    runsList.innerHTML = '<div class="profile-meta">Nessuna partita online registrata.</div>';
+  } else {
+    for (const r of prof.recentRuns.slice(0, 6)) {
+      const row = document.createElement('div');
+      row.className = 'profile-row';
+      row.innerHTML = `<span>Piano ${r.floorReached} · ${escapeHtml(r.characterId)} (${escapeHtml(r.result)})</span><span class="profile-meta">K:${r.kills} · ${r.durationS}s</span>`;
+      runsList.appendChild(row);
+    }
+  }
 }
 
 function escapeHtml(s) {
@@ -206,6 +252,17 @@ export function bindLobbyUi() {
     ui.scene = 'menu';
     syncLobbyUi();
   });
+
+  const profBtn = getEl('btn-toggle-profile');
+  if (profBtn) {
+    profBtn.addEventListener('click', () => {
+      showProfilePanel = !showProfilePanel;
+      if (showProfilePanel && netState.status === 'connected') {
+        requestProfile();
+      }
+      syncLobbyUi();
+    });
+  }
 
   onNetChange(() => {
     syncLobbyUi();

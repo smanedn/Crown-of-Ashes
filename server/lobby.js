@@ -17,10 +17,12 @@ export class LobbyManager {
     maxRooms = 50,
     reconnectGraceMs = RECONNECT_GRACE_MS,
     emptyRoomTtlMs = EMPTY_ROOM_TTL_MS,
+    db = null,
   } = {}) {
     this.maxRooms = maxRooms;
     this.reconnectGraceMs = reconnectGraceMs;
     this.emptyRoomTtlMs = emptyRoomTtlMs;
+    this.db = db;
     this.rooms = new Map();            // code -> Room
     this.playerToRoom = new Map();     // playerId -> Room
     this.sessionsByToken = new Map();  // resumeToken -> { playerId, name, roomCode, conn }
@@ -119,6 +121,7 @@ export class LobbyManager {
     const room = new Room(code, {
       reconnectGraceMs: this.reconnectGraceMs,
       emptyRoomTtlMs: this.emptyRoomTtlMs,
+      db: this.db,
       onPlayerExpired: (expiredId) => {
         this.playerToRoom.delete(expiredId);
         this.clearSessionForPlayer(expiredId);

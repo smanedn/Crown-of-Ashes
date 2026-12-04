@@ -34,6 +34,7 @@ export const client = {
   world: null,
   localPlayer: null, // predicted local player in online matches
   onlineMatch: null, // { code, runSeed, localPlayerId, serverMapHash, localMapHash }
+  achToast: null,    // { label, desc, reward, t }
   particles: [],
   inputSeq: 0,
   pendingActions: {

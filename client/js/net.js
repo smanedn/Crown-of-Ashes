@@ -10,6 +10,7 @@ import {
 } from '../shared/protocol.js';
 
 const NAME_KEY = 'coa_player_name';
+const IDENTITY_KEY = 'coa_identity_token';
 const RESUME_KEY = 'coa_resume_token';
 const CLOSED_RESUME_KEY = 'coa_closed_resume';
 const CLOSED_RESUME_MAX_AGE_MS = 60_000;
@@ -97,6 +98,11 @@ export const netState = {
     catch { return 'Player'; }
   })(),
   resumeToken: loadInitialResumeToken(),
+  identityToken: (() => {
+    try { return localStorage.getItem(IDENTITY_KEY) || null; }
+    catch { return null; }
+  })(),
+  profile: null,
   lobby: null,
   matchInfo: null,
   pingMs: null,
@@ -200,7 +206,12 @@ export function connect(rawName) {
   if (rawName !== undefined) setPlayerName(rawName);
   if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
     if (ws.readyState === WebSocket.OPEN) {
-      send(MSG.HELLO, { v: PROTOCOL_VERSION, name: netState.name, resumeToken: netState.resumeToken });
+      send(MSG.HELLO, {
+        v: PROTOCOL_VERSION,
+        name: netState.name,
+        resumeToken: netState.resumeToken,
+        identityToken: netState.identityToken,
+      });
     }
     return;
   }
@@ -218,6 +229,7 @@ export function connect(rawName) {
       v: PROTOCOL_VERSION,
       name: netState.name,
       resumeToken: netState.resumeToken,
+      identityToken: netState.identityToken,
     });
     stopPing();
     pingTimer = setInterval(() => {
@@ -269,6 +281,13 @@ export function connect(rawName) {
       netState.playerId = msg.playerId;
       netState.name = msg.name || netState.name;
       netState.resumeToken = msg.resumeToken || null;
+      if (typeof msg.identityToken === 'string' && msg.identityToken.length > 0) {
+        netState.identityToken = msg.identityToken;
+        try { localStorage.setItem(IDENTITY_KEY, msg.identityToken); } catch {}
+      }
+      if (msg.profile) {
+        netState.profile = msg.profile;
+      }
       netState.error = null;
       if (netState.resumeToken) {
         try { sessionStorage.setItem(RESUME_KEY, netState.resumeToken); } catch {}
@@ -336,6 +355,14 @@ export function connect(rawName) {
     if (msg.type === MSG.EVENT) {
       if (Array.isArray(msg.events)) {
         for (const fn of eventListeners) fn(msg.events, msg.t);
+      }
+      return;
+    }
+
+    if (msg.type === MSG.PROFILE) {
+      if (msg.profile) {
+        netState.profile = msg.profile;
+        notifyChange();
       }
       return;
     }
@@ -458,4 +485,8 @@ export function sendInput(input) {
 
 export function sendContinueEndless() {
   return send(MSG.CONTINUE_ENDLESS);
+}
+
+export function requestProfile() {
+  return send(MSG.GET_PROFILE);
 }

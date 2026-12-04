@@ -52,7 +52,7 @@ function createWsClient(url) {
 
 test('server: static HTTP + health + directory traversal guard', async () => {
   process.env.LOG_SILENT = '1';
-  const srv = createGameServer({ port: 0, host: '127.0.0.1' });
+  const srv = createGameServer({ port: 0, host: '127.0.0.1', dbPath: ':memory:' });
   const { port } = await srv.listen();
   const base = `http://127.0.0.1:${port}`;
 
@@ -86,7 +86,7 @@ test('server: static HTTP + health + directory traversal guard', async () => {
 
 test('server: two WebSocket clients join same room, ready up, start, and regenerate identical map', async () => {
   process.env.LOG_SILENT = '1';
-  const srv = createGameServer({ port: 0, host: '127.0.0.1' });
+  const srv = createGameServer({ port: 0, host: '127.0.0.1', dbPath: ':memory:' });
   const { port } = await srv.listen();
   const wsUrl = `ws://127.0.0.1:${port}`;
 

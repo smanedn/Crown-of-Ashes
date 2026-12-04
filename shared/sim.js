@@ -177,6 +177,10 @@ function updateTransition(world, dt) {
 }
 
 export function nextFloor(world) {
+  const noDamagePlayerIds = world.players
+    .filter(p => p && p.hp > 0 && !p.tookDamageThisFloor)
+    .map(p => p.id);
+
   world.floorIdx++;
   world.rng.map = makeRng(floorSeed(world.runSeed, world.floorIdx));
   world.map = genMap(world.floorIdx, world.rng.map);
@@ -192,6 +196,7 @@ export function nextFloor(world) {
       : (world.isCoop ? (i === 0 ? -20 : 20) : 0);
     p.x = W / 2 + spread;
     p.y = H / 2;
+    p.tookDamageThisFloor = false;
     if (world.onlineMode && p.hp <= 0) {
       p.hp = Math.max(1, Math.round(p.maxHp * 0.5));
       world.events.push({ type: 'playerRevived', playerId: p.id, hp: p.hp });
@@ -210,7 +215,12 @@ export function nextFloor(world) {
     isE ? `∞ ${fl.name} — Piano ${world.floorIdx + 1}` : `${fl.name} — Piano ${world.floorIdx + 1}/${WIN_FLOOR + 1}`,
     isE ? '#c0f' : '#4af'
   );
-  world.events.push({ type: 'floorChanged', floorIdx: world.floorIdx, floorName: fl.name });
+  world.events.push({
+    type: 'floorChanged',
+    floorIdx: world.floorIdx,
+    floorName: fl.name,
+    noDamagePlayerIds,
+  });
 }
 
 // ══ PURE FIXED-STEP SIMULATION ══
@@ -465,6 +475,7 @@ export function step(world, inputsByPlayerId = {}, dt) {
         }
         if (e.isBoss && owner.fx.bossDmg) dmg = Math.round(dmg * 1.25);
         e.hp -= dmg;
+        owner.damageDealt = (owner.damageDealt || 0) + Math.round(dmg);
         emitParticle(world, b.x, b.y, b.color, 4);
         if (b.freeze) e.frozen = Math.max(e.frozen || 0, 2.2);
         if (b.poison) e.poisoned = Math.max(e.poisoned || 0, 4);

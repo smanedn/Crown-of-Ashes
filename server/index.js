@@ -17,6 +17,7 @@ import {
   decodeMsg,
 } from '../shared/protocol.js';
 import { LobbyManager } from './lobby.js';
+import { createDb } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -84,10 +85,12 @@ export function createGameServer({
   maxInputsPerSec = MAX_INPUTS_PER_SEC,
   reconnectGraceMs = RECONNECT_GRACE_MS,
   emptyRoomTtlMs = EMPTY_ROOM_TTL_MS,
+  dbPath = process.env.DB_PATH || undefined,
   repoRoot = REPO_ROOT,
   allowTests = process.env.NODE_ENV !== 'production',
 } = {}) {
-  const lobby = new LobbyManager({ maxRooms, reconnectGraceMs, emptyRoomTtlMs });
+  const db = createDb(dbPath);
+  const lobby = new LobbyManager({ maxRooms, reconnectGraceMs, emptyRoomTtlMs, db });
   let nextPlayerNum = 1;
 
   const httpServer = http.createServer(async (req, res) => {
@@ -146,6 +149,8 @@ export function createGameServer({
       identified: false,
       replaced: false,
       playerId: null,
+      dbPlayerId: null,
+      identityToken: null,
       name: 'Player',
       resumeToken: null,
       // Sliding 1-second input rate limiter
@@ -211,6 +216,10 @@ export function createGameServer({
         }
 
         const requestedName = sanitizeName(msg.name);
+        const ident = db.identifyPlayer(msg.identityToken, requestedName);
+        conn.dbPlayerId = ident.dbPlayerId;
+        conn.identityToken = ident.identityToken;
+
         if (!conn.identified && typeof msg.resumeToken === 'string' && msg.resumeToken.length > 0) {
           conn.name = requestedName;
           const resumed = lobby.resumeSession(msg.resumeToken, conn);
@@ -220,6 +229,8 @@ export function createGameServer({
               playerId: conn.playerId,
               name: conn.name,
               resumeToken: conn.resumeToken,
+              identityToken: conn.identityToken,
+              profile: db.getProfile(conn.dbPlayerId),
               serverTick: room.world?.tick || 0,
               resumed: true,
             });
@@ -250,10 +261,12 @@ export function createGameServer({
           playerId: conn.playerId,
           name: conn.name,
           resumeToken: conn.resumeToken,
+          identityToken: conn.identityToken,
+          profile: db.getProfile(conn.dbPlayerId),
           serverTick: 0,
           resumed: false,
         });
-        logJson('player_hello', { playerId: conn.playerId, name: conn.name });
+        logJson('player_hello', { playerId: conn.playerId, dbPlayerId: conn.dbPlayerId, name: conn.name });
         return;
       }
 
@@ -270,6 +283,11 @@ export function createGameServer({
         if (res.error) {
           logJson('dropped_input', { playerId: conn.playerId, code: res.error });
         }
+        return;
+      }
+
+      if (msg.type === MSG.GET_PROFILE) {
+        sendMsg(ws, MSG.PROFILE, { profile: db.getProfile(conn.dbPlayerId) });
         return;
       }
 
@@ -381,6 +399,7 @@ export function createGameServer({
     httpServer,
     wss,
     lobby,
+    db,
     async listen() {
       await new Promise((resolve) => httpServer.listen(port, host, resolve));
       const addr = httpServer.address();
@@ -395,6 +414,7 @@ export function createGameServer({
       }
       await new Promise((resolve) => wss.close(resolve));
       await new Promise((resolve) => httpServer.close(resolve));
+      db.close();
     },
   };
 }

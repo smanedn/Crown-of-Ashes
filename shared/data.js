@@ -602,3 +602,71 @@ export const ET = {
   healer: {color:'#4f8',r:11,hpM:0.5, sM:0.8, dM:0,  cM:1.5,shoot:false,keep:true, si:0,pd:0,pc:'#4f8',isHealer:true},
   shield: {color:'#88c',r:18,hpM:2.5, sM:0.5, dM:1.5,cM:2.0,shoot:false,keep:false,isShield:true},
 };
+
+// ══ ACHIEVEMENTS (server-evaluated, client displays notifications) ══
+export const ACHIEVEMENTS = [
+  {
+    code: 'first_blood',
+    label: 'Primo Sangue',
+    desc: 'Elimina il tuo primo nemico online.',
+    event: 'enemy_killed',
+    target: 1,
+    reward: { kind: 'item', ref: 'crown' },
+  },
+  {
+    code: 'slayer_25',
+    label: 'Cacciatore',
+    desc: 'Elimina 25 nemici online.',
+    event: 'enemy_killed',
+    target: 25,
+    reward: { kind: 'character', ref: 'wraith' },
+  },
+  {
+    code: 'room_cleaner',
+    label: 'Sterminatore',
+    desc: 'Libera 10 stanze online.',
+    event: 'room_cleared',
+    target: 10,
+    reward: { kind: 'character', ref: 'summoner' },
+  },
+  {
+    code: 'boss_slayer',
+    label: 'Uccisore di Boss',
+    desc: 'Sconfiggi un Boss online.',
+    event: 'boss_killed',
+    target: 1,
+    reward: { kind: 'character', ref: 'berserk' },
+  },
+  {
+    code: 'boss_veteran',
+    label: 'Flagello dei Boss',
+    desc: 'Sconfiggi 5 Boss online.',
+    event: 'boss_killed',
+    target: 5,
+    reward: { kind: 'character', ref: 'chrono' },
+  },
+  {
+    code: 'floor_explorer',
+    label: 'Esploratore',
+    desc: 'Completa un piano intero online.',
+    event: 'floor_cleared',
+    target: 1,
+    reward: { kind: 'character', ref: 'alch' },
+  },
+  {
+    code: 'deep_delver',
+    label: 'Negli Abissi',
+    desc: 'Completa 5 piani online.',
+    event: 'floor_cleared',
+    target: 5,
+    reward: { kind: 'character', ref: 'voidc' },
+  },
+  {
+    code: 'untouchable',
+    label: 'Intoccabile',
+    desc: 'Completa un piano senza subire danni.',
+    event: 'no_damage_floor',
+    target: 1,
+    reward: { kind: 'character', ref: 'plague' },
+  },
+];

@@ -167,7 +167,7 @@ test('week5: 2-player match traverses Floor 1, defeats Boss (Re Melma), and desc
 
 test('week5: live WebSocket >1KB boss snapshots and downed teammate revival on floor descent', async () => {
   process.env.LOG_SILENT = '1';
-  const srv = createGameServer({ port: 0, host: '127.0.0.1' });
+  const srv = createGameServer({ port: 0, host: '127.0.0.1', dbPath: ':memory:' });
   const { port } = await srv.listen();
   const wsUrl = `ws://127.0.0.1:${port}`;
 

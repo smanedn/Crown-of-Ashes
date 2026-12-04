@@ -63,6 +63,14 @@ function handleWorldEvents(events) {
       if (client.onlineMatch && ui.scene === 'endlesschoice') {
         ui.scene = 'game';
       }
+    } else if (ev.type === 'achievementUnlocked') {
+      client.achToast = {
+        label: ev.label || ev.code,
+        desc: ev.desc || '',
+        reward: ev.reward || null,
+        t: 4.2,
+      };
+      spawnParticles(W / 2, 54, '#ffd700', 14, 'ring');
     } else if (ev.type === 'playerDisconnected' && client.world) {
       client.world.msg = { text: `⚡ ${ev.name || ev.playerId} disconnesso (30s per rientrare)`, color: '#fa0', t: 2.8 };
     } else if (ev.type === 'playerReconnected' && client.world) {
@@ -196,6 +204,10 @@ function mainLoop(ts) {
           }
         }
         updateParticles(FIXED_DT);
+        if (client.achToast) {
+          client.achToast.t -= FIXED_DT;
+          if (client.achToast.t <= 0) client.achToast = null;
+        }
         acc -= FIXED_DT;
       }
 
@@ -229,6 +241,10 @@ function mainLoop(ts) {
         const events = step(client.world, inputs, FIXED_DT);
         handleWorldEvents(events);
         updateParticles(FIXED_DT);
+        if (client.achToast) {
+          client.achToast.t -= FIXED_DT;
+          if (client.achToast.t <= 0) client.achToast = null;
+        }
         acc -= FIXED_DT;
       }
     }

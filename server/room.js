@@ -64,6 +64,7 @@ export class Room {
     emptyRoomTtlMs = EMPTY_ROOM_TTL_MS,
     onPlayerExpired = null,
     onRoomExpired = null,
+    db = null,
   } = {}) {
     this.code = code;
     this.hostId = null;
@@ -77,6 +78,10 @@ export class Room {
     this.emptyRoomTtlMs = emptyRoomTtlMs;
     this.onPlayerExpired = onPlayerExpired;
     this.onRoomExpired = onRoomExpired;
+    this.db = db;
+    this.matchStartedAt = null;
+    this.runRecorded = false;
+    this.runParticipants = new Map();
     this.createdAt = Date.now();
   }
 
@@ -107,6 +112,7 @@ export class Room {
     if (!this.players.has(conn.playerId)) {
       this.players.set(conn.playerId, {
         id: conn.playerId,
+        dbPlayerId: conn.dbPlayerId || null,
         name: conn.name,
         charIdx: 0,
         characterId: CHARS[0].id,
@@ -323,6 +329,18 @@ export class Room {
     }
 
     this.runSeed = runSeed;
+    this.matchStartedAt = Date.now();
+    this.runRecorded = false;
+    this.runParticipants.clear();
+    for (const p of this.players.values()) {
+      this.runParticipants.set(p.id, {
+        dbPlayerId: p.dbPlayerId || null,
+        characterId: p.characterId,
+        kills: 0,
+        damageDealt: 0,
+        items: [],
+      });
+    }
     this.world = createWorld({
       runSeed,
       floorIdx: 0,
@@ -437,7 +455,94 @@ export class Room {
     }
   }
 
+  snapshotParticipantStats() {
+    if (!this.world) return;
+    for (const wp of this.world.players) {
+      const entry = this.runParticipants.get(wp.id);
+      if (!entry) continue;
+      entry.kills = wp.kills || 0;
+      entry.damageDealt = wp.damageDealt || 0;
+      entry.items = (wp.inv || []).map(en => ({ id: en.id, count: en.count }));
+    }
+  }
+
+  awardAchievement(playerId, eventName, amount = 1) {
+    if (!this.db) return;
+    const rp = this.players.get(playerId);
+    if (!rp || !rp.dbPlayerId) return;
+    const newlyDone = this.db.recordAchievementEvent(rp.dbPlayerId, eventName, amount);
+    if (newlyDone.length > 0 && !rp.disconnected && rp.conn?.ws) {
+      sendFrame(rp.conn.ws, MSG.EVENT, {
+        t: this.world?.tick || 0,
+        events: newlyDone.map(a => ({
+          type: 'achievementUnlocked',
+          code: a.code,
+          label: a.label,
+          desc: a.desc,
+          reward: a.reward,
+        })),
+      });
+      sendFrame(rp.conn.ws, MSG.PROFILE, { profile: this.db.getProfile(rp.dbPlayerId) });
+    }
+  }
+
+  processPersistenceEvents(events) {
+    if (!this.db || !this.world || !Array.isArray(events) || events.length === 0) return;
+    this.snapshotParticipantStats();
+    for (const ev of events) {
+      if (ev.type === 'enemyKilled' && ev.killerId) {
+        this.awardAchievement(ev.killerId, 'enemy_killed', 1);
+      } else if (ev.type === 'roomCleared') {
+        for (const wp of this.world.players) {
+          if (wp && wp.hp > 0 && !wp.disconnected) {
+            this.awardAchievement(wp.id, 'room_cleared', 1);
+          }
+        }
+      } else if (ev.type === 'bossDefeated') {
+        for (const pid of this.players.keys()) {
+          this.awardAchievement(pid, 'boss_killed', 1);
+        }
+      } else if (ev.type === 'floorChanged') {
+        for (const pid of this.players.keys()) {
+          this.awardAchievement(pid, 'floor_cleared', 1);
+        }
+        if (Array.isArray(ev.noDamagePlayerIds)) {
+          for (const pid of ev.noDamagePlayerIds) {
+            this.awardAchievement(pid, 'no_damage_floor', 1);
+          }
+        }
+      } else if (ev.type === 'endlessChoice') {
+        this.finalizeRun('victory');
+      } else if (ev.type === 'gameOver') {
+        this.finalizeRun('death');
+      }
+    }
+  }
+
+  finalizeRun(result = 'abandoned') {
+    if (!this.db || !this.world || this.runRecorded) return null;
+    this.runRecorded = true;
+    this.snapshotParticipantStats();
+    const runId = this.db.recordRun({
+      seed: this.runSeed,
+      startedAt: this.matchStartedAt,
+      durationS: Math.round(this.world.time || 0),
+      floorReached: (this.world.floorIdx || 0) + 1,
+      result,
+      players: [...this.runParticipants.values()],
+    });
+    for (const rp of this.players.values()) {
+      if (rp.dbPlayerId && !rp.disconnected && rp.conn?.ws) {
+        sendFrame(rp.conn.ws, MSG.PROFILE, { profile: this.db.getProfile(rp.dbPlayerId) });
+      }
+    }
+    return runId;
+  }
+
   destroy() {
+    if (this.status === 'playing' && this.world && !this.runRecorded) {
+      this.finalizeRun('abandoned');
+    }
     this.stopLoop();
     this.cancelEmptyCleanup();
     for (const p of this.players.values()) {
@@ -459,6 +564,7 @@ export class Room {
 
     if (events.length > 0) {
       this.broadcast(MSG.EVENT, { t: this.world.tick, events });
+      this.processPersistenceEvents(events);
     }
 
     const forceSnap = events.some(

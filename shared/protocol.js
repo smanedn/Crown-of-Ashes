@@ -18,6 +18,7 @@ export const MSG = {
   READY: 'ready',
   START_GAME: 'startGame',
   CONTINUE_ENDLESS: 'continueEndless',
+  GET_PROFILE: 'getProfile',
   INPUT: 'input',
 
   // Server -> Client
@@ -26,6 +27,7 @@ export const MSG = {
   START: 'start',
   SNAP: 'snap',
   EVENT: 'event',
+  PROFILE: 'profile',
   ERROR: 'error',
 
   // Bidirectional
