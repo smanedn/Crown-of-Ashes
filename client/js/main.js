@@ -1,10 +1,12 @@
 import { FIXED_DT } from '../shared/constants.js';
-import { step } from '../shared/sim.js';
+import { createWorld, step, hashWorldState } from '../shared/sim.js';
 import { resize, ui, client } from './state.js';
 import { spawnParticles, spawnFloatText, updateParticles } from './utils.js';
 import { bindInputListeners, collectInputs, updateInvHover } from './input.js';
 import { renderFrame } from './render.js';
 import { saveCurrentRun, recordRunAndClearSave } from './save.js';
+import { netState, onMatchStart } from './net.js';
+import { bindLobbyUi, syncLobbyUi } from './lobbyUi.js';
 
 function handleWorldEvents(events) {
   for (let i = 0; i < events.length; i++) {
@@ -15,20 +17,50 @@ function handleWorldEvents(events) {
       spawnFloatText(ev.x, ev.y, ev.text, ev.color);
     } else if (ev.type === 'floorChanged') {
       client.particles = [];
-      saveCurrentRun(true, true);
+      if (!client.onlineMatch) saveCurrentRun(true, true);
     } else if (ev.type === 'endlessChoice') {
       ui.scene = 'endlesschoice';
     } else if (ev.type === 'gameOver') {
-      recordRunAndClearSave();
+      if (!client.onlineMatch) recordRunAndClearSave();
       ui.scene = 'gameover';
     }
   }
 }
 
+onMatchStart((matchInfo) => {
+  const meSpec = matchInfo.players.find(p => p.id === netState.playerId) || matchInfo.players[0];
+  const world = createWorld({
+    runSeed: matchInfo.runSeed,
+    floorIdx: matchInfo.floor ?? 0,
+    charIdx: meSpec ? meSpec.charIdx : 0,
+    playerSpecs: matchInfo.players,
+  });
+  const localMapHash = hashWorldState(world);
+
+  client.world = world;
+  client.onlineMatch = {
+    code: matchInfo.code,
+    runSeed: matchInfo.runSeed,
+    localPlayerId: netState.playerId,
+    players: matchInfo.players,
+    serverMapHash: matchInfo.mapHash,
+    localMapHash,
+  };
+  client.particles = [];
+  client.inputSeq = 0;
+  ui.showInv = false;
+  ui.invHover = null;
+  ui.invTarget = 1;
+  ui.invScroll = 0;
+  ui.scene = 'game';
+  syncLobbyUi();
+});
+
 // ══ INIT ══
 resize();
 window.addEventListener('resize', resize);
 bindInputListeners();
+bindLobbyUi();
 
 let last = performance.now();
 let acc = 0;

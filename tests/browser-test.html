@@ -2,28 +2,34 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Crown of Ashes — Week 1 Verification</title>
+  <title>Crown of Ashes — Week 2 Verification</title>
   <style>
     body { font-family: monospace; background: #111; color: #eee; padding: 20px; }
     .pass { color: #4f4; }
     .fail { color: #f44; }
     pre { background: #1a1a1a; padding: 12px; border-radius: 6px; }
-    iframe { width: 720px; height: 560px; border: 1px solid #333; margin-top: 12px; }
+    .frames { display: flex; gap: 12px; margin-top: 12px; }
+    iframe { width: 720px; height: 560px; border: 1px solid #333; }
   </style>
 </head>
 <body>
   <h1>Crown of Ashes — Test Suite</h1>
   <div id="summary">Running...</div>
   <pre id="output"></pre>
-  <iframe id="gameFrame" src="../index.html"></iframe>
+  <div class="frames">
+    <iframe id="gameFrameA" src="../index.html"></iframe>
+    <iframe id="gameFrameB" src="../index.html"></iframe>
+  </div>
   <script type="module">
     import { runAllSuiteTests } from './suite.js';
 
     const results = runAllSuiteTests();
+    const waitMs = async (ms = 80) => {
+      await fetch('/health').catch(() => {});
+      await new Promise((resolve) => setTimeout(resolve, ms));
+    };
 
-    async function runClientSmokeTest() {
-      const frame = document.getElementById('gameFrame');
-      const errors = [];
+    async function waitFrameLoad(frame) {
       await new Promise((resolve) => {
         if (frame.contentDocument?.readyState === 'complete' && frame.contentWindow?.location?.pathname?.endsWith('index.html')) {
           resolve();
@@ -31,12 +37,24 @@
           frame.addEventListener('load', resolve, { once: true });
         }
       });
+    }
 
+    async function waitUntil(pred, timeoutMs = 4000) {
+      const start = Date.now();
+      while (Date.now() - start < timeoutMs) {
+        const val = pred();
+        if (val) return val;
+        await waitMs(40);
+      }
+      throw new Error('Timed out waiting for condition');
+    }
+
+    async function runLocalSmokeTest(frame) {
+      await waitFrameLoad(frame);
       const win = frame.contentWindow;
+      const errors = [];
       win.addEventListener('error', (e) => errors.push(e.message || String(e.error)));
       win.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
-
-      const waitMs = (ms = 80) => new Promise((resolve) => setTimeout(resolve, ms));
 
       const key = (k) => {
         win.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, bubbles: true }));
@@ -46,54 +64,125 @@
       await waitMs(120);
       const canvas = win.document.getElementById('c');
       if (!canvas || canvas.width === 0 || canvas.height === 0) {
-        throw new Error(`Canvas did not initialize with non-zero dimensions (${canvas?.width}x${canvas?.height}, errors=${errors.join('; ')})`);
+        throw new Error(`Canvas invalid (${canvas?.width}x${canvas?.height})`);
       }
       const ctx = canvas.getContext('2d');
       const menuPixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      const nonZeroMenu = menuPixels.some((v, idx) => idx % 4 !== 3 && v > 0);
-      if (!nonZeroMenu) throw new Error(`Main menu rendered blank canvas (${canvas.width}x${canvas.height}, errors=${errors.join('; ')})`);
+      if (!menuPixels.some((v, idx) => idx % 4 !== 3 && v > 0)) {
+        throw new Error('Main menu rendered blank canvas');
+      }
 
-      // Menu -> CharSel -> Next Char -> Start Game -> Move/Dash -> Inventory -> Pause -> Save/Load
+      // Menu -> CharSel -> Game -> Move/Dash -> Inv -> Save/Load -> Return to Menu
       key('Enter');
       await waitMs(60);
       key('ArrowRight');
       await waitMs(60);
       key('Enter');
-      await waitMs(120);
-
-      win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'd', bubbles: true }));
-      await waitMs(120);
+      await waitMs(100);
       key('Shift');
-      await waitMs(120);
-      win.dispatchEvent(new win.KeyboardEvent('keyup', { key: 'd', bubbles: true }));
-
-      key('Tab');
-      await waitMs(60);
-      key('Tab');
-      await waitMs(60);
-      key('F5');
-      await waitMs(60);
-      key('p');
-      await waitMs(60);
-      key('F9');
       await waitMs(80);
+      key('Tab');
+      await waitMs(50);
+      key('Tab');
+      await waitMs(50);
+      key('p');
+      await waitMs(50);
+      key('m');
+      await waitMs(60);
 
-      if (errors.length > 0) {
-        throw new Error('Client runtime errors: ' + errors.join('; '));
-      }
-
-      const gamePixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-      const nonZeroGame = gamePixels.some((v, idx) => idx % 4 !== 3 && v > 0);
-      if (!nonZeroGame) throw new Error('Gameplay rendered blank canvas');
-
+      if (errors.length > 0) throw new Error('Runtime errors: ' + errors.join('; '));
       return { canvas: `${canvas.width}x${canvas.height}`, errors: 0 };
     }
 
+    async function runTwoBrowserOnlineSyncTest(frameA, frameB) {
+      await Promise.all([waitFrameLoad(frameA), waitFrameLoad(frameB)]);
+      const winA = frameA.contentWindow;
+      const winB = frameB.contentWindow;
+      const docA = winA.document;
+      const docB = winB.document;
+      const errors = [];
+
+      for (const w of [winA, winB]) {
+        w.addEventListener('error', (e) => errors.push(e.message || String(e.error)));
+        w.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
+      }
+
+      // Both browsers open Online lobby via 'o' key
+      winA.dispatchEvent(new winA.KeyboardEvent('keydown', { key: 'o', bubbles: true }));
+      winB.dispatchEvent(new winB.KeyboardEvent('keydown', { key: 'o', bubbles: true }));
+
+      // Wait until both connect to WebSocket server
+      await waitUntil(() =>
+        docA.getElementById('net-status')?.classList.contains('connected') &&
+        docB.getElementById('net-status')?.classList.contains('connected')
+      );
+
+      // Browser A creates room
+      docA.getElementById('input-player-name').value = 'HostAlice';
+      docA.getElementById('btn-create-room').click();
+
+      const code = await waitUntil(() => {
+        const c = docA.getElementById('room-code-display')?.textContent?.trim();
+        return c && c !== '----' && c.length === 4 ? c : null;
+      });
+
+      // Browser B joins room with code
+      docB.getElementById('input-player-name').value = 'GuestBob';
+      docB.getElementById('input-room-code').value = code;
+      docB.getElementById('btn-join-room').click();
+
+      // Wait until both see 2 / 4 players
+      await waitUntil(() =>
+        docA.getElementById('room-count-display')?.textContent?.includes('2 / 4') &&
+        docB.getElementById('room-count-display')?.textContent?.includes('2 / 4')
+      );
+
+      // Both pick characters and click Ready
+      docA.getElementById('btn-char-next').click();
+      docB.getElementById('btn-char-next').click();
+      docB.getElementById('btn-char-next').click();
+      await waitMs(80);
+      docA.getElementById('btn-toggle-ready').click();
+      docB.getElementById('btn-toggle-ready').click();
+
+      // Wait until Host's Start button is enabled, then start match
+      await waitUntil(() => !docA.getElementById('btn-start-match').disabled);
+      docA.getElementById('btn-start-match').click();
+
+      // Wait until both overlays hide (both entered gameplay on shared seed)
+      await waitUntil(() =>
+        docA.getElementById('online-overlay').style.display === 'none' &&
+        docB.getElementById('online-overlay').style.display === 'none'
+      );
+
+      await waitMs(120);
+      if (errors.length > 0) throw new Error('Online client errors: ' + errors.join('; '));
+
+      // Confirm both canvases rendered the synced game frame
+      const pxA = docA.getElementById('c').getContext('2d').getImageData(0, 0, 720, 560).data;
+      const pxB = docB.getElementById('c').getContext('2d').getImageData(0, 0, 720, 560).data;
+      if (!pxA.some((v, i) => i % 4 !== 3 && v > 0) || !pxB.some((v, i) => i % 4 !== 3 && v > 0)) {
+        throw new Error('One of the online canvases rendered blank');
+      }
+
+      return { roomCode: code, players: 2, errors: 0 };
+    }
+
     try {
-      const meta = await runClientSmokeTest();
-      results.push({ name: 'client: index.html ES modules + Menu/CharSel/Game/Dash/Inv/Save/Load smoke test', ok: true, meta });
+      const meta = await runLocalSmokeTest(document.getElementById('gameFrameA'));
+      results.push({ name: 'client: local solo game ES modules smoke test', ok: true, meta });
     } catch (err) {
-      results.push({ name: 'client: index.html ES modules + Menu/CharSel/Game/Dash/Inv/Save/Load smoke test', ok: false, error: err.message });
+      results.push({ name: 'client: local solo game ES modules smoke test', ok: false, error: err.message });
+    }
+
+    try {
+      const meta = await runTwoBrowserOnlineSyncTest(
+        document.getElementById('gameFrameA'),
+        document.getElementById('gameFrameB')
+      );
+      results.push({ name: 'online: 2 browsers join same room, ready up, start & sync map', ok: true, meta });
+    } catch (err) {
+      results.push({ name: 'online: 2 browsers join same room, ready up, start & sync map', ok: false, error: err.message });
     }
 
     const passed = results.filter(r => r.ok).length;

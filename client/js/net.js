@@ -1,0 +1,226 @@
+import {
+  PROTOCOL_VERSION,
+  MSG,
+  encodeMsg,
+  decodeMsg,
+  sanitizeName,
+  normalizeRoomCode,
+} from '../shared/protocol.js';
+
+const NAME_KEY = 'coa_player_name';
+const RESUME_KEY = 'coa_resume_token';
+
+export const netState = {
+  status: 'disconnected', // 'disconnected' | 'connecting' | 'connected'
+  playerId: null,
+  name: (() => {
+    try { return sanitizeName(localStorage.getItem(NAME_KEY) || 'Player'); }
+    catch { return 'Player'; }
+  })(),
+  resumeToken: (() => {
+    try { return sessionStorage.getItem(RESUME_KEY) || null; }
+    catch { return null; }
+  })(),
+  lobby: null,
+  matchInfo: null,
+  pingMs: null,
+  error: null,
+};
+
+let ws = null;
+let pingTimer = null;
+const changeListeners = new Set();
+const startListeners = new Set();
+
+function notifyChange() {
+  for (const fn of changeListeners) fn(netState);
+}
+
+export function onNetChange(fn) {
+  changeListeners.add(fn);
+  return () => changeListeners.delete(fn);
+}
+
+export function onMatchStart(fn) {
+  startListeners.add(fn);
+  return () => startListeners.delete(fn);
+}
+
+function getWsUrl() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${proto}//${location.host}`;
+}
+
+function send(type, payload = {}) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) {
+    netState.error = 'Not connected to server.';
+    notifyChange();
+    return false;
+  }
+  ws.send(encodeMsg(type, payload));
+  return true;
+}
+
+function stopPing() {
+  if (pingTimer) {
+    clearInterval(pingTimer);
+    pingTimer = null;
+  }
+}
+
+export function setPlayerName(rawName) {
+  netState.name = sanitizeName(rawName);
+  try { localStorage.setItem(NAME_KEY, netState.name); } catch {}
+}
+
+export function connect(rawName) {
+  if (rawName !== undefined) setPlayerName(rawName);
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+    if (ws.readyState === WebSocket.OPEN) {
+      send(MSG.HELLO, { v: PROTOCOL_VERSION, name: netState.name, resumeToken: netState.resumeToken });
+    }
+    return;
+  }
+
+  netState.status = 'connecting';
+  netState.error = null;
+  notifyChange();
+
+  const socket = new WebSocket(getWsUrl());
+  ws = socket;
+
+  socket.addEventListener('open', () => {
+    if (ws !== socket) return;
+    send(MSG.HELLO, {
+      v: PROTOCOL_VERSION,
+      name: netState.name,
+      resumeToken: netState.resumeToken,
+    });
+    stopPing();
+    pingTimer = setInterval(() => {
+      if (socket.readyState === WebSocket.OPEN) {
+        socket.send(encodeMsg(MSG.PING, { t: Date.now() }));
+      }
+    }, 3000);
+  });
+
+  socket.addEventListener('message', (ev) => {
+    if (ws !== socket) return;
+    const decoded = decodeMsg(ev.data);
+    if (decoded.error) return;
+    const { msg } = decoded;
+
+    if (msg.type === MSG.PONG) {
+      if (typeof msg.t === 'number') {
+        netState.pingMs = Math.max(0, Date.now() - msg.t);
+        notifyChange();
+      }
+      return;
+    }
+
+    if (msg.type === MSG.WELCOME) {
+      netState.status = 'connected';
+      netState.playerId = msg.playerId;
+      netState.name = msg.name || netState.name;
+      netState.resumeToken = msg.resumeToken || null;
+      netState.error = null;
+      if (netState.resumeToken) {
+        try { sessionStorage.setItem(RESUME_KEY, netState.resumeToken); } catch {}
+      }
+      socket.send(encodeMsg(MSG.PING, { t: Date.now() }));
+      notifyChange();
+      return;
+    }
+
+    if (msg.type === MSG.LOBBY) {
+      netState.lobby = {
+        code: msg.code,
+        hostId: msg.hostId,
+        status: msg.status,
+        maxPlayers: msg.maxPlayers,
+        players: msg.players || [],
+      };
+      netState.error = null;
+      notifyChange();
+      return;
+    }
+
+    if (msg.type === MSG.START) {
+      netState.matchInfo = {
+        code: msg.code,
+        runSeed: msg.runSeed,
+        floor: msg.floor ?? 0,
+        players: msg.players || [],
+        mapHash: msg.mapHash || null,
+      };
+      netState.error = null;
+      notifyChange();
+      for (const fn of startListeners) fn(netState.matchInfo);
+      return;
+    }
+
+    if (msg.type === MSG.ERROR) {
+      netState.error = msg.message || msg.code || 'Server error';
+      notifyChange();
+    }
+  });
+
+  socket.addEventListener('close', () => {
+    if (ws !== socket) return;
+    stopPing();
+    ws = null;
+    netState.status = 'disconnected';
+    netState.lobby = null;
+    netState.pingMs = null;
+    notifyChange();
+  });
+
+  socket.addEventListener('error', () => {
+    if (ws !== socket) return;
+    netState.error = 'Impossibile connettersi al server WebSocket.';
+    notifyChange();
+  });
+}
+
+export function disconnect() {
+  stopPing();
+  if (ws) {
+    const old = ws;
+    ws = null;
+    old.close();
+  }
+  netState.status = 'disconnected';
+  netState.lobby = null;
+  netState.matchInfo = null;
+  netState.pingMs = null;
+  notifyChange();
+}
+
+export function createRoom() {
+  netState.error = null;
+  return send(MSG.CREATE_ROOM);
+}
+
+export function joinRoom(rawCode) {
+  netState.error = null;
+  const code = normalizeRoomCode(rawCode);
+  return send(MSG.JOIN_ROOM, { code });
+}
+
+export function leaveRoom() {
+  netState.lobby = null;
+  netState.matchInfo = null;
+  netState.error = null;
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    send(MSG.LEAVE_ROOM);
+  }
+  notifyChange();
+}
+
+export function sendReady({ charIdx, characterId, ready }) {
+  return send(MSG.READY, { charIdx, characterId, ready });
+}
+
+export function sendStartGame() {
+  return send(MSG.START_GAME);
+}

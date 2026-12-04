@@ -4,9 +4,12 @@ import { CHARS } from '../shared/data.js';
 import { createWorld, nextFloor } from '../shared/sim.js';
 import { canvas, view, mouse, keys, ui, client, showClientMsg, generateRunSeed } from './state.js';
 import { hasSavedRun, loadSavedRun, saveCurrentRun, deleteSavedRun, recordRunAndClearSave } from './save.js';
+import { openOnlineLobby, syncLobbyUi } from './lobbyUi.js';
+import { leaveRoom } from './net.js';
 
 export function startNewGame(ci) {
   deleteSavedRun();
+  client.onlineMatch = null;
   ui.charSel = ci ?? ui.charSel;
   client.world = createWorld({
     charIdx: ui.charSel,
@@ -29,7 +32,8 @@ export function startNewGame(ci) {
 export function collectInputs(world) {
   const inputs = {};
   const seq = ++client.inputSeq;
-  const p1 = world.players[0];
+  const localId = client.onlineMatch?.localPlayerId || world.players[0]?.id;
+  const p1 = world.players.find(p => p.id === localId) || world.players[0];
   if (p1) {
     let mx = 0;
     let my = 0;
@@ -50,7 +54,7 @@ export function collectInputs(world) {
     client.pendingActions.p1.interact = false;
   }
 
-  const p2 = world.isCoop ? world.players[1] : null;
+  const p2 = !client.onlineMatch && world.isCoop ? world.players[1] : null;
   if (p2 && p2.hp > 0) {
     let mx = 0;
     let my = 0;
@@ -110,9 +114,10 @@ export function updateInvHover() {
 
 function getMenuActions() {
   const acts = [];
-  if (hasSavedRun()) acts.push({ y: H / 2 - 36, act: () => loadSavedRun() });
-  acts.push({ y: H / 2 + 8, act: () => { ui.scene = 'charsel'; } });
-  acts.push({ y: H / 2 + 52, act: () => { ui.scene = 'guide'; } });
+  if (hasSavedRun()) acts.push({ y: H / 2 - 44, act: () => loadSavedRun() });
+  acts.push({ y: H / 2, act: () => { ui.scene = 'charsel'; } });
+  acts.push({ y: H / 2 + 44, act: () => openOnlineLobby() });
+  acts.push({ y: H / 2 + 88, act: () => { ui.scene = 'guide'; } });
   return acts;
 }
 
@@ -170,12 +175,29 @@ function handleClick(mx, my) {
 
 export function bindInputListeners() {
   window.addEventListener('keydown', e => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') {
+      if (e.key === 'Escape' && ui.scene === 'online') {
+        document.activeElement.blur();
+      }
+      return;
+    }
+
     let mk = e.key;
     if (mk.length === 1) mk = mk.toLowerCase();
     keys[mk] = true;
     const k = e.key;
 
-    if ((k === 'F5' || k === 'F9') && (ui.scene === 'game' || ui.scene === 'pause')) {
+    if (ui.scene === 'online') {
+      if (k === 'Escape') {
+        leaveRoom();
+        ui.scene = 'menu';
+        syncLobbyUi();
+      }
+      return;
+    }
+
+    if ((k === 'F5' || k === 'F9') && !client.onlineMatch && (ui.scene === 'game' || ui.scene === 'pause')) {
       e.preventDefault();
       if (k === 'F5') saveCurrentRun();
       else if (!loadSavedRun()) showClientMsg('Nessun salvataggio trovato.', '#f44');
@@ -185,6 +207,7 @@ export function bindInputListeners() {
     if (ui.scene === 'menu') {
       if (k === 'Enter') ui.scene = 'charsel';
       if ((k === 'c' || k === 'C') && hasSavedRun()) loadSavedRun();
+      if (k === 'o' || k === 'O') openOnlineLobby();
       if (k === 'g' || k === 'G') ui.scene = 'guide';
     } else if (ui.scene === 'charsel') {
       if (k === 'ArrowLeft') ui.charSel = (ui.charSel - 1 + CHARS.length) % CHARS.length;
@@ -210,12 +233,19 @@ export function bindInputListeners() {
         ui.scene = 'menu';
       }
     } else if (ui.scene === 'gameover' && client.world) {
-      if (k === 'Enter') startNewGame(client.world.charIdx);
-      if (k === 'Escape') ui.scene = 'menu';
+      if (k === 'Enter' && !client.onlineMatch) startNewGame(client.world.charIdx);
+      if (k === 'Escape') {
+        if (client.onlineMatch) { leaveRoom(); client.onlineMatch = null; }
+        ui.scene = 'menu';
+      }
     } else if (ui.scene === 'pause' && client.world) {
       if (k === 'p' || k === 'P' || k === 'Escape') ui.scene = 'game';
-      if (k === 'r' || k === 'R') { recordRunAndClearSave(); startNewGame(client.world.charIdx); }
-      if (k === 'm' || k === 'M') { recordRunAndClearSave(); ui.scene = 'menu'; }
+      if ((k === 'r' || k === 'R') && !client.onlineMatch) { recordRunAndClearSave(); startNewGame(client.world.charIdx); }
+      if (k === 'm' || k === 'M') {
+        if (client.onlineMatch) { leaveRoom(); client.onlineMatch = null; }
+        else recordRunAndClearSave();
+        ui.scene = 'menu';
+      }
     } else if (ui.scene === 'game' && client.world) {
       if (k === 'Tab') { e.preventDefault(); ui.showInv = !ui.showInv; }
       if (k === 'p' || k === 'P' || k === 'Escape') ui.scene = 'pause';

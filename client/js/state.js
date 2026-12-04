@@ -31,6 +31,7 @@ export const ui = {
 
 export const client = {
   world: null,
+  onlineMatch: null, // { code, runSeed, localPlayerId, serverMapHash, localMapHash }
   particles: [],
   inputSeq: 0,
   pendingActions: {

@@ -1,7 +1,14 @@
 services:
-  web:
-    image: httpd:latest
+  game:
+    build: .
     ports:
-      - "8080:80"
+      - "8080:8080"
+    environment:
+      - NODE_ENV=production
+      - MAX_ROOMS=50
     volumes:
-      - ./:/usr/local/apache2/htdocs/
+      - ashes-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ashes-data:

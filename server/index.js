@@ -1,0 +1,302 @@
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { WebSocketServer } from 'ws';
+import {
+  PROTOCOL_VERSION,
+  MAX_MSG_BYTES,
+  MSG,
+  ERR,
+  sanitizeName,
+  encodeMsg,
+  decodeMsg,
+} from '../shared/protocol.js';
+import { LobbyManager } from './lobby.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.mjs': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+};
+
+function logJson(event, data = {}) {
+  if (process.env.LOG_SILENT === '1') return;
+  console.log(JSON.stringify({ ts: new Date().toISOString(), event, ...data }));
+}
+
+function sendMsg(ws, type, payload = {}) {
+  if (ws && ws.readyState === 1) {
+    ws.send(encodeMsg(type, payload));
+  }
+}
+
+function resolveStaticFile(urlPath, repoRoot, allowTests) {
+  let pathname;
+  try {
+    const rawPath = urlPath.split('?')[0].split('#')[0];
+    const decodedRaw = decodeURIComponent(rawPath);
+    if (decodedRaw.includes('\0') || decodedRaw.includes('\\') || /(^|\/)\.\.(\/|$)/.test(decodedRaw)) {
+      return null; // directory traversal blocked
+    }
+    pathname = decodeURIComponent(new URL(urlPath, 'http://localhost').pathname);
+  } catch {
+    return null;
+  }
+
+  let baseDir;
+  let relPath;
+  if (pathname.startsWith('/shared/')) {
+    baseDir = path.join(repoRoot, 'shared');
+    relPath = pathname.slice('/shared/'.length);
+  } else if (allowTests && pathname.startsWith('/tests/')) {
+    baseDir = path.join(repoRoot, 'tests');
+    relPath = pathname.slice('/tests/'.length);
+  } else {
+    baseDir = path.join(repoRoot, 'client');
+    relPath = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
+  }
+
+  const normalizedBase = path.resolve(baseDir);
+  const fullPath = path.resolve(normalizedBase, relPath);
+  if (fullPath !== normalizedBase && !fullPath.startsWith(normalizedBase + path.sep)) {
+    return null; // directory traversal blocked
+  }
+  return fullPath;
+}
+
+export function createGameServer({
+  port = Number(process.env.PORT) || 8080,
+  host = process.env.HOST || '0.0.0.0',
+  maxRooms = Number(process.env.MAX_ROOMS) || 50,
+  repoRoot = REPO_ROOT,
+  allowTests = process.env.NODE_ENV !== 'production',
+} = {}) {
+  const lobby = new LobbyManager({ maxRooms });
+  let nextPlayerNum = 1;
+
+  const httpServer = http.createServer(async (req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Method Not Allowed');
+      return;
+    }
+
+    if (req.url === '/health') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, rooms: lobby.rooms.size, protocolVersion: PROTOCOL_VERSION }));
+      return;
+    }
+
+    const filePath = resolveStaticFile(req.url || '/', repoRoot, allowTests);
+    if (!filePath) {
+      res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Bad Request');
+      return;
+    }
+
+    try {
+      const stat = await fs.stat(filePath);
+      if (!stat.isFile()) {
+        res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Not Found');
+        return;
+      }
+      const ext = path.extname(filePath).toLowerCase();
+      const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+      res.writeHead(200, {
+        'Content-Type': contentType,
+        'Cache-Control': 'no-cache',
+      });
+      if (req.method === 'HEAD') {
+        res.end();
+        return;
+      }
+      const body = await fs.readFile(filePath);
+      res.end(body);
+    } catch {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Not Found');
+    }
+  });
+
+  const wss = new WebSocketServer({
+    server: httpServer,
+    maxPayload: MAX_MSG_BYTES,
+  });
+
+  wss.on('connection', (ws) => {
+    const conn = {
+      ws,
+      identified: false,
+      playerId: null,
+      name: 'Player',
+      resumeToken: null,
+    };
+
+    ws.on('message', (raw) => {
+      const decoded = decodeMsg(raw);
+      if (decoded.error) {
+        sendMsg(ws, MSG.ERROR, { code: decoded.error, message: decoded.message });
+        return;
+      }
+      const { msg } = decoded;
+
+      if (msg.type === MSG.PING) {
+        sendMsg(ws, MSG.PONG, { t: msg.t ?? 0, serverTime: Date.now() });
+        return;
+      }
+
+      if (msg.type === MSG.HELLO) {
+        if (msg.v !== PROTOCOL_VERSION) {
+          sendMsg(ws, MSG.ERROR, {
+            code: ERR.VERSION_MISMATCH,
+            message: `Protocol version mismatch (server v${PROTOCOL_VERSION}). Please reload the page.`,
+          });
+          return;
+        }
+        if (!conn.identified) {
+          conn.playerId = `p${nextPlayerNum++}`;
+          conn.resumeToken = crypto.randomBytes(16).toString('hex');
+          conn.identified = true;
+        }
+        conn.name = sanitizeName(msg.name);
+        sendMsg(ws, MSG.WELCOME, {
+          playerId: conn.playerId,
+          name: conn.name,
+          resumeToken: conn.resumeToken,
+          serverTick: 0,
+        });
+        logJson('player_hello', { playerId: conn.playerId, name: conn.name });
+        return;
+      }
+
+      if (!conn.identified) {
+        sendMsg(ws, MSG.ERROR, { code: ERR.NOT_IDENTIFIED, message: 'Send hello before other commands.' });
+        return;
+      }
+
+      if (msg.type === MSG.CREATE_ROOM) {
+        const res = lobby.createRoom(conn);
+        if (res.error) {
+          sendMsg(ws, MSG.ERROR, { code: res.error, message: res.message });
+          return;
+        }
+        logJson('room_created', { code: res.room.code, hostId: conn.playerId });
+        res.room.broadcast(MSG.LOBBY, res.room.getLobbyPayload());
+        return;
+      }
+
+      if (msg.type === MSG.JOIN_ROOM) {
+        const res = lobby.joinRoom(msg.code, conn);
+        if (res.error) {
+          sendMsg(ws, MSG.ERROR, { code: res.error, message: res.message });
+          return;
+        }
+        logJson('room_joined', { code: res.room.code, playerId: conn.playerId });
+        res.room.broadcast(MSG.LOBBY, res.room.getLobbyPayload());
+        return;
+      }
+
+      if (msg.type === MSG.LEAVE_ROOM) {
+        const { room, deleted } = lobby.leaveRoom(conn.playerId);
+        if (room) {
+          logJson('room_left', { code: room.code, playerId: conn.playerId, deleted });
+          if (!deleted) room.broadcast(MSG.LOBBY, room.getLobbyPayload());
+        }
+        return;
+      }
+
+      if (msg.type === MSG.READY) {
+        const room = lobby.getRoomForPlayer(conn.playerId);
+        if (!room) {
+          sendMsg(ws, MSG.ERROR, { code: ERR.ROOM_NOT_FOUND, message: 'You are not in a room.' });
+          return;
+        }
+        const res = room.setPlayerReady(conn.playerId, {
+          characterId: msg.characterId,
+          charIdx: msg.charIdx,
+          ready: msg.ready,
+        });
+        if (res.error) {
+          sendMsg(ws, MSG.ERROR, { code: res.error, message: res.message });
+          return;
+        }
+        room.broadcast(MSG.LOBBY, room.getLobbyPayload());
+        return;
+      }
+
+      if (msg.type === MSG.START_GAME) {
+        const room = lobby.getRoomForPlayer(conn.playerId);
+        if (!room) {
+          sendMsg(ws, MSG.ERROR, { code: ERR.ROOM_NOT_FOUND, message: 'You are not in a room.' });
+          return;
+        }
+        const res = room.startMatch(conn.playerId);
+        if (res.error) {
+          sendMsg(ws, MSG.ERROR, { code: res.error, message: res.message });
+          return;
+        }
+        logJson('match_started', {
+          code: room.code,
+          runSeed: res.startPayload.runSeed,
+          players: res.startPayload.players.length,
+        });
+        return;
+      }
+
+      sendMsg(ws, MSG.ERROR, { code: ERR.BAD_MESSAGE, message: `Unknown message type "${msg.type}".` });
+    });
+
+    ws.on('close', () => {
+      if (!conn.identified) return;
+      const { room, deleted } = lobby.leaveRoom(conn.playerId);
+      logJson('player_disconnected', {
+        playerId: conn.playerId,
+        code: room?.code || null,
+        roomDeleted: deleted,
+      });
+      if (room && !deleted) {
+        room.broadcast(MSG.LOBBY, room.getLobbyPayload());
+      }
+    });
+  });
+
+  return {
+    httpServer,
+    wss,
+    lobby,
+    async listen() {
+      await new Promise((resolve) => httpServer.listen(port, host, resolve));
+      const addr = httpServer.address();
+      const actualPort = typeof addr === 'object' && addr ? addr.port : port;
+      logJson('server_started', { host, port: actualPort, maxRooms });
+      return { host, port: actualPort };
+    },
+    async close() {
+      for (const client of wss.clients) {
+        client.terminate();
+      }
+      await new Promise((resolve) => wss.close(resolve));
+      await new Promise((resolve) => httpServer.close(resolve));
+    },
+  };
+}
+
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+if (isMain) {
+  const srv = createGameServer();
+  srv.listen().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

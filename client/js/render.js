@@ -4,11 +4,12 @@ import { CHARS, RARITY, getFloor } from '../shared/data.js';
 import { ctx, mouse, ui, client } from './state.js';
 import { roundRect } from './utils.js';
 import { hasSavedRun, getSaveScores } from './save.js';
+import { netState } from './net.js';
 
 // ══ PURE RENDERING ══
 export function renderFrame() {
   ctx.clearRect(0, 0, W, H);
-  if (ui.scene === 'menu') drawMenu();
+  if (ui.scene === 'menu' || ui.scene === 'online') drawMenu();
   else if (ui.scene === 'charsel') drawCharSel();
   else if (ui.scene === 'guide') drawGuide();
   else if (ui.scene === 'game' && client.world) {
@@ -67,11 +68,11 @@ function drawMenu() {
 
   const hasSave = hasSavedRun();
   const buttons = hasSave
-    ? [['↺  Continua', H / 2 - 36], ['▶  Gioca', H / 2 + 8], ['?  Guida', H / 2 + 52]]
-    : [['▶  Gioca', H / 2 + 8], ['?  Guida', H / 2 + 52]];
+    ? [['↺  Continua', H / 2 - 44], ['▶  Gioca', H / 2], ['🌐 Online', H / 2 + 44], ['?  Guida', H / 2 + 88]]
+    : [['▶  Gioca', H / 2], ['🌐 Online', H / 2 + 44], ['?  Guida', H / 2 + 88]];
 
   buttons.forEach(([lbl, by]) => {
-    const hov = mouse.x >= W / 2 - 80 && mouse.x <= W / 2 + 80 && mouse.y >= by && mouse.y <= by + 34;
+    const hov = ui.scene === 'menu' && mouse.x >= W / 2 - 80 && mouse.x <= W / 2 + 80 && mouse.y >= by && mouse.y <= by + 34;
     ctx.fillStyle = hov ? 'rgba(232,192,96,0.13)' : 'rgba(0,0,0,0.5)';
     ctx.strokeStyle = hov ? '#e8c060' : '#4a3820';
     ctx.lineWidth = hov ? 1.5 : 1;
@@ -83,7 +84,10 @@ function drawMenu() {
 
   if (hasSave) {
     ctx.fillStyle = '#4a6a88'; ctx.font = '10px monospace';
-    ctx.fillText('Premi [C] per caricare l’ultima run salvata', W / 2, H / 2 + 96);
+    ctx.fillText('Premi [C] per caricare l’ultima run salvata · [O] Online', W / 2, H / 2 + 136);
+  } else {
+    ctx.fillStyle = '#4a6a88'; ctx.font = '10px monospace';
+    ctx.fillText('Premi [Invio] Gioca · [O] Online · [G] Guida', W / 2, H / 2 + 136);
   }
   const ic = CHARS.slice(0, 10);
   ic.forEach((ch, i) => {
@@ -527,7 +531,7 @@ function drawGame() {
   world.players.forEach((p, pi) => {
     if (!p) return;
     const ch = CHARS[p.charIdx];
-    const pcol = pi === 1 ? '#f80' : ch.color;
+    const pcol = (!client.onlineMatch && pi === 1) ? '#f80' : ch.color;
     const isNyx = ch.id === 'nyx';
     const flicker = p.invincible > 0 && Math.floor(p.invincible / 0.06) % 2 === 0;
     const nAlpha = (isNyx && p.invincible > 0) ? 0.2 : flicker ? 0.35 : 1;
@@ -538,12 +542,19 @@ function drawGame() {
     }
     ctx.fillStyle = pcol; ctx.shadowColor = pcol; ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-    if (world.isCoop) {
+    if (client.onlineMatch) {
+      const spec = client.onlineMatch.players?.find(s => s.id === p.id);
+      const label = spec?.name || p.id;
+      ctx.fillStyle = p.id === client.onlineMatch.localPlayerId ? '#ff8' : pcol;
+      ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(label, p.x, p.y - p.r - 4); ctx.textAlign = 'left';
+    } else if (world.isCoop) {
       ctx.fillStyle = pcol; ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center';
       ctx.fillText(pi === 0 ? 'Eos' : 'Nox', p.x, p.y - p.r - 4); ctx.textAlign = 'left';
     }
     ctx.globalAlpha = al;
-    if (pi === 0) {
+    const isLocalAim = client.onlineMatch ? p.id === client.onlineMatch.localPlayerId : pi === 0;
+    if (isLocalAim) {
       const pa = Math.atan2(mouse.y - p.y, mouse.x - p.x);
       ctx.fillStyle = '#ffffff88'; ctx.beginPath(); ctx.arc(p.x + Math.cos(pa) * 7, p.y + Math.sin(pa) * 7, 3, 0, Math.PI * 2); ctx.fill();
     }
@@ -569,10 +580,12 @@ function drawGame() {
 
 function drawHUD() {
   const world = client.world;
-  const p = world.players[0];
+  const p = client.onlineMatch
+    ? (world.players.find(pl => pl.id === client.onlineMatch.localPlayerId) || world.players[0])
+    : world.players[0];
   const p2 = world.players[1];
   const fl = getFloor(world.floorIdx);
-  const ch = CHARS[world.charIdx];
+  const ch = CHARS[p.charIdx];
 
   ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(0, 0, W, 24);
   ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 24); ctx.lineTo(W, 24); ctx.stroke();
@@ -598,7 +611,7 @@ function drawHUD() {
     ctx.fillText(`☠${rem.toFixed(0)}s`, W / 2, 16); ctx.textAlign = 'left';
   }
 
-  if (world.isCoop && p2) {
+  if (!client.onlineMatch && world.isCoop && p2) {
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; ctx.fillRect(0, 24, W, 14);
     const h2 = Math.min(Math.ceil(p2.maxHp / 20), 14);
     for (let i = 0; i < h2; i++) {
@@ -610,8 +623,12 @@ function drawHUD() {
 
   ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(0, H - 20, W, 20);
   ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, H - 20); ctx.lineTo(W, H - 20); ctx.stroke();
-  ctx.fillStyle = '#333'; ctx.font = '9px monospace';
-  const hint = world.isCoop ? 'WASD+Shift=Eos · Frecce+Enter=Nox · TAB=inv' : 'WASD/click=muovi/spara · Shift=dash · TAB=inv · E=compra · P=pausa';
+  ctx.fillStyle = client.onlineMatch ? '#6a9a6a' : '#333'; ctx.font = '9px monospace';
+  const hint = client.onlineMatch
+    ? `🌐 ROOM ${client.onlineMatch.code} · SEED ${client.onlineMatch.runSeed.toString(16).toUpperCase()}${netState.pingMs !== null ? ` · ${netState.pingMs}ms` : ''} · MAP ${client.onlineMatch.localMapHash === client.onlineMatch.serverMapHash ? 'SYNC ✓' : 'DIFF!'}`
+    : world.isCoop
+      ? 'WASD+Shift=Eos · Frecce+Enter=Nox · TAB=inv'
+      : 'WASD/click=muovi/spara · Shift=dash · TAB=inv · E=compra · P=pausa';
   ctx.fillText(hint, 6, H - 6);
 
   if (p.inv.length) {

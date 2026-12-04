@@ -1,12 +1,18 @@
-// ══ NETWORK PROTOCOL CONSTANTS (v2.0) ══
+// ══ NETWORK PROTOCOL CONSTANTS & HELPERS (v2.0) ══
 export const PROTOCOL_VERSION = 1;
+export const MAX_PLAYERS_PER_ROOM = 4;
+export const MAX_MSG_BYTES = 1024;
+export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const ROOM_CODE_LEN = 4;
 
 export const MSG = {
   // Client -> Server
   HELLO: 'hello',
   CREATE_ROOM: 'createRoom',
   JOIN_ROOM: 'joinRoom',
+  LEAVE_ROOM: 'leaveRoom',
   READY: 'ready',
+  START_GAME: 'startGame',
   INPUT: 'input',
 
   // Server -> Client
@@ -22,6 +28,20 @@ export const MSG = {
   PONG: 'pong',
 };
 
+export const ERR = {
+  VERSION_MISMATCH: 'VERSION_MISMATCH',
+  BAD_MESSAGE: 'BAD_MESSAGE',
+  MSG_TOO_LARGE: 'MSG_TOO_LARGE',
+  NOT_IDENTIFIED: 'NOT_IDENTIFIED',
+  ROOM_NOT_FOUND: 'ROOM_NOT_FOUND',
+  ROOM_FULL: 'ROOM_FULL',
+  ROOM_IN_PROGRESS: 'ROOM_IN_PROGRESS',
+  MAX_ROOMS_REACHED: 'MAX_ROOMS_REACHED',
+  NOT_HOST: 'NOT_HOST',
+  NOT_ALL_READY: 'NOT_ALL_READY',
+  INVALID_CODE: 'INVALID_CODE',
+};
+
 export function createEmptyInput(seq = 0) {
   return {
     seq,
@@ -32,4 +52,44 @@ export function createEmptyInput(seq = 0) {
     dash: false,
     interact: false,
   };
+}
+
+export function sanitizeName(raw) {
+  if (typeof raw !== 'string') return 'Player';
+  const cleaned = raw.replace(/[\r\n\t]/g, ' ').trim().slice(0, 20);
+  return cleaned.length > 0 ? cleaned : 'Player';
+}
+
+export function normalizeRoomCode(raw) {
+  if (typeof raw !== 'string') return '';
+  return raw.trim().toUpperCase();
+}
+
+export function isValidRoomCode(code) {
+  if (typeof code !== 'string' || code.length !== ROOM_CODE_LEN) return false;
+  for (let i = 0; i < code.length; i++) {
+    if (!ROOM_CODE_ALPHABET.includes(code[i])) return false;
+  }
+  return true;
+}
+
+export function encodeMsg(type, payload = {}) {
+  return JSON.stringify({ type, ...payload });
+}
+
+export function decodeMsg(raw) {
+  const str = typeof raw === 'string' ? raw : raw.toString('utf8');
+  if (str.length > MAX_MSG_BYTES) {
+    return { error: ERR.MSG_TOO_LARGE, message: 'Message exceeds maximum size.' };
+  }
+  let obj;
+  try {
+    obj = JSON.parse(str);
+  } catch {
+    return { error: ERR.BAD_MESSAGE, message: 'Malformed JSON message.' };
+  }
+  if (!obj || typeof obj !== 'object' || typeof obj.type !== 'string') {
+    return { error: ERR.BAD_MESSAGE, message: 'Missing message type.' };
+  }
+  return { msg: obj };
 }

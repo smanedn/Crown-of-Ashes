@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>Crown of Ashes</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="online-overlay" role="dialog" aria-label="Online Lobby">
+  <div class="lobby-card">
+    <div class="lobby-header">
+      <div class="lobby-title">🌐 CROWN OF ASHES ONLINE</div>
+      <div id="net-status" class="status-pill disconnected">○ Disconnesso</div>
+    </div>
+
+    <div id="net-error" class="net-error"></div>
+
+    <div id="online-join-panel" class="panel-col">
+      <div>
+        <label class="field-label" for="input-player-name">Nome giocatore</label>
+        <input id="input-player-name" class="text-input" type="text" maxlength="20" placeholder="Il tuo nome">
+      </div>
+
+      <button id="btn-create-room" class="btn btn-primary" type="button">+ Crea nuova stanza</button>
+
+      <div class="divider">— oppure entra con un codice —</div>
+
+      <div class="row">
+        <input id="input-room-code" class="text-input code-input" type="text" maxlength="4" placeholder="K7QX">
+        <button id="btn-join-room" class="btn" type="button" style="flex:1">Entra nella stanza</button>
+      </div>
+
+      <div class="row-between" style="margin-top:4px;">
+        <button id="btn-online-back" class="btn btn-ghost" type="button">← Menu principale</button>
+      </div>
+    </div>
+
+    <div id="online-room-panel" class="panel-col" style="display:none;">
+      <div class="code-banner">
+        <div>
+          <div class="field-label" style="margin-bottom:2px;">Codice invito</div>
+          <div id="room-code-display" class="code-value">----</div>
+        </div>
+        <div style="text-align:right;">
+          <div id="room-count-display" class="room-count">1 / 4 giocatori</div>
+          <button id="btn-copy-code" class="btn" type="button" style="margin-top:4px;padding:4px 10px;font-size:11px;">Copia</button>
+        </div>
+      </div>
+
+      <div id="room-player-list" class="player-list"></div>
+
+      <div>
+        <div class="field-label">Il tuo personaggio</div>
+        <div class="char-picker">
+          <button id="btn-char-prev" class="btn" type="button">◀</button>
+          <div id="lobby-char-preview" class="char-preview"></div>
+          <button id="btn-char-next" class="btn" type="button">▶</button>
+        </div>
+      </div>
+
+      <div class="row-between">
+        <button id="btn-leave-room" class="btn btn-ghost" type="button">Esci</button>
+        <div class="row">
+          <button id="btn-toggle-ready" class="btn btn-primary" type="button">✓ Pronto</button>
+          <button id="btn-start-match" class="btn btn-primary" type="button" style="display:none;">▶ Avvia Partita</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
