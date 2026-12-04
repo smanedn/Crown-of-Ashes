@@ -270,6 +270,12 @@ export function bindInputListeners() {
       return;
     }
 
+    if (k === 'F2') {
+      e.preventDefault();
+      ui.useLegacyShapes = !ui.useLegacyShapes;
+      showClientMsg(ui.useLegacyShapes ? 'Legacy Shapes ON [F2]' : 'Pixel Art ON [F2]', ui.useLegacyShapes ? '#fa0' : '#24f5ff');
+      return;
+    }
     if (k === 'F3') {
       e.preventDefault();
       ui.showDebug = !ui.showDebug;

@@ -2,8 +2,9 @@ import { FIXED_DT, W, H } from '../shared/constants.js';
 import { getItemById } from '../shared/data.js';
 import { createWorld, step, hashWorldState } from '../shared/sim.js';
 import { applySnapshotToWorld } from '../shared/snapshot.js';
-import { resize, ui, client } from './state.js';
-import { spawnParticles, spawnFloatText, updateParticles } from './utils.js';
+import { resize, ui, client, view, canvas } from './state.js';
+import { loadAssets, assetsState } from './assets.js';
+import { spawnParticles, spawnFloatText, updateParticles, clearParticles, setFrameTimeMs } from './utils.js';
 import { bindInputListeners, collectInputs, updateInvHover } from './input.js';
 import { renderFrame } from './render.js';
 import { saveCurrentRun, recordRunAndClearSave } from './save.js';
@@ -58,6 +59,13 @@ function handleWorldEvents(events) {
       spawnFloatText(ev.x, ev.y, ev.text, ev.color);
     } else if (ev.type === 'playerHurt') {
       sfxHurt();
+      if (ev.playerId !== undefined) {
+        const anim = client.animators.get(`player_${ev.playerId}`);
+        if (anim && anim.state) {
+          const basePrefix = anim.state.replace(/_(idle|walk|dash|hurt)$/, '');
+          anim.playOnce(`${basePrefix}_hurt`, `${basePrefix}_idle`);
+        }
+      }
     } else if (ev.type === 'enemyKilled') {
       sfxKill();
     } else if (ev.type === 'itemPickedUp') {
@@ -81,7 +89,8 @@ function handleWorldEvents(events) {
       client.world.msg = { text: `⚠ BOSS: ${ev.bossName}`, color: '#f80', t: 2.4 };
     } else if (ev.type === 'floorChanged') {
       sfxFloor();
-      client.particles = [];
+      clearParticles();
+      client.animators.clear();
       if (!client.onlineMatch) saveCurrentRun(true, true);
       if (client.onlineMatch && ui.scene === 'endlesschoice') {
         ui.scene = 'game';
@@ -142,7 +151,8 @@ onMatchStart((matchInfo) => {
     snapCount: 0,
     eventCount: 0,
   };
-  client.particles = [];
+  clearParticles();
+  client.animators.clear();
   client.inputSeq = 0;
   ui.showInv = false;
   ui.invHover = null;
@@ -203,6 +213,24 @@ window.addEventListener('resize', resize);
 bindInputListeners();
 bindLobbyUi();
 tryAutoResume();
+loadAssets().catch(() => {
+  // Error is stored in assetsState.error and rendered loudly on canvas
+});
+
+if (typeof window !== 'undefined') {
+  window.__COA_ART = {
+    get state() { return assetsState; },
+    get pixelScale() { return view.pixelScale; },
+    get canvasSize() { return { w: canvas.width, h: canvas.height }; },
+    get useLegacyShapes() { return ui.useLegacyShapes; },
+    get showDebug() { return ui.showDebug; },
+    get animators() {
+      const out = {};
+      for (const [k, a] of client.animators.entries()) out[k] = a.getState();
+      return out;
+    },
+  };
+}
 
 let last = performance.now();
 let acc = 0;
@@ -210,6 +238,11 @@ let acc = 0;
 function mainLoop(ts) {
   const frameDt = Math.min((ts - last) / 1000, 0.25);
   last = ts;
+  setFrameTimeMs(frameDt * 1000);
+
+  for (const anim of client.animators.values()) {
+    anim.update(frameDt);
+  }
 
   if (ui.scene === 'game' && client.world) {
     if (client.onlineMatch) {

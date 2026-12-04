@@ -1,0 +1,897 @@
+{
+  "meta": {
+    "name": "portraits",
+    "image": "portraits.png",
+    "size": {
+      "w": 512,
+      "h": 208
+    },
+    "pixelRatio": 2,
+    "frameCount": 40,
+    "animCount": 40
+  },
+  "frames": {
+    "char_alch_portrait_00": {
+      "x": 1,
+      "y": 1,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_berserk_portrait_00": {
+      "x": 50,
+      "y": 1,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_bryn_portrait_00": {
+      "x": 99,
+      "y": 1,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_bulk_portrait_00": {
+      "x": 148,
+      "y": 1,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_chrono_portrait_00": {
+      "x": 197,
+      "y": 1,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_dust_portrait_00": {
+      "x": 246,
+      "y": 1,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_echo_portrait_00": {
+      "x": 295,
+      "y": 1,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_eos_portrait_00": {
+      "x": 344,
+      "y": 1,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_finn_portrait_00": {
+      "x": 393,
+      "y": 1,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_frost_portrait_00": {
+      "x": 442,
+      "y": 1,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_gale_portrait_00": {
+      "x": 1,
+      "y": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_gambler_portrait_00": {
+      "x": 50,
+      "y": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_grave_portrait_00": {
+      "x": 99,
+      "y": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_jester_portrait_00": {
+      "x": 148,
+      "y": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_kael_portrait_00": {
+      "x": 197,
+      "y": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_luna_portrait_00": {
+      "x": 246,
+      "y": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_lyra_portrait_00": {
+      "x": 295,
+      "y": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_mech_portrait_00": {
+      "x": 344,
+      "y": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_mimic_portrait_00": {
+      "x": 393,
+      "y": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_mira_portrait_00": {
+      "x": 442,
+      "y": 50,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_ninja_portrait_00": {
+      "x": 1,
+      "y": 99,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_nox_portrait_00": {
+      "x": 50,
+      "y": 99,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_nyx_portrait_00": {
+      "x": 99,
+      "y": 99,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_omen_portrait_00": {
+      "x": 148,
+      "y": 99,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_plague_portrait_00": {
+      "x": 197,
+      "y": 99,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_pyro_portrait_00": {
+      "x": 246,
+      "y": 99,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_rex_portrait_00": {
+      "x": 295,
+      "y": 99,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_shade_portrait_00": {
+      "x": 344,
+      "y": 99,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_sniper_portrait_00": {
+      "x": 393,
+      "y": 99,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_sol_portrait_00": {
+      "x": 442,
+      "y": 99,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_spark_portrait_00": {
+      "x": 1,
+      "y": 148,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_summoner_portrait_00": {
+      "x": 50,
+      "y": 148,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_terra_portrait_00": {
+      "x": 99,
+      "y": 148,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_torr_portrait_00": {
+      "x": 148,
+      "y": 148,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_twin_portrait_00": {
+      "x": 197,
+      "y": 148,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_vael_portrait_00": {
+      "x": 246,
+      "y": 148,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_vex_portrait_00": {
+      "x": 295,
+      "y": 148,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_voidc_portrait_00": {
+      "x": 344,
+      "y": 148,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_wraith_portrait_00": {
+      "x": 393,
+      "y": 148,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    },
+    "char_zara_portrait_00": {
+      "x": 442,
+      "y": 148,
+      "w": 48,
+      "h": 48,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "characters"
+    }
+  },
+  "animations": {
+    "char_alch_portrait": {
+      "frames": [
+        "char_alch_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_berserk_portrait": {
+      "frames": [
+        "char_berserk_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_bryn_portrait": {
+      "frames": [
+        "char_bryn_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_bulk_portrait": {
+      "frames": [
+        "char_bulk_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_chrono_portrait": {
+      "frames": [
+        "char_chrono_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_dust_portrait": {
+      "frames": [
+        "char_dust_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_echo_portrait": {
+      "frames": [
+        "char_echo_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_eos_portrait": {
+      "frames": [
+        "char_eos_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_finn_portrait": {
+      "frames": [
+        "char_finn_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_frost_portrait": {
+      "frames": [
+        "char_frost_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_gale_portrait": {
+      "frames": [
+        "char_gale_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_gambler_portrait": {
+      "frames": [
+        "char_gambler_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_grave_portrait": {
+      "frames": [
+        "char_grave_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_jester_portrait": {
+      "frames": [
+        "char_jester_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_kael_portrait": {
+      "frames": [
+        "char_kael_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_luna_portrait": {
+      "frames": [
+        "char_luna_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_lyra_portrait": {
+      "frames": [
+        "char_lyra_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_mech_portrait": {
+      "frames": [
+        "char_mech_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_mimic_portrait": {
+      "frames": [
+        "char_mimic_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_mira_portrait": {
+      "frames": [
+        "char_mira_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_ninja_portrait": {
+      "frames": [
+        "char_ninja_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_nox_portrait": {
+      "frames": [
+        "char_nox_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_nyx_portrait": {
+      "frames": [
+        "char_nyx_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_omen_portrait": {
+      "frames": [
+        "char_omen_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_plague_portrait": {
+      "frames": [
+        "char_plague_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_pyro_portrait": {
+      "frames": [
+        "char_pyro_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_rex_portrait": {
+      "frames": [
+        "char_rex_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_shade_portrait": {
+      "frames": [
+        "char_shade_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_sniper_portrait": {
+      "frames": [
+        "char_sniper_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_sol_portrait": {
+      "frames": [
+        "char_sol_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_spark_portrait": {
+      "frames": [
+        "char_spark_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_summoner_portrait": {
+      "frames": [
+        "char_summoner_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_terra_portrait": {
+      "frames": [
+        "char_terra_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_torr_portrait": {
+      "frames": [
+        "char_torr_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_twin_portrait": {
+      "frames": [
+        "char_twin_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_vael_portrait": {
+      "frames": [
+        "char_vael_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_vex_portrait": {
+      "frames": [
+        "char_vex_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_voidc_portrait": {
+      "frames": [
+        "char_voidc_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_wraith_portrait": {
+      "frames": [
+        "char_wraith_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    },
+    "char_zara_portrait": {
+      "frames": [
+        "char_zara_portrait_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        0,
+        0
+      ]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "pixelRatio": 2,
+  "virtualSize": {
+    "w": 360,
+    "h": 280
+  },
+  "atlases": [
+    {
+      "name": "core",
+      "json": "core.json",
+      "image": "core.png",
+      "frameCount": 69,
+      "animCount": 33
+    },
+    {
+      "name": "characters",
+      "json": "characters.json",
+      "image": "characters.png",
+      "frameCount": 360,
+      "animCount": 160
+    },
+    {
+      "name": "portraits",
+      "json": "portraits.json",
+      "image": "portraits.png",
+      "frameCount": 40,
+      "animCount": 40
+    }
+  ]
+}

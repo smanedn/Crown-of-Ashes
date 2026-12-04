@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Crown of Ashes — Phase 1 Pixel-Art Previewer</title>
+<style>
+  :root {
+    --ink: #0b0910;
+    --void: #181421;
+    --panel: #272133;
+    --border: #433a54;
+    --text: #d6ced9;
+    --muted: #988fa3;
+    --gold: #f0bf42;
+    --gold-dark: #7a521b;
+    --signal: #ff2478;
+    --cyan: #24f5ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--ink);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    line-height: 1.45;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--void);
+    border: 2px solid var(--gold-dark);
+    margin-bottom: 20px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  button:hover { border-color: var(--gold); color: var(--gold); }
+  button.active {
+    background: var(--gold-dark);
+    border-color: var(--gold);
+    color: #fff2c2;
+  }
+  section {
+    background: var(--void);
+    border: 1px solid var(--border);
+    padding: 16px 20px;
+    margin-bottom: 20px;
+  }
+  h2 {
+    margin: 0 0 12px 0;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 120px;
+  }
+  .card.checker .stage {
+    background-image:
+      linear-gradient(45deg, #1f1a29 25%, transparent 25%),
+      linear-gradient(-45deg, #1f1a29 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1f1a29 75%),
+      linear-gradient(-45deg, transparent 75%, #1f1a29 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-color: #14101c;
+  }
+  .card.light-bg .stage {
+    background: #d6ced9;
+  }
+  .stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    border: 1px solid #352d44;
+    background: #14101c;
+  }
+  img.px {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    display: block;
+  }
+  .label {
+    font-size: 11px;
+    color: var(--text);
+    text-align: center;
+  }
+  .sub {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+    gap: 6px;
+  }
+  .swatch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 7px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    font-size: 10px;
+  }
+  .swatch.signal { border-color: var(--signal); }
+  .chip {
+    width: 18px;
+    height: 18px;
+    border: 1px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+  .sheets {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .sheets img {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--gold-dark);
+  }
+  .note {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 0 0 12px 0;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img class="px" src="../source/ui/logo_00.png" width="240" height="36" alt="Crown of Ashes" />
+      <div>
+        <div style="color:#f0bf42;font-weight:bold;">PHASE 1 PIXEL-ART PREVIEWER</div>
+        <div style="font-size:11px;color:#988fa3;">360×280 Native Grid · 48-Color Master Palette · Hard Pixel Edges</div>
+      </div>
+    </div>
+    <div class="controls">
+      <span style="font-size:11px;color:#988fa3;">ZOOM:</span>
+      <button data-zoom="1">1×</button>
+      <button data-zoom="2">2×</button>
+      <button data-zoom="3" class="active">3×</button>
+      <button data-zoom="6">6×</button>
+      <span style="width:12px;"></span>
+      <button id="toggleAnim" class="active">Anim: ON</button>
+      <button id="toggleBg">BG: Dark</button>
+    </div>
+  </header>
+
+  <section>
+    <h2>1. Master Palette (48 Colors — Last 6 Reserved for Gameplay Signals)</h2>
+    <p class="note">Loaded from <code>art/palette/palette.json</code> (with embedded fallback for <code>file://</code> browsing). Signal colors are outlined in magenta.</p>
+    <div style="margin-bottom:12px;">
+      <img class="px" src="../palette/palette.png" style="width:100%;max-width:864px;height:auto;" alt="48-color master palette" />
+    </div>
+    <div id="paletteGrid" class="palette-grid"></div>
+  </section>
+
+  <section>
+    <h2>2. Sample Characters (24×24 Idle Animation + 48×48 Native Portraits)</h2>
+    <div class="grid" id="charGrid"></div>
+  </section>
+
+  <section>
+    <h2>3. Sample Enemies (Idle vs Attack Telegraph) &amp; Sample Boss (Re Melma 64×64)</h2>
+    <div class="grid" id="enemyGrid"></div>
+  </section>
+
+  <section>
+    <h2>4. Caverna Tileset (16×16 Floors, Walls, Props, Doors, Trapdoor) &amp; FX / UI</h2>
+    <div class="grid" id="tileGrid"></div>
+  </section>
+
+  <section>
+    <h2>5. Full Vertical Slice Mock-Up &amp; Review Sheets</h2>
+    <div class="grid" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="stage">
+          <img class="px zoomable" data-w="360" data-h="280" data-cap="3" src="../review/phase1_hud_mockup_1x.png" alt="360x280 HUD mockup" />
+        </div>
+        <div class="label">In-Game Vertical Slice (360×280 native)</div>
+        <div class="sub">Scales cleanly at 1× / 2× (720×560) / 3× (1080×840)</div>
+      </div>
+    </div>
+    <div class="sheets">
+      <div>
+        <div class="label" style="text-align:left;margin-bottom:6px;">Master Style Guide Sheet (<code>art/review/phase1_style_guide.png</code>)</div>
+        <img class="px" src="../review/phase1_style_guide.png" alt="Phase 1 style guide contact sheet" />
+      </div>
+      <div>
+        <div class="label" style="text-align:left;margin-bottom:6px;">Automated Self-Review Sheet — Squint / Grayscale / Silhouettes (<code>art/review/phase1_self_review.png</code>)</div>
+        <img class="px" src="../review/phase1_self_review.png" alt="Phase 1 self-review QA sheet" />
+      </div>
+      <div>
+        <div class="label" style="text-align:left;margin-bottom:6px;">Phase 2 Pipeline Sheet — Packed Atlas &amp; 1×/2×/3×/4× Scale Check (<code>art/review/phase2_pipeline.png</code>)</div>
+        <img class="px" src="../review/phase2_pipeline.png" alt="Phase 2 packed atlas and scale check" />
+      </div>
+      <div>
+        <div class="label" style="text-align:left;margin-bottom:6px;">Phase 3 Full Roster &amp; Projectiles Sheet — 40 Characters + Silhouettes + Portraits + FX (<code>art/review/phase3_roster_and_fx.png</code>)</div>
+        <img class="px" src="../review/phase3_roster_and_fx.png" alt="Phase 3 all 40 characters and FX sheet" />
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Packed Atlas Outputs (<code>client/assets/atlases/</code>)</h2>
+    <p class="note">Live packed atlases loaded directly from the game's runtime output folder (<code>client/assets/atlases/manifest.json</code>).</p>
+    <div class="grid">
+      <div class="card checker">
+        <div class="stage">
+          <img class="px zoomable" data-w="256" data-h="208" data-cap="2" src="../../client/assets/atlases/core.png" alt="Packed core sprite atlas" />
+        </div>
+        <div class="label">core.png (256×208)</div>
+        <div class="sub">Enemies, Boss, Tiles, Items, FX, UI</div>
+      </div>
+      <div class="card checker">
+        <div class="stage">
+          <img class="px zoomable" data-w="512" data-h="464" data-cap="1" src="../../client/assets/atlases/characters.png" alt="Packed characters sprite atlas" />
+        </div>
+        <div class="label">characters.png (512×464)</div>
+        <div class="sub">360 frames · 160 anims (all 40 characters)</div>
+      </div>
+      <div class="card checker">
+        <div class="stage">
+          <img class="px zoomable" data-w="512" data-h="208" data-cap="1" src="../../client/assets/atlases/portraits.png" alt="Packed portraits sprite atlas" />
+        </div>
+        <div class="label">portraits.png (512×208)</div>
+        <div class="sub">40 native 48×48 portraits</div>
+      </div>
+    </div>
+  </section>
+
+<script>
+const PALETTE_FALLBACK = [
+  ['ink','#0b0910','Ashes & Ink'],['void_dark','#181421','Ashes & Ink'],['ash_dark','#272133','Ashes & Ink'],
+  ['ash_mid','#433a54','Ashes & Ink'],['ash_light','#6c627d','Ashes & Ink'],['bone_gray','#988fa3','Ashes & Ink'],
+  ['pale_ash','#d6ced9','Ashes & Ink'],
+  ['earth_deep','#221815','Cavern Earth'],['earth_dark','#3b2820','Cavern Earth'],['earth_mid','#5e3e2d','Cavern Earth'],
+  ['earth_warm','#875b3e','Cavern Earth'],['earth_hi','#b58355','Cavern Earth'],
+  ['slate_deep','#1a2030','Cold Slate'],['slate_dark','#2c3852','Cold Slate'],['slate_mid','#465c80','Cold Slate'],
+  ['slate_hi','#6f8eb5','Cold Slate'],['steel_peak','#a8c4e0','Cold Slate'],
+  ['crim_deep','#301018','Crimson & Ember'],['crim_dark','#5e1820','Crimson & Ember'],['crim_mid','#9e2424','Crimson & Ember'],
+  ['ember_red','#d44224','Crimson & Ember'],['ember_org','#f27a24','Crimson & Ember'],['pbullet_mid','#ffb82e','Crimson & Ember'],
+  ['gold_dark','#7a521b','Burned Gold'],['gold_mid','#bf8324','Burned Gold'],['gold_hi','#f0bf42','Burned Gold'],['ivory','#fff2c2','Burned Gold'],
+  ['moss_deep','#16291e','Slime & Moss'],['moss_dark','#224a30','Slime & Moss'],['moss_mid','#347843','Slime & Moss'],
+  ['moss_hi','#56b349','Slime & Moss'],['venom_glow','#9ce858','Slime & Moss'],
+  ['cyan_deep','#132938','Arcane Frost'],['cyan_dark','#1d4d6b','Arcane Frost'],['cyan_mid','#2b82a8','Arcane Frost'],
+  ['cyan_hi','#4ac8e8','Arcane Frost'],['ice_peak','#9cf5ff','Arcane Frost'],
+  ['plum_deep','#231433','Curse & Void'],['plum_dark','#422063','Curse & Void'],['plum_mid','#72329e','Curse & Void'],
+  ['plum_hi','#ad52d9','Curse & Void'],['plum_peak','#e694ff','Curse & Void'],
+  ['ebullet_rim','#5e082c','Reserved Signal'],['ebullet_mid','#ff2478','Reserved Signal'],['ebullet_core','#ffebf5','Reserved Signal'],
+  ['signal_red','#ff3838','Reserved Signal'],['hitbox_cyan','#24f5ff','Reserved Signal'],['pure_white','#ffffff','Reserved Signal']
+];
+
+const CHARS = [
+  { id: 'vex', name: 'Vex (Rig A)', frames: ['../source/characters/char_vex_idle_00.png', '../source/characters/char_vex_idle_01.png'], portrait: '../source/characters/char_vex_portrait_00.png' },
+  { id: 'rex', name: 'Rex (Rig B)', frames: ['../source/characters/char_rex_idle_00.png', '../source/characters/char_rex_idle_01.png'], portrait: '../source/characters/char_rex_portrait_00.png' },
+  { id: 'mira', name: 'Mira (Rig C)', frames: ['../source/characters/char_mira_idle_00.png', '../source/characters/char_mira_idle_01.png'], portrait: '../source/characters/char_mira_portrait_00.png' },
+];
+
+const ENEMIES = [
+  { name: 'Ash Crawler (normal)', w: 20, h: 20, frames: ['../source/enemies/enemy_normal_idle_00.png', '../source/enemies/enemy_normal_telegraph_00.png'] },
+  { name: 'Ember Spitter (shooter)', w: 20, h: 20, frames: ['../source/enemies/enemy_shooter_idle_00.png', '../source/enemies/enemy_shooter_telegraph_00.png'] },
+  { name: 'Slag Brute (tank)', w: 24, h: 24, frames: ['../source/enemies/enemy_tank_idle_00.png', '../source/enemies/enemy_tank_telegraph_00.png'] },
+  { name: 'Re Melma (Boss 64×64)', w: 64, h: 64, cap: 3, frames: ['../source/bosses/boss_slime_idle_00.png', '../source/bosses/boss_slime_telegraph_00.png'] },
+  { name: 'Re Melma HUD Icon', w: 16, h: 16, frames: ['../source/bosses/boss_slime_icon_00.png'] },
+];
+
+const TILES = [
+  ['Floor 0', 16, 16, '../source/tiles/tile_caverna_floor_0.png'],
+  ['Floor 1', 16, 16, '../source/tiles/tile_caverna_floor_1.png'],
+  ['Floor 2', 16, 16, '../source/tiles/tile_caverna_floor_2.png'],
+  ['Floor 3', 16, 16, '../source/tiles/tile_caverna_floor_3.png'],
+  ['Wall Top', 16, 16, '../source/tiles/tile_caverna_wall_top.png'],
+  ['Wall Side', 16, 16, '../source/tiles/tile_caverna_wall_side.png'],
+  ['Wall Corner', 16, 16, '../source/tiles/tile_caverna_wall_corner.png'],
+  ['Door Open', 24, 16, '../source/tiles/tile_caverna_door_open.png'],
+  ['Door Sealed', 24, 16, '../source/tiles/tile_caverna_door_sealed.png'],
+  ['Door Locked', 24, 16, '../source/tiles/tile_caverna_door_locked.png'],
+  ['Door Boss', 24, 16, '../source/tiles/tile_caverna_door_boss.png'],
+  ['Trapdoor', 24, 18, '../source/tiles/tile_caverna_trapdoor.png'],
+  ['Brazier', 16, 16, '../source/tiles/tile_caverna_prop_brazier.png'],
+  ['Pillar', 16, 16, '../source/tiles/tile_caverna_prop_pillar.png'],
+  ['Bone Pile', 16, 16, '../source/tiles/tile_caverna_prop_bones.png'],
+  ['Ash Urn', 16, 16, '../source/tiles/tile_caverna_prop_urn.png'],
+  ['Player Shot', 8, 8, '../source/fx/proj_player_00.png'],
+  ['Enemy Shot', 8, 8, '../source/fx/proj_enemy_00.png'],
+  ['Boss Shot', 10, 10, '../source/fx/proj_boss_00.png'],
+  ['Crown Item', 16, 16, '../source/items/item_crown_00.png'],
+  ['Pedestal', 16, 10, '../source/items/item_pedestal_00.png'],
+  ['Heart Full', 9, 8, '../source/ui/heart_full_00.png'],
+  ['Heart Half', 9, 8, '../source/ui/heart_half_00.png'],
+  ['Heart Empty', 9, 8, '../source/ui/heart_empty_00.png'],
+  ['Coin', 8, 8, '../source/ui/coin_00.png'],
+];
+
+let zoom = 3;
+let animOn = true;
+let bgMode = 0; // 0 dark, 1 checker, 2 light
+let tick = 0;
+const animImgs = [];
+
+function mkCard(title, sub, w, h, src, cap = 6, frames = null) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  const stage = document.createElement('div');
+  stage.className = 'stage';
+  const img = document.createElement('img');
+  img.className = 'px zoomable';
+  img.src = src;
+  img.dataset.w = w;
+  img.dataset.h = h;
+  img.dataset.cap = cap;
+  if (frames && frames.length > 1) {
+    animImgs.push({ img, frames });
+  }
+  stage.appendChild(img);
+  const lbl = document.createElement('div');
+  lbl.className = 'label';
+  lbl.textContent = title;
+  const s = document.createElement('div');
+  s.className = 'sub';
+  s.textContent = sub;
+  card.append(stage, lbl, s);
+  return card;
+}
+
+function renderPalette(entries) {
+  const el = document.getElementById('paletteGrid');
+  el.innerHTML = '';
+  for (const [id, hex, ramp] of entries) {
+    const sw = document.createElement('div');
+    sw.className = 'swatch' + (ramp.includes('Signal') ? ' signal' : '');
+    sw.title = `${id} (${hex}) — ${ramp}`;
+    sw.innerHTML = `<span class="chip" style="background:${hex}"></span><div><div>${id}</div><div style="color:#988fa3">${hex}</div></div>`;
+    el.appendChild(sw);
+  }
+}
+
+fetch('../palette/palette.json')
+  .then(r => r.json())
+  .then(data => {
+    const flat = [];
+    for (const r of data.ramps) for (const c of r.colors) flat.push([c.id, c.hex, r.name]);
+    renderPalette(flat);
+  })
+  .catch(() => renderPalette(PALETTE_FALLBACK));
+
+const charGrid = document.getElementById('charGrid');
+for (const c of CHARS) {
+  charGrid.appendChild(mkCard(c.name, '24×24 idle (2f)', 24, 24, c.frames[0], 6, c.frames));
+  charGrid.appendChild(mkCard(c.name + ' Portrait', '48×48 native', 48, 48, c.portrait, 3));
+}
+
+const enemyGrid = document.getElementById('enemyGrid');
+for (const e of ENEMIES) {
+  const sub = e.frames.length > 1 ? `${e.w}×${e.h} idle ↔ telegraph` : `${e.w}×${e.h} icon`;
+  enemyGrid.appendChild(mkCard(e.name, sub, e.w, e.h, e.frames[0], e.cap || 6, e.frames));
+}
+
+const tileGrid = document.getElementById('tileGrid');
+for (const [name, w, h, src] of TILES) {
+  tileGrid.appendChild(mkCard(name, `${w}×${h}`, w, h, src, 6));
+}
+
+function applyZoom() {
+  document.querySelectorAll('img.zoomable').forEach(img => {
+    const cap = Number(img.dataset.cap || 6);
+    const z = Math.min(zoom, cap);
+    img.style.width = (Number(img.dataset.w) * z) + 'px';
+    img.style.height = (Number(img.dataset.h) * z) + 'px';
+  });
+}
+
+document.querySelectorAll('button[data-zoom]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    zoom = Number(btn.dataset.zoom);
+    document.querySelectorAll('button[data-zoom]').forEach(b => b.classList.toggle('active', b === btn));
+    applyZoom();
+  });
+});
+
+document.getElementById('toggleAnim').addEventListener('click', e => {
+  animOn = !animOn;
+  e.target.classList.toggle('active', animOn);
+  e.target.textContent = 'Anim: ' + (animOn ? 'ON' : 'OFF');
+  if (!animOn) animImgs.forEach(a => { a.img.src = a.frames[0]; });
+});
+
+document.getElementById('toggleBg').addEventListener('click', e => {
+  bgMode = (bgMode + 1) % 3;
+  const names = ['Dark', 'Checker', 'Light'];
+  e.target.textContent = 'BG: ' + names[bgMode];
+  document.querySelectorAll('.card').forEach(card => {
+    card.classList.toggle('checker', bgMode === 1);
+    card.classList.toggle('light-bg', bgMode === 2);
+  });
+});
+
+setInterval(() => {
+  if (!animOn) return;
+  tick = (tick + 1) % 2;
+  for (const a of animImgs) {
+    a.img.src = a.frames[tick % a.frames.length];
+  }
+}, 550);
+
+applyZoom();
+</script>
+</body>
+</html>

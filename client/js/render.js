@@ -1,7 +1,9 @@
 import { W, H, WALL, DP, DIR, WIN_FLOOR } from '../shared/constants.js';
 import { dist2 } from '../shared/math.js';
 import { CHARS, RARITY, getFloor } from '../shared/data.js';
-import { ctx, mouse, ui, client } from './state.js';
+import { canvas, ctx, view, mouse, ui, client } from './state.js';
+import { assetsState, isAssetsReady, hasAnim, hasSprite, getAnim, drawSprite } from './assets.js';
+import { Animator } from './animator.js';
 import { roundRect } from './utils.js';
 import { hasSavedRun, getSaveScores } from './save.js';
 import { netState, netSim } from './net.js';
@@ -9,9 +11,112 @@ import { getPredictionStats } from './predict.js';
 import { getInterpBufferLength } from './interp.js';
 import { isMuted } from './audio.js';
 
+const _lastPlayerPos = new Map();
+
+function getEntityAnimator(entityKey, animName) {
+  let anim = client.animators.get(entityKey);
+  if (!anim) {
+    anim = new Animator(animName);
+    client.animators.set(entityKey, anim);
+  } else if (anim.state !== animName) {
+    // Allow one-shot hurt animation to play to completion before switching back
+    if (anim.state && anim.state.endsWith('_hurt') && !anim.finished) {
+      return anim;
+    }
+    anim.setState(animName);
+  }
+  return anim;
+}
+
+function getCharSpriteId(charDef, playerIndex = 0) {
+  const id = charDef?.id || 'vex';
+  if (id === 'duo') return playerIndex === 1 ? 'nox' : 'eos';
+  return id;
+}
+
+function getPlayerAnimName(charDef, playerIndex, p) {
+  const cid = getCharSpriteId(charDef, playerIndex);
+  const posKey = p.id ?? playerIndex;
+  const prev = _lastPlayerPos.get(posKey);
+  const moved = prev ? (Math.hypot(p.x - prev.x, p.y - prev.y) > 0.35) : false;
+  _lastPlayerPos.set(posKey, { x: p.x, y: p.y });
+
+  let desired = `char_${cid}_idle`;
+  if (p.dashing > 0 && hasAnim(`char_${cid}_dash`)) {
+    desired = `char_${cid}_dash`;
+  } else if (moved && hasAnim(`char_${cid}_walk`)) {
+    desired = `char_${cid}_walk`;
+  }
+  if (hasAnim(desired)) return desired;
+  if (hasAnim(`char_${cid}_idle`)) return `char_${cid}_idle`;
+  return hasAnim('char_vex_idle') ? 'char_vex_idle' : null;
+}
+
+function getPlayerBulletAnim(b) {
+  if (b.explode && hasAnim('proj_explode')) return 'proj_explode';
+  if (b.freeze && hasAnim('proj_freeze')) return 'proj_freeze';
+  if (b.poison && hasAnim('proj_poison')) return 'proj_poison';
+  if (b.burn && hasAnim('proj_burn')) return 'proj_burn';
+  if (b.pierce && hasAnim('proj_pierce')) return 'proj_pierce';
+  if (b.homing && hasAnim('proj_homing')) return 'proj_homing';
+  if (b.splitOnHit && hasAnim('proj_split')) return 'proj_split';
+  if (b.bounceLeft > 0 && hasAnim('proj_bounce')) return 'proj_bounce';
+  return hasAnim('proj_player') ? 'proj_player' : null;
+}
+
+function bulletOrientation(vx, vy) {
+  // Crisp 90-degree / flipX orientation (never sub-pixel rotation!)
+  if (Math.abs(vx) >= Math.abs(vy)) {
+    return { flipX: vx < 0, rotation90: 0 };
+  }
+  return { flipX: false, rotation90: vy > 0 ? 1 : 3 };
+}
+
+function drawAssetLoader() {
+  ctx.fillStyle = '#0b0910';
+  ctx.fillRect(0, 0, W, H);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f0bf42';
+  ctx.font = 'bold 20px monospace';
+  ctx.fillText('CROWN OF ASHES', W / 2, H / 2 - 44);
+
+  if (assetsState.status === 'error') {
+    ctx.fillStyle = '#ff3838';
+    ctx.font = 'bold 12px monospace';
+    ctx.fillText('ERRORE CARICAMENTO ATLAS SPRITE', W / 2, H / 2 - 12);
+    ctx.fillStyle = '#d6ced9';
+    ctx.font = '10px monospace';
+    ctx.fillText((assetsState.error || 'Unknown asset error').slice(0, 88), W / 2, H / 2 + 12);
+    if (assetsState.missingKeys.length) {
+      ctx.fillStyle = '#ff2478';
+      ctx.fillText(`Missing: ${assetsState.missingKeys.slice(0, 6).join(', ')}`, W / 2, H / 2 + 30);
+    }
+    ctx.textAlign = 'left';
+    return;
+  }
+
+  const bw = 260, bh = 14, bx = W / 2 - bw / 2, by = H / 2 - 8;
+  ctx.fillStyle = '#181421';
+  ctx.fillRect(bx, by, bw, bh);
+  ctx.strokeStyle = '#bf8324';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx, by, bw, bh);
+  ctx.fillStyle = '#f0bf42';
+  ctx.fillRect(bx + 2, by + 2, Math.floor((bw - 4) * assetsState.progress), bh - 4);
+  ctx.fillStyle = '#988fa3';
+  ctx.font = '10px monospace';
+  ctx.fillText(`Caricamento sprite... ${Math.round(assetsState.progress * 100)}%`, W / 2, by + 32);
+  ctx.textAlign = 'left';
+}
+
 // ══ PURE RENDERING ══
 export function renderFrame() {
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, W, H);
+  if (assetsState.status === 'loading' || assetsState.status === 'error') {
+    drawAssetLoader();
+    return;
+  }
   if (ui.scene === 'menu' || ui.scene === 'online') drawMenu();
   else if (ui.scene === 'charsel') drawCharSel();
   else if (ui.scene === 'guide') drawGuide();
@@ -191,12 +296,43 @@ function drawCharSel() {
   glowG.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = glowG; ctx.beginPath(); ctx.arc(iconX, iconY, glowR, 0, Math.PI * 2); ctx.fill();
 
-  ctx.fillStyle = hex6(ch.color) + '18'; ctx.beginPath(); ctx.arc(iconX, iconY, 38, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = hex6(ch.color) + '66'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(iconX, iconY, 38, 0, Math.PI * 2); ctx.stroke();
+  if (!ui.useLegacyShapes && isAssetsReady()) {
+    const cid = getCharSpriteId(ch, 0);
+    const portraitKey = `char_${cid}_portrait_00`;
+    const spriteAnim = hasAnim(`char_${cid}_idle`) ? `char_${cid}_idle` : 'char_vex_idle';
+    const previewAnim = getEntityAnimator(`charsel_${cid}`, spriteAnim);
+    const frameKey = previewAnim.getFrameKey();
 
-  ctx.fillStyle = ch.color; ctx.font = 'bold 52px monospace';
-  ctx.shadowColor = ch.color; ctx.shadowBlur = 22;
-  ctx.fillText(ch.icon, iconX, iconY + 18); ctx.shadowBlur = 0;
+    if (ch.id === 'duo') {
+      // Show both Eos & Nox sprites + portraits on the pedestal!
+      const noxAnim = getEntityAnimator('charsel_nox', 'char_nox_idle');
+      if (hasSprite('shadow_00')) {
+        drawSprite(ctx, 'shadow_00', iconX - 28, pedY + 4, { scale: 2, alpha: 0.7 });
+        drawSprite(ctx, 'shadow_00', iconX + 28, pedY + 4, { scale: 2, alpha: 0.7 });
+      }
+      if (frameKey) drawSprite(ctx, frameKey, iconX - 28, iconY + 34, { scale: 3 });
+      if (noxAnim.getFrameKey()) drawSprite(ctx, noxAnim.getFrameKey(), iconX + 28, iconY + 34, { scale: 3, flipX: true });
+      if (hasSprite('char_eos_portrait_00')) drawSprite(ctx, 'char_eos_portrait_00', iconX - 166, iconY - 48, { scale: 2, pivot: [0, 0] });
+      if (hasSprite('char_nox_portrait_00')) drawSprite(ctx, 'char_nox_portrait_00', iconX + 70, iconY - 48, { scale: 2, pivot: [0, 0] });
+    } else {
+      if (hasSprite('shadow_00')) {
+        drawSprite(ctx, 'shadow_00', iconX, pedY + 4, { scale: 2, alpha: 0.75 });
+      }
+      if (frameKey && hasSprite(frameKey)) {
+        drawSprite(ctx, frameKey, iconX, iconY + 36, { scale: 3 });
+      }
+      if (hasSprite(portraitKey)) {
+        drawSprite(ctx, portraitKey, iconX - 154, iconY - 48, { scale: 2, pivot: [0, 0] });
+      }
+    }
+  } else {
+    ctx.fillStyle = hex6(ch.color) + '18'; ctx.beginPath(); ctx.arc(iconX, iconY, 38, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = hex6(ch.color) + '66'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(iconX, iconY, 38, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.fillStyle = ch.color; ctx.font = 'bold 52px monospace';
+    ctx.shadowColor = ch.color; ctx.shadowBlur = 22;
+    ctx.fillText(ch.icon, iconX, iconY + 18); ctx.shadowBlur = 0;
+  }
 
   if (ch.coop) {
     ctx.fillStyle = 'rgba(0,0,0,0.6)'; roundRect(iconX - 24, iconY - 52, 48, 16, 3); ctx.fill();
@@ -492,10 +628,23 @@ function drawGame() {
     ctx.restore(); ctx.textAlign = 'left';
   });
 
+  const usePix = !ui.useLegacyShapes && isAssetsReady();
+  const bulletTickFrame = Math.floor((world.time || (Date.now() / 1000)) * 8);
+
   client.particles.forEach(pt => {
     if (pt.isText) {
       ctx.globalAlpha = Math.min(1, pt.life) * al; ctx.fillStyle = pt.color;
       ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillText(pt.text, pt.x, pt.y); ctx.textAlign = 'left';
+    } else if (usePix && pt.fxAnim && hasAnim(pt.fxAnim)) {
+      const anim = getAnim(pt.fxAnim);
+      const frac = 1 - Math.max(0, Math.min(1, pt.life / (pt.maxLife || 0.25)));
+      const fi = Math.min(anim.frames.length - 1, Math.floor(frac * anim.frames.length));
+      drawSprite(ctx, anim.frames[fi], pt.x, pt.y, { scale: pt.scale || 2, alpha: al });
+    } else if (usePix) {
+      ctx.globalAlpha = Math.min(1, pt.life * 2) * al;
+      ctx.fillStyle = pt.color;
+      const sz = pt.size || 4;
+      ctx.fillRect(Math.round(pt.x - sz / 2), Math.round(pt.y - sz / 2), sz, sz);
     } else {
       ctx.globalAlpha = pt.life * al; ctx.fillStyle = pt.color;
       ctx.beginPath(); ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2); ctx.fill();
@@ -504,8 +653,15 @@ function drawGame() {
   ctx.globalAlpha = al;
 
   world.eBullets.forEach(b => {
-    ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 6;
-    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    if (usePix && (hasAnim('proj_boss') || hasAnim('proj_enemy'))) {
+      const animName = (b.r >= 7 && hasAnim('proj_boss')) ? 'proj_boss' : 'proj_enemy';
+      const anim = getAnim(animName);
+      const fk = anim.frames[bulletTickFrame % anim.frames.length];
+      drawSprite(ctx, fk, b.x, b.y, { scale: 2, alpha: al });
+    } else {
+      ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    }
   });
 
   room.enemies.forEach(e => {
@@ -531,6 +687,17 @@ function drawGame() {
   });
 
   world.bullets.forEach(b => {
+    if (usePix) {
+      const animName = getPlayerBulletAnim(b);
+      if (animName) {
+        const anim = getAnim(animName);
+        const fk = anim.frames[bulletTickFrame % anim.frames.length];
+        const directional = animName === 'proj_pierce' || animName === 'proj_burn';
+        const orient = directional ? bulletOrientation(b.vx || 1, b.vy || 0) : { flipX: false, rotation90: 0 };
+        drawSprite(ctx, fk, b.x, b.y, { scale: 2, alpha: al, flipX: orient.flipX, rotation90: orient.rotation90 });
+        return;
+      }
+    }
     ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 9;
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
   });
@@ -559,28 +726,60 @@ function drawGame() {
     const nAlpha = (isNyx && p.invincible > 0) ? 0.2 : flicker ? 0.35 : 1;
     ctx.globalAlpha = nAlpha * al;
     if (p.barrier > 0) {
-      ctx.strokeStyle = '#88f'; ctx.lineWidth = 2.5; ctx.shadowColor = '#88f'; ctx.shadowBlur = 10;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0;
+      if (usePix && hasAnim('fx_barrier')) {
+        const bAnim = getAnim('fx_barrier');
+        drawSprite(ctx, bAnim.frames[bulletTickFrame % bAnim.frames.length], p.x, p.y, { scale: 2, alpha: 0.9 * al });
+      } else {
+        ctx.strokeStyle = '#88f'; ctx.lineWidth = 2.5; ctx.shadowColor = '#88f'; ctx.shadowBlur = 10;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 6, 0, Math.PI * 2); ctx.stroke(); ctx.shadowBlur = 0;
+      }
     }
-    ctx.fillStyle = pcol; ctx.shadowColor = pcol; ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    const isLocalAim = client.onlineMatch ? p.id === client.onlineMatch.localPlayerId : pi === 0;
+    const aimAngle = isLocalAim
+      ? Math.atan2(mouse.y - p.y, mouse.x - p.x)
+      : (client.onlineMatch && Number.isFinite(p.aim) ? p.aim : 0);
+
+    const playerAnimName = usePix ? getPlayerAnimName(ch, pi, p) : null;
+    if (playerAnimName) {
+      const anim = getEntityAnimator(`player_${p.id ?? pi}`, playerAnimName);
+      const frameKey = anim.getFrameKey();
+      if (hasSprite('shadow_00')) {
+        drawSprite(ctx, 'shadow_00', p.x, p.y + p.r - 1, { scale: 2, alpha: 0.72 * al });
+      }
+      if (frameKey && hasSprite(frameKey)) {
+        drawSprite(ctx, frameKey, p.x, p.y + p.r - 1, {
+          flipX: Math.cos(aimAngle) < 0,
+          scale: 2,
+          alpha: nAlpha * al,
+          tint: flicker ? '#ffffff' : null,
+        });
+      }
+      // Crisp 2x2 art-pixel electric cyan hitbox core indicator
+      ctx.globalAlpha = al;
+      ctx.fillStyle = '#24f5ff';
+      ctx.fillRect(Math.round(p.x - 2), Math.round(p.y - 2), 4, 4);
+    } else {
+      ctx.fillStyle = pcol; ctx.shadowColor = pcol; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    }
+
     if (client.onlineMatch) {
       const spec = client.onlineMatch.players?.find(s => s.id === p.id);
       const label = p.disconnected ? `⚡ ${spec?.name || p.id}` : (spec?.name || p.id);
       ctx.fillStyle = p.disconnected ? '#fa0' : (p.id === client.onlineMatch.localPlayerId ? '#ff8' : pcol);
       ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(label, p.x, p.y - p.r - 4); ctx.textAlign = 'left';
+      ctx.fillText(label, p.x, p.y - p.r - 10); ctx.textAlign = 'left';
     } else if (world.isCoop) {
       ctx.fillStyle = pcol; ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center';
-      ctx.fillText(pi === 0 ? 'Eos' : 'Nox', p.x, p.y - p.r - 4); ctx.textAlign = 'left';
+      ctx.fillText(pi === 0 ? 'Eos' : 'Nox', p.x, p.y - p.r - 10); ctx.textAlign = 'left';
     }
     ctx.globalAlpha = al;
-    const isLocalAim = client.onlineMatch ? p.id === client.onlineMatch.localPlayerId : pi === 0;
-    if (isLocalAim) {
-      const pa = Math.atan2(mouse.y - p.y, mouse.x - p.x);
-      ctx.fillStyle = '#ffffff88'; ctx.beginPath(); ctx.arc(p.x + Math.cos(pa) * 7, p.y + Math.sin(pa) * 7, 3, 0, Math.PI * 2); ctx.fill();
-    } else if (client.onlineMatch && Number.isFinite(p.aim)) {
-      ctx.fillStyle = '#ffffff66'; ctx.beginPath(); ctx.arc(p.x + Math.cos(p.aim) * 7, p.y + Math.sin(p.aim) * 7, 3, 0, Math.PI * 2); ctx.fill();
+    if (!playerAnimName) {
+      if (isLocalAim) {
+        ctx.fillStyle = '#ffffff88'; ctx.beginPath(); ctx.arc(p.x + Math.cos(aimAngle) * 7, p.y + Math.sin(aimAngle) * 7, 3, 0, Math.PI * 2); ctx.fill();
+      } else if (client.onlineMatch && Number.isFinite(p.aim)) {
+        ctx.fillStyle = '#ffffff66'; ctx.beginPath(); ctx.arc(p.x + Math.cos(p.aim) * 7, p.y + Math.sin(p.aim) * 7, 3, 0, Math.PI * 2); ctx.fill();
+      }
     }
     ctx.fillStyle = '#111'; ctx.fillRect(p.x - 26, p.y + 14, 52, 5);
     ctx.fillStyle = p.hp / p.maxHp > 0.5 ? '#4c4' : p.hp / p.maxHp > 0.25 ? '#fa0' : '#e44';
@@ -897,19 +1096,68 @@ function drawGameOver() {
   ctx.textAlign = 'left';
 }
 
+function drawHitboxOverlay() {
+  const world = client.world;
+  if (!world) return;
+  const room = world.map[world.currentRoom];
+  if (!room) return;
+
+  ctx.save();
+  ctx.lineWidth = 1;
+  // Room walkable wall bounds
+  ctx.strokeStyle = 'rgba(152, 143, 163, 0.45)';
+  ctx.strokeRect(WALL, WALL, W - WALL * 2, H - WALL * 2);
+
+  // Players (cyan)
+  for (const p of world.players) {
+    if (!p || p.hp <= 0) continue;
+    ctx.strokeStyle = '#24f5ff';
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#24f5ff';
+    ctx.fillRect(Math.round(p.x) - 1, Math.round(p.y) - 1, 2, 2);
+  }
+  // Enemies (magenta)
+  for (const e of room.enemies) {
+    ctx.strokeStyle = '#ff2478';
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.stroke();
+  }
+  // Player bullets (gold)
+  ctx.strokeStyle = '#ffb82e';
+  for (const b of world.bullets) {
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+  }
+  // Enemy bullets (signal red)
+  ctx.strokeStyle = '#ff3838';
+  for (const b of world.eBullets) {
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+  }
+  // Items & trapdoor (gold)
+  ctx.strokeStyle = '#f0bf42';
+  for (const it of room.items) {
+    ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.stroke();
+  }
+  if (room.trapdoor) {
+    ctx.beginPath(); ctx.ellipse(W / 2, H / 2, 28, 18, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
 function drawDebugOverlay() {
+  drawHitboxOverlay();
   const match = client.onlineMatch;
   const pred = getPredictionStats();
   const bufLen = getInterpBufferLength();
+  const scaleLabel = Number.isInteger(view.pixelScale) ? `${view.pixelScale}x` : `${view.pixelScale.toFixed(2)}x`;
   const lines = [
-    `DEBUG [F3] · MODE: ${match ? `ONLINE (${match.code})` : 'LOCAL'}`,
+    `DEBUG [F3] · MODE: ${match ? `ONLINE (${match.code})` : 'LOCAL'} · HITBOXES ON`,
+    `RENDER [F2]: ${ui.useLegacyShapes ? 'LEGACY SHAPES' : 'PIXEL ART'} | SCALE: ${scaleLabel} (${canvas.width}x${canvas.height})`,
+    `ATLAS: ${assetsState.status.toUpperCase()} (${assetsState.frameCount}f / ${assetsState.animCount}a)`,
     `PING: ${netState.pingMs !== null ? `${netState.pingMs} ms` : '—'}  |  TICK: ${match ? match.lastServerTick : (client.world?.tick ?? 0)}`,
     `SNAP: ${netState.lastSnapBytes} B  |  INTERP BUF: ${bufLen}  |  EV: ${match ? match.eventCount || 0 : 0}`,
-    `UNCONFIRMED INPUTS: ${pred.pendingCount}`,
-    `PRED ERR: avg ${pred.avgErrorPx.toFixed(1)} px  (last ${pred.lastErrorPx.toFixed(1)} px)`,
-    `LAG SIM [F4]: ${netSim.enabled ? `ON (${netSim.delayMs}ms ±${netSim.jitterMs}, ${(netSim.lossRate * 100).toFixed(0)}% loss, drop ${netSim.droppedInputs}/${netSim.droppedSnaps})` : 'OFF'}`,
+    `UNCONFIRMED INPUTS: ${pred.pendingCount} | PRED ERR: avg ${pred.avgErrorPx.toFixed(1)}px`,
+    `LAG SIM [F4]: ${netSim.enabled ? `ON (${netSim.delayMs}ms ±${netSim.jitterMs}, ${(netSim.lossRate * 100).toFixed(0)}% loss)` : 'OFF'}`,
   ];
-  const x = 8, y = 30, w = 360, h = lines.length * 14 + 12;
+  const x = 8, y = 30, w = 380, h = lines.length * 14 + 12;
   ctx.save();
   ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
   roundRect(x, y, w, h, 4);
@@ -921,7 +1169,7 @@ function drawDebugOverlay() {
   ctx.font = '10px monospace';
   ctx.textAlign = 'left';
   lines.forEach((line, i) => {
-    ctx.fillStyle = i === 0 ? '#e8c060' : (i === 5 && netSim.enabled ? '#fa0' : '#cfd8dc');
+    ctx.fillStyle = i === 0 ? '#e8c060' : (i === 1 ? (ui.useLegacyShapes ? '#fa0' : '#24f5ff') : (i === 6 && netSim.enabled ? '#fa0' : '#cfd8dc'));
     ctx.fillText(line, x + 8, y + 15 + i * 14);
   });
   ctx.restore();

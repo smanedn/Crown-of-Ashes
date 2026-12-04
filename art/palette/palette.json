@@ -1,0 +1,134 @@
+{
+  "name": "Crown of Ashes — Ashen & Ember 48",
+  "version": 1,
+  "maxColors": 48,
+  "reservedGameplayIds": [
+    "ebullet_rim",
+    "ebullet_mid",
+    "ebullet_core",
+    "signal_red",
+    "hitbox_cyan",
+    "pure_white"
+  ],
+  "ramps": [
+    {
+      "name": "ink_ash",
+      "label": "Ink & Ash Neutrals",
+      "colors": [
+        { "id": "ink",        "hex": "#0b0910", "role": "1px sprite outline / deepest shadow" },
+        { "id": "void_dark",  "hex": "#16121d", "role": "background abyss / floor shadow" },
+        { "id": "ash_dark",   "hex": "#262030", "role": "dark ash stone / UI panel bg" },
+        { "id": "ash_mid",    "hex": "#3e3749", "role": "mid stone / cloak shadow" },
+        { "id": "ash_light",  "hex": "#615a6c", "role": "stone highlight / steel shadow" },
+        { "id": "bone_gray",  "hex": "#948e9e", "role": "bone / cracked mask mid" },
+        { "id": "pale_ash",   "hex": "#d4ced8", "role": "bone highlight / bright mask" }
+      ]
+    },
+    {
+      "name": "cavern_earth",
+      "label": "Cavern Earth & Ochre",
+      "colors": [
+        { "id": "earth_deep", "hex": "#1e1412", "role": "cavern floor base" },
+        { "id": "earth_dark", "hex": "#38251d", "role": "cavern mortar / wall shadow" },
+        { "id": "earth_mid",  "hex": "#5c3e2b", "role": "cavern brick / wood base" },
+        { "id": "earth_warm", "hex": "#8c6240", "role": "cavern stone top / leather" },
+        { "id": "earth_hi",   "hex": "#c4945e", "role": "sandstone / torch-lit rim" }
+      ]
+    },
+    {
+      "name": "crypt_slate",
+      "label": "Crypt Slate & Steel",
+      "colors": [
+        { "id": "slate_deep", "hex": "#141926", "role": "crypt floor / deep steel" },
+        { "id": "slate_dark", "hex": "#242f45", "role": "crypt stone / dark armor" },
+        { "id": "slate_mid",  "hex": "#3b4e6b", "role": "iron armor / vex cloak" },
+        { "id": "slate_hi",   "hex": "#627d9e", "role": "polished iron / cape light" },
+        { "id": "steel_peak", "hex": "#9eb8d4", "role": "blade gleam / silver trim" }
+      ]
+    },
+    {
+      "name": "ember_crimson",
+      "label": "Ember & Crimson",
+      "colors": [
+        { "id": "crim_deep",  "hex": "#2b0d14", "role": "scorched shadow / blood dark" },
+        { "id": "crim_dark",  "hex": "#5c161e", "role": "dried crimson / rex shadow" },
+        { "id": "crim_mid",   "hex": "#9c2222", "role": "crimson armor / demon hide" },
+        { "id": "ember_red",  "hex": "#d94326", "role": "ember red / fire base" },
+        { "id": "ember_org",  "hex": "#f57e27", "role": "bright flame / explosion mid" },
+        { "id": "pbullet_mid","hex": "#ffbe2e", "role": "player bullet body / ember glow" }
+      ]
+    },
+    {
+      "name": "gold_ivory",
+      "label": "Ceremonial Gold & Ivory",
+      "colors": [
+        { "id": "gold_dark",  "hex": "#7a5216", "role": "tarnished bronze / crown shadow" },
+        { "id": "gold_mid",   "hex": "#c48a20", "role": "ceremonial gold / UI border" },
+        { "id": "gold_hi",    "hex": "#f2c649", "role": "coin / legendary trim / crown light" },
+        { "id": "ivory",      "hex": "#fff5cc", "role": "player bullet core / warm specular" }
+      ]
+    },
+    {
+      "name": "moss_venom",
+      "label": "Moss & Venom Emerald",
+      "colors": [
+        { "id": "moss_deep",  "hex": "#10241a", "role": "selective outline for slime/mira" },
+        { "id": "moss_dark",  "hex": "#1c452d", "role": "deep ooze / jungle shadow" },
+        { "id": "moss_mid",   "hex": "#2d753e", "role": "slime body / mira cloak" },
+        { "id": "moss_hi",    "hex": "#52b043", "role": "bright ooze / venom mid" },
+        { "id": "venom_glow", "hex": "#9ef266", "role": "ooze specular / poison/heal glow" }
+      ]
+    },
+    {
+      "name": "frost_cyan",
+      "label": "Frost & Arcane Cyan",
+      "colors": [
+        { "id": "cyan_deep",  "hex": "#102433", "role": "abyssal ocean / frost shadow" },
+        { "id": "cyan_dark",  "hex": "#184863", "role": "deep ice / machine trim" },
+        { "id": "cyan_mid",   "hex": "#247ea3", "role": "rare rarity / vex accent" },
+        { "id": "cyan_hi",    "hex": "#45c4e0", "role": "ice light / dash trail" },
+        { "id": "frost_peak", "hex": "#9ef5ff", "role": "frost core / visor gleam" }
+      ]
+    },
+    {
+      "name": "cursed_violet",
+      "label": "Cursed Plum & Violet",
+      "colors": [
+        { "id": "plum_deep",  "hex": "#21102e", "role": "cursed shadow / void dark" },
+        { "id": "plum_dark",  "hex": "#421b59", "role": "cultist shadow / spider hide" },
+        { "id": "plum_mid",   "hex": "#732e94", "role": "cursed item / chaos mid" },
+        { "id": "plum_hi",    "hex": "#ad4fd1", "role": "cursed glow / homing trail" },
+        { "id": "plum_peak",  "hex": "#e394ff", "role": "cursed highlight / arcane spark" }
+      ]
+    },
+    {
+      "name": "gameplay_signals",
+      "label": "Reserved Gameplay Signals (NEVER in backgrounds)",
+      "colors": [
+        { "id": "ebullet_rim",  "hex": "#520828", "role": "enemy bullet dark contrast rim" },
+        { "id": "ebullet_mid",  "hex": "#ff2a7a", "role": "enemy bullet bright magenta body" },
+        { "id": "ebullet_core", "hex": "#fff0f6", "role": "enemy bullet hot center" },
+        { "id": "signal_red",   "hex": "#ff4242", "role": "HUD hearts / damage / boss danger" },
+        { "id": "hitbox_cyan",  "hex": "#38f6ff", "role": "player hitbox dot / barrier glint" },
+        { "id": "pure_white",   "hex": "#ffffff", "role": "hit-flash / brightest spark" }
+      ]
+    }
+  ],
+  "biomeSubPalettes": {
+    "caverna": [
+      "ink", "void_dark", "ash_dark", "ash_mid", "ash_light", "bone_gray", "pale_ash",
+      "earth_deep", "earth_dark", "earth_mid", "earth_warm", "earth_hi",
+      "moss_deep", "moss_dark", "ember_org", "gold_hi"
+    ],
+    "cripta": [
+      "ink", "void_dark", "ash_dark", "ash_mid", "bone_gray", "pale_ash",
+      "slate_deep", "slate_dark", "slate_mid", "slate_hi", "steel_peak",
+      "cyan_deep", "cyan_dark", "cyan_hi", "plum_deep", "gold_mid"
+    ],
+    "inferno": [
+      "ink", "void_dark", "ash_dark", "ash_mid", "ash_light",
+      "earth_deep", "earth_dark", "crim_deep", "crim_dark", "crim_mid",
+      "ember_red", "ember_org", "pbullet_mid", "gold_dark", "gold_hi", "ivory"
+    ]
+  }
+}

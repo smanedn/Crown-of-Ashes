@@ -3,15 +3,32 @@ import { BW, BH, W, H } from '../shared/constants.js';
 export const canvas = document.getElementById('c');
 export const ctx = canvas.getContext('2d');
 
+export const VIRTUAL_W = 360;
+export const VIRTUAL_H = 280;
+
 export const view = {
   scale: 1,
+  pixelScale: 2,
 };
 
 export function resize() {
-  view.scale = Math.min(window.innerWidth / BW, window.innerHeight / BH);
-  canvas.width = Math.floor(BW * view.scale);
-  canvas.height = Math.floor(BH * view.scale);
+  const fitX = window.innerWidth / VIRTUAL_W;
+  const fitY = window.innerHeight / VIRTUAL_H;
+  const maxFit = Math.min(fitX, fitY);
+  if (maxFit >= 1) {
+    // Pick largest integer scale of the 360x280 native pixel grid; letterbox the rest
+    view.pixelScale = Math.max(1, Math.floor(maxFit));
+    canvas.width = VIRTUAL_W * view.pixelScale;
+    canvas.height = VIRTUAL_H * view.pixelScale;
+  } else {
+    // Tiny viewport fallback (<360px wide): keep full room visible
+    view.pixelScale = maxFit;
+    canvas.width = Math.max(1, Math.floor(VIRTUAL_W * maxFit));
+    canvas.height = Math.max(1, Math.floor(VIRTUAL_H * maxFit));
+  }
+  view.scale = canvas.width / BW;
   ctx.setTransform(view.scale, 0, 0, view.scale, 0, 0);
+  ctx.imageSmoothingEnabled = false;
 }
 
 export const mouse = { x: W / 2, y: H / 2, down: false };
@@ -26,6 +43,7 @@ export const ui = {
   dmgFlash: 0,
   showInv: false,
   showDebug: false,
+  useLegacyShapes: false,
   invHover: null,
   invTarget: 1,
 };
@@ -36,6 +54,7 @@ export const client = {
   onlineMatch: null, // { code, runSeed, localPlayerId, serverMapHash, localMapHash }
   achToast: null,    // { label, desc, reward, t }
   particles: [],
+  animators: new Map(), // entity key -> Animator instance
   inputSeq: 0,
   pendingActions: {
     p1: { dash: false, interact: false },
