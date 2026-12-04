@@ -47,7 +47,7 @@ Crown-of-Ashes/
 │   ├── index.html
 │   ├── css/style.css
 │   ├── assets/atlases/    # Packed pixel-art sprite atlases + manifest.json
-│   └── js/                # main, state, assets, animator, net, lobbyUi, predict, interp, input, audio, render, save, utils
+│   └── js/                # main, state, assets, animator, pixfont, net, lobbyUi, predict, interp, input, audio, render, save, utils
 ├── art/
 │   ├── palette/           # 48-color master palette (palette.json + palette.png)
 │   ├── source/            # Source pixel-art PNGs (characters, enemies, bosses, tiles, items, fx, ui)

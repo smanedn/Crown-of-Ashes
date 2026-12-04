@@ -247,6 +247,22 @@
         <div class="label" style="text-align:left;margin-bottom:6px;">Phase 4 Enemy Families Sheet — 8 Families + Telegraphs + Death Sequences + Elite Crown (<code>art/review/phase4_enemies.png</code>)</div>
         <img class="px" src="../review/phase4_enemies.png" alt="Phase 4 all enemy families sheet" />
       </div>
+      <div>
+        <div class="label" style="text-align:left;margin-bottom:6px;">Phase 5 Bosses Sheet — All 26 Bosses + HUD Icons + Thumbnails + 8-Frame Death FX (<code>art/review/phase5_bosses.png</code>)</div>
+        <img class="px" src="../review/phase5_bosses.png" alt="Phase 5 all 26 bosses sheet" />
+      </div>
+      <div>
+        <div class="label" style="text-align:left;margin-bottom:6px;">Phase 6 All 12 Biomes Readability Sheet — 40 Floors + Doors + Trapdoor + Torches (<code>art/review/phase6_biomes.png</code>)</div>
+        <img class="px" src="../review/phase6_biomes.png" alt="Phase 6 all 12 biome tilesets sheet" />
+      </div>
+      <div>
+        <div class="label" style="text-align:left;margin-bottom:6px;">Phase 7 Items &amp; UI Sheet — All 67 Items + 2 Keys + Rarity Frames + HUD + Bitmap Font (<code>art/review/phase7_items_and_ui.png</code>)</div>
+        <img class="px" src="../review/phase7_items_and_ui.png" alt="Phase 7 all items and UI sheet" />
+      </div>
+      <div>
+        <div class="label" style="text-align:left;margin-bottom:6px;">Phase 8 Final Showcase &amp; Multi-Biome QA Sheet — Squint + Grayscale Checks (<code>art/review/phase8_final_showcase.png</code>)</div>
+        <img class="px" src="../review/phase8_final_showcase.png" alt="Phase 8 final showcase sheet" />
+      </div>
     </div>
   </section>
 
@@ -256,10 +272,10 @@
     <div class="grid">
       <div class="card checker">
         <div class="stage">
-          <img class="px zoomable" data-w="256" data-h="192" data-cap="2" src="../../client/assets/atlases/core.png" alt="Packed core sprite atlas" />
+          <img class="px zoomable" data-w="256" data-h="112" data-cap="2" src="../../client/assets/atlases/core.png" alt="Packed core sprite atlas" />
         </div>
-        <div class="label">core.png (256×192)</div>
-        <div class="sub">Bosses, Tiles, Items, FX, UI</div>
+        <div class="label">core.png (256×112)</div>
+        <div class="sub">FX, HUD icons, Rarity frames, Logo</div>
       </div>
       <div class="card checker">
         <div class="stage">
@@ -281,6 +297,27 @@
         </div>
         <div class="label">enemies.png (512×112)</div>
         <div class="sub">106 frames · 33 anims (8 enemy families + elite crown)</div>
+      </div>
+      <div class="card checker">
+        <div class="stage">
+          <img class="px zoomable" data-w="512" data-h="264" data-cap="1" src="../../client/assets/atlases/bosses.png" alt="Packed bosses sprite atlas" />
+        </div>
+        <div class="label">bosses.png (1024×528)</div>
+        <div class="sub">138 frames · 79 anims (all 26 bosses + icons + 8f death)</div>
+      </div>
+      <div class="card checker">
+        <div class="stage">
+          <img class="px zoomable" data-w="256" data-h="160" data-cap="2" src="../../client/assets/atlases/tiles.png" alt="Packed tiles sprite atlas" />
+        </div>
+        <div class="label">tiles.png (256×160)</div>
+        <div class="sub">124 frames · 12 biomes + doors + trapdoor + torches</div>
+      </div>
+      <div class="card checker">
+        <div class="stage">
+          <img class="px zoomable" data-w="256" data-h="96" data-cap="2" src="../../client/assets/atlases/items.png" alt="Packed items sprite atlas" />
+        </div>
+        <div class="label">items.png (256×96)</div>
+        <div class="sub">70 frames · all 67 items + 2 keys + pedestal</div>
       </div>
     </div>
   </section>
@@ -329,15 +366,16 @@ const TILES = [
   ['Wall Top', 16, 16, '../source/tiles/tile_caverna_wall_top.png'],
   ['Wall Side', 16, 16, '../source/tiles/tile_caverna_wall_side.png'],
   ['Wall Corner', 16, 16, '../source/tiles/tile_caverna_wall_corner.png'],
-  ['Door Open', 24, 16, '../source/tiles/tile_caverna_door_open.png'],
-  ['Door Sealed', 24, 16, '../source/tiles/tile_caverna_door_sealed.png'],
-  ['Door Locked', 24, 16, '../source/tiles/tile_caverna_door_locked.png'],
-  ['Door Boss', 24, 16, '../source/tiles/tile_caverna_door_boss.png'],
-  ['Trapdoor', 24, 18, '../source/tiles/tile_caverna_trapdoor.png'],
-  ['Brazier', 16, 16, '../source/tiles/tile_caverna_prop_brazier.png'],
-  ['Pillar', 16, 16, '../source/tiles/tile_caverna_prop_pillar.png'],
-  ['Bone Pile', 16, 16, '../source/tiles/tile_caverna_prop_bones.png'],
-  ['Ash Urn', 16, 16, '../source/tiles/tile_caverna_prop_urn.png'],
+  ['Door Open', 24, 16, '../source/tiles/tile_common_door_open.png'],
+  ['Door Sealed', 24, 16, '../source/tiles/tile_common_door_sealed.png'],
+  ['Door Boss', 24, 16, '../source/tiles/tile_common_door_boss.png'],
+  ['Door Treasure', 24, 16, '../source/tiles/tile_common_door_treasure.png'],
+  ['Door Shop', 24, 16, '../source/tiles/tile_common_door_shop.png'],
+  ['Door Curse', 24, 16, '../source/tiles/tile_common_door_curse.png'],
+  ['Trapdoor', 24, 18, '../source/tiles/tile_common_trapdoor_00.png'],
+  ['Ember Torch', 16, 16, '../source/tiles/tile_common_torch_ember_00.png'],
+  ['Bone Pile', 16, 16, '../source/tiles/tile_caverna_prop_a.png'],
+  ['Ash Urn', 16, 16, '../source/tiles/tile_caverna_prop_b.png'],
   ['Player Shot', 8, 8, '../source/fx/proj_player_00.png'],
   ['Enemy Shot', 8, 8, '../source/fx/proj_enemy_00.png'],
   ['Boss Shot', 10, 10, '../source/fx/proj_boss_00.png'],

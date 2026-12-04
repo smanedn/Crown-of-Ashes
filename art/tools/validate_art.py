@@ -30,11 +30,11 @@ SOURCE_FOLDERS = ('characters', 'enemies', 'bosses', 'tiles', 'items', 'fx', 'ui
 NAME_PATTERNS = {
     'characters': re.compile(r'^char_[a-z0-9]+_[a-z0-9]+_\d{2}\.png$'),
     'enemies': re.compile(r'^enemy_[a-z0-9]+_[a-z0-9]+_\d{2}\.png$'),
-    'bosses': re.compile(r'^boss_[a-z0-9]+_[a-z0-9]+_\d{2}\.png$'),
+    'bosses': re.compile(r'^boss_[a-z0-9]+(?:_[a-z0-9]+)?_\d{2}\.png$'),
     'tiles': re.compile(r'^tile_[a-z0-9]+_[a-z0-9_]+\.png$'),
     'items': re.compile(r'^item_[a-z0-9]+(?:_[a-z0-9]+)?_\d{2}\.png$'),
     'fx': re.compile(r'^[a-z0-9]+(?:_[a-z0-9]+)?_\d{2}\.png$'),
-    'ui': re.compile(r'^[a-z0-9]+(?:_[a-z0-9]+)?_\d{2}\.png$'),
+    'ui': re.compile(r'^[a-z0-9]+(?:_[a-z0-9]+){0,3}_\d{2}\.png$'),
 }
 
 SOFT_ALPHA_ALLOWLIST = {'shadow_00'}

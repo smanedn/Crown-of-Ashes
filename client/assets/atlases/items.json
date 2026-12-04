@@ -1,0 +1,1557 @@
+{
+  "meta": {
+    "name": "items",
+    "image": "items.png",
+    "size": {
+      "w": 256,
+      "h": 96
+    },
+    "pixelRatio": 2,
+    "frameCount": 70,
+    "animCount": 70
+  },
+  "frames": {
+    "item_abaddon_00": {
+      "x": 1,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_ankh_00": {
+      "x": 18,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_bag_00": {
+      "x": 35,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_bandage_00": {
+      "x": 52,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_barrier_00": {
+      "x": 69,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_bell_00": {
+      "x": 86,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_bigkey_00": {
+      "x": 103,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_bloodring_00": {
+      "x": 120,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_bomb_00": {
+      "x": 137,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_boot_00": {
+      "x": 154,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_bosseye_00": {
+      "x": 171,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_brokenclock_00": {
+      "x": 188,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_charm_00": {
+      "x": 205,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_cloak_00": {
+      "x": 222,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_coal_00": {
+      "x": 239,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_compass_00": {
+      "x": 1,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_cross_00": {
+      "x": 18,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_crown_00": {
+      "x": 35,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_curse_00": {
+      "x": 52,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_dagger_00": {
+      "x": 69,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_darkblade_00": {
+      "x": 86,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_deal_00": {
+      "x": 103,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_dice_00": {
+      "x": 120,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_doom_00": {
+      "x": 137,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_double_00": {
+      "x": 154,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_elixir_00": {
+      "x": 171,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_explode_00": {
+      "x": 188,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_eyeball_00": {
+      "x": 205,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_feather_00": {
+      "x": 222,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_fossil_00": {
+      "x": 239,
+      "y": 18,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_freeze_00": {
+      "x": 1,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_gloves_00": {
+      "x": 18,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_glyph_00": {
+      "x": 35,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_greed_00": {
+      "x": 52,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_heart2_00": {
+      "x": 69,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_heart_00": {
+      "x": 86,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_holyampoule_00": {
+      "x": 103,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_key_00": {
+      "x": 120,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_lantern_00": {
+      "x": 137,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_lens_00": {
+      "x": 154,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_lust_00": {
+      "x": 171,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_magicmirror_00": {
+      "x": 188,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_magnet_00": {
+      "x": 205,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_marble_00": {
+      "x": 222,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_mirror_00": {
+      "x": 239,
+      "y": 35,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_nail_00": {
+      "x": 1,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_pill_00": {
+      "x": 18,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_poison_00": {
+      "x": 35,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_potion_00": {
+      "x": 52,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_prism_00": {
+      "x": 69,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_relic_00": {
+      "x": 86,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_ring_00": {
+      "x": 103,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_rope_00": {
+      "x": 120,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_rune_00": {
+      "x": 137,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_sacred_00": {
+      "x": 154,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_shield_00": {
+      "x": 171,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_sloth_00": {
+      "x": 188,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_smallkey_00": {
+      "x": 205,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_soul_00": {
+      "x": 222,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_sponge_00": {
+      "x": 239,
+      "y": 52,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_star_00": {
+      "x": 1,
+      "y": 69,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_sword_00": {
+      "x": 18,
+      "y": 69,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_tech_00": {
+      "x": 35,
+      "y": 69,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_thorn_00": {
+      "x": 52,
+      "y": 69,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_tooth_00": {
+      "x": 69,
+      "y": 69,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_vampire_00": {
+      "x": 86,
+      "y": 69,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_vial_00": {
+      "x": 103,
+      "y": 69,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_wings_00": {
+      "x": 120,
+      "y": 69,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_wrath_00": {
+      "x": 137,
+      "y": 69,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "items"
+    },
+    "item_pedestal_00": {
+      "x": 154,
+      "y": 69,
+      "w": 16,
+      "h": 10,
+      "pivot": [
+        8,
+        5
+      ],
+      "folder": "items"
+    }
+  },
+  "animations": {
+    "item_abaddon": {
+      "frames": [
+        "item_abaddon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_ankh": {
+      "frames": [
+        "item_ankh_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_bag": {
+      "frames": [
+        "item_bag_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_bandage": {
+      "frames": [
+        "item_bandage_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_barrier": {
+      "frames": [
+        "item_barrier_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_bell": {
+      "frames": [
+        "item_bell_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_bigkey": {
+      "frames": [
+        "item_bigkey_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_bloodring": {
+      "frames": [
+        "item_bloodring_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_bomb": {
+      "frames": [
+        "item_bomb_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_boot": {
+      "frames": [
+        "item_boot_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_bosseye": {
+      "frames": [
+        "item_bosseye_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_brokenclock": {
+      "frames": [
+        "item_brokenclock_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_charm": {
+      "frames": [
+        "item_charm_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_cloak": {
+      "frames": [
+        "item_cloak_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_coal": {
+      "frames": [
+        "item_coal_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_compass": {
+      "frames": [
+        "item_compass_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_cross": {
+      "frames": [
+        "item_cross_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_crown": {
+      "frames": [
+        "item_crown_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_curse": {
+      "frames": [
+        "item_curse_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_dagger": {
+      "frames": [
+        "item_dagger_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_darkblade": {
+      "frames": [
+        "item_darkblade_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_deal": {
+      "frames": [
+        "item_deal_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_dice": {
+      "frames": [
+        "item_dice_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_doom": {
+      "frames": [
+        "item_doom_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_double": {
+      "frames": [
+        "item_double_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_elixir": {
+      "frames": [
+        "item_elixir_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_explode": {
+      "frames": [
+        "item_explode_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_eyeball": {
+      "frames": [
+        "item_eyeball_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_feather": {
+      "frames": [
+        "item_feather_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_fossil": {
+      "frames": [
+        "item_fossil_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_freeze": {
+      "frames": [
+        "item_freeze_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_gloves": {
+      "frames": [
+        "item_gloves_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_glyph": {
+      "frames": [
+        "item_glyph_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_greed": {
+      "frames": [
+        "item_greed_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_heart": {
+      "frames": [
+        "item_heart_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_heart2": {
+      "frames": [
+        "item_heart2_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_holyampoule": {
+      "frames": [
+        "item_holyampoule_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_key": {
+      "frames": [
+        "item_key_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_lantern": {
+      "frames": [
+        "item_lantern_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_lens": {
+      "frames": [
+        "item_lens_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_lust": {
+      "frames": [
+        "item_lust_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_magicmirror": {
+      "frames": [
+        "item_magicmirror_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_magnet": {
+      "frames": [
+        "item_magnet_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_marble": {
+      "frames": [
+        "item_marble_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_mirror": {
+      "frames": [
+        "item_mirror_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_nail": {
+      "frames": [
+        "item_nail_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_pedestal": {
+      "frames": [
+        "item_pedestal_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        5
+      ]
+    },
+    "item_pill": {
+      "frames": [
+        "item_pill_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_poison": {
+      "frames": [
+        "item_poison_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_potion": {
+      "frames": [
+        "item_potion_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_prism": {
+      "frames": [
+        "item_prism_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_relic": {
+      "frames": [
+        "item_relic_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_ring": {
+      "frames": [
+        "item_ring_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_rope": {
+      "frames": [
+        "item_rope_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_rune": {
+      "frames": [
+        "item_rune_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_sacred": {
+      "frames": [
+        "item_sacred_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_shield": {
+      "frames": [
+        "item_shield_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_sloth": {
+      "frames": [
+        "item_sloth_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_smallkey": {
+      "frames": [
+        "item_smallkey_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_soul": {
+      "frames": [
+        "item_soul_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_sponge": {
+      "frames": [
+        "item_sponge_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_star": {
+      "frames": [
+        "item_star_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_sword": {
+      "frames": [
+        "item_sword_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_tech": {
+      "frames": [
+        "item_tech_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_thorn": {
+      "frames": [
+        "item_thorn_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_tooth": {
+      "frames": [
+        "item_tooth_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_vampire": {
+      "frames": [
+        "item_vampire_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_vial": {
+      "frames": [
+        "item_vial_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_wings": {
+      "frames": [
+        "item_wings_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "item_wrath": {
+      "frames": [
+        "item_wrath_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    }
+  }
+}

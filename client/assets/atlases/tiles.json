@@ -1,0 +1,1441 @@
+{
+  "meta": {
+    "name": "tiles",
+    "image": "tiles.png",
+    "size": {
+      "w": 256,
+      "h": 160
+    },
+    "pixelRatio": 2,
+    "frameCount": 124,
+    "animCount": 5
+  },
+  "frames": {
+    "tile_common_trapdoor_00": {
+      "x": 1,
+      "y": 1,
+      "w": 24,
+      "h": 18,
+      "pivot": [
+        12,
+        9
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_trapdoor_01": {
+      "x": 26,
+      "y": 1,
+      "w": 24,
+      "h": 18,
+      "pivot": [
+        12,
+        9
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_door_boss": {
+      "x": 51,
+      "y": 1,
+      "w": 24,
+      "h": 16,
+      "pivot": [
+        12,
+        8
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_door_curse": {
+      "x": 76,
+      "y": 1,
+      "w": 24,
+      "h": 16,
+      "pivot": [
+        12,
+        8
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_door_open": {
+      "x": 101,
+      "y": 1,
+      "w": 24,
+      "h": 16,
+      "pivot": [
+        12,
+        8
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_door_sealed": {
+      "x": 126,
+      "y": 1,
+      "w": 24,
+      "h": 16,
+      "pivot": [
+        12,
+        8
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_door_shop": {
+      "x": 151,
+      "y": 1,
+      "w": 24,
+      "h": 16,
+      "pivot": [
+        12,
+        8
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_door_treasure": {
+      "x": 176,
+      "y": 1,
+      "w": 24,
+      "h": 16,
+      "pivot": [
+        12,
+        8
+      ],
+      "folder": "tiles"
+    },
+    "tile_abisso_floor_0": {
+      "x": 201,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_abisso_floor_1": {
+      "x": 218,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_abisso_floor_2": {
+      "x": 235,
+      "y": 1,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_abisso_floor_3": {
+      "x": 1,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_abisso_prop_a": {
+      "x": 18,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_abisso_prop_b": {
+      "x": 35,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_abisso_wall_corner": {
+      "x": 52,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_abisso_wall_side": {
+      "x": 69,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_abisso_wall_top": {
+      "x": 86,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caos_floor_0": {
+      "x": 103,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caos_floor_1": {
+      "x": 120,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caos_floor_2": {
+      "x": 137,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caos_floor_3": {
+      "x": 154,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caos_prop_a": {
+      "x": 171,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_caos_prop_b": {
+      "x": 188,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_caos_wall_corner": {
+      "x": 205,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caos_wall_side": {
+      "x": 222,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caos_wall_top": {
+      "x": 239,
+      "y": 20,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caverna_floor_0": {
+      "x": 1,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caverna_floor_1": {
+      "x": 18,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caverna_floor_2": {
+      "x": 35,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caverna_floor_3": {
+      "x": 52,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caverna_prop_a": {
+      "x": 69,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_caverna_prop_b": {
+      "x": 86,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_caverna_wall_corner": {
+      "x": 103,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caverna_wall_side": {
+      "x": 120,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_caverna_wall_top": {
+      "x": 137,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_torch_ember_00": {
+      "x": 154,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_torch_ember_01": {
+      "x": 171,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_torch_frost_00": {
+      "x": 188,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_torch_frost_01": {
+      "x": 205,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_torch_moss_00": {
+      "x": 222,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_torch_moss_01": {
+      "x": 239,
+      "y": 37,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_torch_void_00": {
+      "x": 1,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_common_torch_void_01": {
+      "x": 18,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_cripta_floor_0": {
+      "x": 35,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_cripta_floor_1": {
+      "x": 52,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_cripta_floor_2": {
+      "x": 69,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_cripta_floor_3": {
+      "x": 86,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_cripta_prop_a": {
+      "x": 103,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_cripta_prop_b": {
+      "x": 120,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_cripta_wall_corner": {
+      "x": 137,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_cripta_wall_side": {
+      "x": 154,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_cripta_wall_top": {
+      "x": 171,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_deserto_floor_0": {
+      "x": 188,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_deserto_floor_1": {
+      "x": 205,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_deserto_floor_2": {
+      "x": 222,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_deserto_floor_3": {
+      "x": 239,
+      "y": 54,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_deserto_prop_a": {
+      "x": 1,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_deserto_prop_b": {
+      "x": 18,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_deserto_wall_corner": {
+      "x": 35,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_deserto_wall_side": {
+      "x": 52,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_deserto_wall_top": {
+      "x": 69,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_ghiacciaio_floor_0": {
+      "x": 86,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_ghiacciaio_floor_1": {
+      "x": 103,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_ghiacciaio_floor_2": {
+      "x": 120,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_ghiacciaio_floor_3": {
+      "x": 137,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_ghiacciaio_prop_a": {
+      "x": 154,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_ghiacciaio_prop_b": {
+      "x": 171,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_ghiacciaio_wall_corner": {
+      "x": 188,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_ghiacciaio_wall_side": {
+      "x": 205,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_ghiacciaio_wall_top": {
+      "x": 222,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_giungla_floor_0": {
+      "x": 239,
+      "y": 71,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_giungla_floor_1": {
+      "x": 1,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_giungla_floor_2": {
+      "x": 18,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_giungla_floor_3": {
+      "x": 35,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_giungla_prop_a": {
+      "x": 52,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_giungla_prop_b": {
+      "x": 69,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_giungla_wall_corner": {
+      "x": 86,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_giungla_wall_side": {
+      "x": 103,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_giungla_wall_top": {
+      "x": 120,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_inferno_floor_0": {
+      "x": 137,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_inferno_floor_1": {
+      "x": 154,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_inferno_floor_2": {
+      "x": 171,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_inferno_floor_3": {
+      "x": 188,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_inferno_prop_a": {
+      "x": 205,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_inferno_prop_b": {
+      "x": 222,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_inferno_wall_corner": {
+      "x": 239,
+      "y": 88,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_inferno_wall_side": {
+      "x": 1,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_inferno_wall_top": {
+      "x": 18,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_macchina_floor_0": {
+      "x": 35,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_macchina_floor_1": {
+      "x": 52,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_macchina_floor_2": {
+      "x": 69,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_macchina_floor_3": {
+      "x": 86,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_macchina_prop_a": {
+      "x": 103,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_macchina_prop_b": {
+      "x": 120,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_macchina_wall_corner": {
+      "x": 137,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_macchina_wall_side": {
+      "x": 154,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_macchina_wall_top": {
+      "x": 171,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_oblio_floor_0": {
+      "x": 188,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_oblio_floor_1": {
+      "x": 205,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_oblio_floor_2": {
+      "x": 222,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_oblio_floor_3": {
+      "x": 239,
+      "y": 105,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_oblio_prop_a": {
+      "x": 1,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_oblio_prop_b": {
+      "x": 18,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_oblio_wall_corner": {
+      "x": 35,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_oblio_wall_side": {
+      "x": 52,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_oblio_wall_top": {
+      "x": 69,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_sangue_floor_0": {
+      "x": 86,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_sangue_floor_1": {
+      "x": 103,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_sangue_floor_2": {
+      "x": 120,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_sangue_floor_3": {
+      "x": 137,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_sangue_prop_a": {
+      "x": 154,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_sangue_prop_b": {
+      "x": 171,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_sangue_wall_corner": {
+      "x": 188,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_sangue_wall_side": {
+      "x": 205,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_sangue_wall_top": {
+      "x": 222,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_santuario_floor_0": {
+      "x": 239,
+      "y": 122,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_santuario_floor_1": {
+      "x": 1,
+      "y": 139,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_santuario_floor_2": {
+      "x": 18,
+      "y": 139,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_santuario_floor_3": {
+      "x": 35,
+      "y": 139,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_santuario_prop_a": {
+      "x": 52,
+      "y": 139,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_santuario_prop_b": {
+      "x": 69,
+      "y": 139,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        14
+      ],
+      "folder": "tiles"
+    },
+    "tile_santuario_wall_corner": {
+      "x": 86,
+      "y": 139,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_santuario_wall_side": {
+      "x": 103,
+      "y": 139,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    },
+    "tile_santuario_wall_top": {
+      "x": 120,
+      "y": 139,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        0,
+        0
+      ],
+      "folder": "tiles"
+    }
+  },
+  "animations": {
+    "tile_common_torch_ember": {
+      "frames": [
+        "tile_common_torch_ember_00",
+        "tile_common_torch_ember_01"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        14
+      ]
+    },
+    "tile_common_torch_frost": {
+      "frames": [
+        "tile_common_torch_frost_00",
+        "tile_common_torch_frost_01"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        14
+      ]
+    },
+    "tile_common_torch_moss": {
+      "frames": [
+        "tile_common_torch_moss_00",
+        "tile_common_torch_moss_01"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        14
+      ]
+    },
+    "tile_common_torch_void": {
+      "frames": [
+        "tile_common_torch_void_00",
+        "tile_common_torch_void_01"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        14
+      ]
+    },
+    "tile_common_trapdoor": {
+      "frames": [
+        "tile_common_trapdoor_00",
+        "tile_common_trapdoor_01"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        12,
+        9
+      ]
+    }
+  }
+}

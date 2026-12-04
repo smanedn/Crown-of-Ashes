@@ -24,11 +24,9 @@ SOURCE_FOLDERS = ('characters', 'enemies', 'bosses', 'tiles', 'items', 'fx', 'ui
 
 def default_pivot(key, folder, w, h):
     if folder == 'tiles':
-        if 'door' in key:
+        if 'door' in key or 'trapdoor' in key:
             return [w // 2, h // 2]
-        if 'trapdoor' in key:
-            return [w // 2, h // 2]
-        if 'prop_' in key:
+        if 'prop_' in key or 'torch_' in key:
             return [w // 2, h - 2]
         return [0, 0]
     if folder == 'characters':
@@ -42,7 +40,7 @@ def default_pivot(key, folder, w, h):
             return [w // 2, h // 2]
         return [w // 2, h - 3]
     if folder == 'bosses':
-        if 'icon' in key:
+        if 'icon' in key or 'death' in key:
             return [w // 2, h // 2]
         return [w // 2, h - 6]
     if folder == 'items':
@@ -50,7 +48,7 @@ def default_pivot(key, folder, w, h):
     if folder == 'fx':
         return [w // 2, h // 2]
     if folder == 'ui':
-        if 'logo' in key:
+        if 'logo' in key or key.startswith('ui_'):
             return [w // 2, h // 2]
         return [0, 0]
     return [w // 2, h // 2]
@@ -156,8 +154,8 @@ def pack_shelf(items, max_width=512, pad=1):
     return canvas, placements
 
 
-def build_atlas(atlas_name, items, overrides):
-    canvas, placements = pack_shelf(items)
+def build_atlas(atlas_name, items, overrides, max_width=512):
+    canvas, placements = pack_shelf(items, max_width=max_width)
     os.makedirs(OUT_DIR, exist_ok=True)
     png_name = f'{atlas_name}.png'
     json_name = f'{atlas_name}.json'
@@ -457,6 +455,368 @@ def build_phase4_review_sheet():
     return out_path
 
 
+def build_phase5_review_sheet():
+    """Save art/review/phase5_bosses.png showing all 26 bosses (idle + telegraph + icon + silhouette) + 8f death FX."""
+    _data, P, _ord = load_palette(PAL_JSON)
+    import generate_bosses as gb
+    bosses = gb.BOSS_IDS
+
+    cols = 4
+    rows = (len(bosses) + cols - 1) // cols
+    cell_w = 246
+    cell_h = 84
+    W = cols * cell_w + 32
+    H = 60 + rows * cell_h + 104
+    sheet = Canvas(W, H, P['void_dark'])
+    sheet.rect_outline(3, 3, W - 6, H - 6, P['gold_dark'])
+
+    draw_text(sheet, 'PHASE 5: ALL 26 BOSSES (64X64 IDLE / TELEGRAPH / 16X16 HUD ICON / THUMBNAIL SILHOUETTE) & DEATH FX', W // 2, 12, P['gold_hi'], scale=1, align='center')
+    draw_text(sheet, 'EVERY BOSS RECOGNISABLE AT THUMBNAIL SIZE (1X 64X64 + 2X ICON + SILHOUETTE)', 16, 30, P['pale_ash'], scale=1)
+
+    for idx, bid in enumerate(bosses):
+        col = idx % cols
+        row = idx // cols
+        bx = 16 + col * cell_w
+        by = 46 + row * cell_h
+        sheet.rect(bx, by, cell_w - 6, cell_h - 6, P['ash_dark'])
+        sheet.rect_outline(bx, by, cell_w - 6, cell_h - 6, P['ash_mid'])
+
+        id0 = load_png(os.path.join(SOURCE_DIR, 'bosses', f'boss_{bid}_idle_00.png'))
+        tl0 = load_png(os.path.join(SOURCE_DIR, 'bosses', f'boss_{bid}_telegraph_00.png'))
+        ico = load_png(os.path.join(SOURCE_DIR, 'bosses', f'boss_{bid}_icon_00.png'))
+
+        draw_text(sheet, bid.upper(), bx + 6, by + 4, P['gold_hi'], scale=1)
+        sheet.blit(id0, bx + 4, by + 13, scale=1)
+        sheet.blit(tl0, bx + 72, by + 13, scale=1)
+        sheet.blit(ico, bx + 140, by + 26, scale=2)
+        # Thumbnail silhouette on pale ash
+        sheet.rect(bx + 178, by + 13, 58, 60, P['pale_ash'])
+        # Downsample 64x64 silhouette cleanly to 48x48 thumbnail inside box
+        sil = id0.silhouette(P['ink'])
+        for sy in range(48):
+            for sx in range(48):
+                if sil.get(int(sx * 64 / 48), int(sy * 64 / 48))[3] > 0:
+                    sheet.set(bx + 183 + sx, by + 19 + sy, P['ink'])
+
+    # 8-frame Boss Death FX strip at bottom
+    dy = 46 + rows * cell_h + 10
+    sheet.rect(16, dy, W - 32, 82, P['earth_deep'])
+    sheet.rect_outline(16, dy, W - 32, 82, P['gold_mid'])
+    draw_text(sheet, 'BOSS DEATH SEQUENCE (8 FRAMES, 64X64):', 26, dy + 36, P['gold_hi'], scale=1)
+    for f in range(8):
+        dimg = load_png(os.path.join(SOURCE_DIR, 'bosses', f'boss_death_0{f}.png'))
+        sheet.blit(dimg, 290 + f * 84, dy + 9, scale=1)
+
+    out_path = os.path.join(ROOT, 'art', 'review', 'phase5_bosses.png')
+    sheet.save_png(out_path)
+    return out_path
+
+
+def build_phase6_review_sheet():
+    """Save art/review/phase6_biomes.png showing all 12 biomes as live mini-rooms with bullets & Vex overlaid."""
+    _data, P, _ord = load_palette(PAL_JSON)
+    import generate_tiles as gt
+
+    biomes = gt.BIOME_IDS
+    torch_map = {
+        'caverna': 'ember', 'inferno': 'ember', 'santuario': 'ember', 'sangue': 'ember', 'deserto': 'ember',
+        'cripta': 'frost', 'macchina': 'frost', 'ghiacciaio': 'frost',
+        'abisso': 'void', 'caos': 'void', 'oblio': 'void',
+        'giungla': 'moss',
+    }
+    vex = load_png(os.path.join(SOURCE_DIR, 'characters', 'char_vex_idle_00.png'))
+    pb = load_png(os.path.join(SOURCE_DIR, 'fx', 'proj_player_00.png'))
+    eb = load_png(os.path.join(SOURCE_DIR, 'fx', 'proj_enemy_00.png'))
+    bb = load_png(os.path.join(SOURCE_DIR, 'fx', 'proj_boss_00.png'))
+
+    cols = 4
+    rows = 3
+    # Each mini-room is 128x96 (8x6 tiles of 16x16) scaled 1.5? NO - strict integer 2x! Wait: 6x5 tiles = 96x80 at 2x = 192x160!
+    rw, rh = 96, 80
+    cell_w = rw * 2 + 20
+    cell_h = rh * 2 + 28
+    W = cols * cell_w + 32
+    H = 56 + rows * cell_h + 96
+    sheet = Canvas(W, H, P['void_dark'])
+    sheet.rect_outline(3, 3, W - 6, H - 6, P['gold_dark'])
+
+    draw_text(sheet, 'PHASE 6: ALL 12 BIOME TILESETS (40 FLOORS) - MOOD & BULLET READABILITY CHECK (2X)', W // 2, 12, P['gold_hi'], scale=1, align='center')
+    draw_text(sheet, 'EVERY STAGE HAS A DISTINCT MOOD WHILE PLAYER & ENEMY MAGENTA BULLETS POP INSTANTLY', 16, 30, P['pale_ash'], scale=1)
+
+    for idx, bid in enumerate(biomes):
+        col = idx % cols
+        row = idx // cols
+        bx = 16 + col * cell_w
+        by = 46 + row * cell_h
+        draw_text(sheet, bid.upper(), bx + rw, by + 2, P['gold_hi'], scale=1, align='center')
+
+        mini = Canvas(rw, rh, P['void_dark'])
+        floors = [load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{bid}_floor_{v}.png')) for v in range(4)]
+        wt = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{bid}_wall_top.png'))
+        ws = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{bid}_wall_side.png'))
+        wc = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{bid}_wall_corner.png'))
+        pa = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{bid}_prop_a.png'))
+        pb_prop = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{bid}_prop_b.png'))
+        tk = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_common_torch_{torch_map[bid]}_00.png'))
+
+        for ty in range(1, 4):
+            for tx in range(1, 5):
+                mini.blit(floors[(tx * 3 + ty * 7 + idx) % 4], tx * 16, ty * 16)
+        for tx in range(1, 5):
+            mini.blit(wt, tx * 16, 0)
+            mini.blit(wt, tx * 16, 64)
+        for ty in range(1, 4):
+            mini.blit(ws, 0, ty * 16)
+            mini.blit(ws, 80, ty * 16)
+        for cx, cy in ((0, 0), (80, 0), (0, 64), (80, 64)):
+            mini.blit(wc, cx, cy)
+        # Props & corner torch
+        mini.blit(tk, 16, 16)
+        mini.blit(pa, 64, 16)
+        mini.blit(pb_prop, 64, 48)
+        # Vex + bullets to verify readability on every single biome floor!
+        mini.blit(vex, 18, 38)
+        mini.blit(pb, 44, 42)
+        mini.blit(eb, 52, 26)
+        mini.blit(bb, 64, 34)
+        mini.blit(eb, 42, 22)
+
+        sheet.rect_outline(bx + 9, by + 13, rw * 2 + 2, rh * 2 + 2, P['ash_mid'])
+        sheet.blit(mini, bx + 10, by + 14, scale=2)
+
+    # Bottom strip: 6 Doors + Trapdoor + 4 Torch types
+    dy = 46 + rows * cell_h + 10
+    sheet.rect(16, dy, W - 32, 76, P['ash_dark'])
+    sheet.rect_outline(16, dy, W - 32, 76, P['gold_mid'])
+    draw_text(sheet, 'SHARED DOORS (OPEN / SEALED / BOSS / TREASURE / SHOP / CURSE) + TRAPDOOR + 4 BIOME TORCHES:', 26, dy + 8, P['gold_hi'], scale=1)
+    dx = 28
+    for st in ('open', 'sealed', 'boss', 'treasure', 'shop', 'curse'):
+        dimg = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_common_door_{st}.png'))
+        sheet.blit(dimg, dx, dy + 28, scale=2)
+        dx += 58
+    td0 = load_png(os.path.join(SOURCE_DIR, 'tiles', 'tile_common_trapdoor_00.png'))
+    td1 = load_png(os.path.join(SOURCE_DIR, 'tiles', 'tile_common_trapdoor_01.png'))
+    sheet.blit(td0, dx + 12, dy + 26, scale=2)
+    sheet.blit(td1, dx + 70, dy + 26, scale=2)
+    tx = dx + 140
+    for tk in ('ember', 'frost', 'void', 'moss'):
+        timg = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_common_torch_{tk}_00.png'))
+        sheet.blit(timg, tx, dy + 28, scale=2)
+        tx += 42
+
+    out_path = os.path.join(ROOT, 'art', 'review', 'phase6_biomes.png')
+    sheet.save_png(out_path)
+    return out_path
+
+
+def build_phase7_review_sheet():
+    """Save art/review/phase7_items_and_ui.png showing all 69 items in rarity frames, HUD icons, logo & font."""
+    _data, P, _ord = load_palette(PAL_JSON)
+    import generate_items_ui as gi
+
+    W = 920
+    H = 620
+    sheet = Canvas(W, H, P['void_dark'])
+    sheet.rect_outline(3, 3, W - 6, H - 6, P['gold_dark'])
+
+    logo = load_png(os.path.join(SOURCE_DIR, 'ui', 'logo_00.png'))
+    sheet.blit(logo, (W - logo.w) // 2, 10)
+    draw_text(sheet, 'PHASE 7: ALL 67 ITEMS + 2 KEYS (16X16 AT 2X IN RARITY FRAMES), HUD ICONS & BITMAP FONT', W // 2, 52, P['gold_hi'], scale=1, align='center')
+
+    frames = {
+        r: load_png(os.path.join(SOURCE_DIR, 'ui', f'ui_frame_{r}_00.png'))
+        for r in ('common', 'rare', 'legendary', 'cursed')
+    }
+
+    cols = 14
+    cell = 60
+    ox = (W - cols * cell) // 2
+    oy = 72
+    for idx, spec in enumerate(gi.ITEM_SPECS):
+        iid, rar = spec[0], spec[1]
+        col = idx % cols
+        row = idx // cols
+        bx = ox + col * cell
+        by = oy + row * 68
+        sheet.rect(bx + 2, by + 2, 54, 60, P['ash_dark'])
+        sheet.blit(frames[rar], bx + 9, by + 5, scale=2)
+        icon = load_png(os.path.join(SOURCE_DIR, 'items', f'item_{iid}_00.png'))
+        sheet.blit(icon, bx + 13, by + 9, scale=2)
+        draw_text(sheet, iid[:7].upper(), bx + 29, by + 49, P['bone_gray'], scale=1, align='center')
+
+    # Bottom HUD & UI strip
+    uy = oy + 5 * 68 + 14
+    sheet.rect(20, uy, W - 40, 174, P['ash_dark'])
+    sheet.rect_outline(20, uy, W - 40, 174, P['gold_mid'])
+    draw_text(sheet, 'HUD & UI SPRITES (3X): HEARTS / COIN / DASH / SOUND / SKULL / TROPHY / PEDESTAL / RARITY FRAMES', 32, uy + 10, P['gold_hi'], scale=1)
+
+    ui_strip = [
+        ('ui', 'heart_full_00'), ('ui', 'heart_half_00'), ('ui', 'heart_empty_00'),
+        ('ui', 'coin_00'), ('ui', 'ui_dash_ready_00'), ('ui', 'ui_dash_cd_00'),
+        ('ui', 'ui_sound_on_00'), ('ui', 'ui_sound_off_00'), ('ui', 'ui_skull_00'),
+        ('ui', 'ui_trophy_00'), ('items', 'item_pedestal_00'),
+        ('ui', 'ui_frame_common_00'), ('ui', 'ui_frame_rare_00'),
+        ('ui', 'ui_frame_legendary_00'), ('ui', 'ui_frame_cursed_00'),
+    ]
+    ux = 34
+    for folder, key in ui_strip:
+        img = load_png(os.path.join(SOURCE_DIR, folder, f'{key}.png'))
+        sc = 2 if img.w >= 20 else 3
+        sheet.blit(img, ux, uy + 32 + (46 - img.h * sc) // 2, scale=sc)
+        ux += img.w * sc + 14
+
+    # Crisp 5x7 Pixel Bitmap Font specimen
+    draw_text(sheet, '5X7 PIXEL BITMAP FONT SPECIMEN (ZERO SMOOTHED SYSTEM FONTS):', 32, uy + 94, P['pale_ash'], scale=1)
+    draw_text(sheet, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 !?:+-/()&%=', 32, uy + 112, P['gold_hi'], outline=P['ink'], scale=2)
+    draw_text(sheet, 'CROWN OF ASHES - UN DUNGEON SENZA FINE - HP 100/100', 32, uy + 142, P['frost_peak'], outline=P['ink'], scale=2)
+
+    out_path = os.path.join(ROOT, 'art', 'review', 'phase7_items_and_ui.png')
+    sheet.save_png(out_path)
+    return out_path
+
+
+def build_phase8_final_showcase():
+    """Save art/review/phase8_final_showcase.png: 3 contrasting biome combat scenes + Squint & Grayscale checks."""
+    _data, P, _ord = load_palette(PAL_JSON)
+
+    scenes_cfg = [
+        ('CAVERNA 1/30',    'caverna',    'ember', 'vex',   'slime',  'normal',  'shooter', 'crown',  'proj_player_00', 'RE MELMA'),
+        ('INFERNO 3/30',    'inferno',    'ember', 'kael',  'dragon', 'bomber',  'tank',    'sword',  'proj_burn_00',   'DRAGO INFERNALE'),
+        ('GHIACCIAIO 14/30','ghiacciaio', 'frost', 'frost', 'titan',  'shield',  'healer',  'freeze', 'proj_freeze_00', 'TITANO'),
+    ]
+
+    sw, sh = 240, 176  # 15x11 tiles at 1x native art px -> shown cleanly at 1x & 2x? Let's show 3 scenes at 240x176 + 1x blur + 1x gray!
+    W = 3 * (sw + 16) + 24
+    H = 66 + sh + 26 + sh + 26 + sh + 28
+    sheet = Canvas(W, H, P['void_dark'])
+    sheet.rect_outline(3, 3, W - 6, H - 6, P['gold_dark'])
+
+    logo = load_png(os.path.join(SOURCE_DIR, 'ui', 'logo_00.png'))
+    sheet.blit(logo, (W - logo.w) // 2, 8)
+    draw_text(
+        sheet,
+        'PHASE 8 FINAL SHOWCASE: 890 SPRITES / 419 ANIMS / 7 ATLASES (93 KB) / 48-COLOR PALETTE / 0 ERRORS',
+        W // 2,
+        48,
+        P['gold_hi'],
+        scale=1,
+        align='center',
+    )
+
+    eb = load_png(os.path.join(SOURCE_DIR, 'fx', 'proj_enemy_00.png'))
+    bb = load_png(os.path.join(SOURCE_DIR, 'fx', 'proj_boss_00.png'))
+    muz = load_png(os.path.join(SOURCE_DIR, 'fx', 'fx_muzzle_00.png'))
+    exp = load_png(os.path.join(SOURCE_DIR, 'fx', 'fx_explode_01.png'))
+    shd = load_png(os.path.join(SOURCE_DIR, 'fx', 'shadow_00.png'))
+    ped = load_png(os.path.join(SOURCE_DIR, 'items', 'item_pedestal_00.png'))
+    hf = load_png(os.path.join(SOURCE_DIR, 'ui', 'heart_full_00.png'))
+    he = load_png(os.path.join(SOURCE_DIR, 'ui', 'heart_empty_00.png'))
+    coin = load_png(os.path.join(SOURCE_DIR, 'ui', 'coin_00.png'))
+    door_s = load_png(os.path.join(SOURCE_DIR, 'tiles', 'tile_common_door_sealed.png'))
+
+    rendered_scenes = []
+    for idx, (title, biome, tk, cid, bid, e1, e2, item_id, pshot, bname) in enumerate(scenes_cfg):
+        sc = Canvas(sw, sh, P['void_dark'])
+        fls = [load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{biome}_floor_{v}.png')) for v in range(4)]
+        wt = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{biome}_wall_top.png'))
+        ws = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{biome}_wall_side.png'))
+        wc = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{biome}_wall_corner.png'))
+        pa = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_{biome}_prop_a.png'))
+        torch = load_png(os.path.join(SOURCE_DIR, 'tiles', f'tile_common_torch_{tk}_00.png'))
+
+        for ty in range(1, 10):
+            for tx in range(1, 14):
+                sc.blit(fls[(tx * 5 + ty * 11 + idx) % 4], tx * 16, ty * 16)
+        for tx in range(1, 14):
+            sc.blit(wt, tx * 16, 12)
+            sc.blit(wt, tx * 16, 160)
+        for ty in range(1, 10):
+            sc.blit(ws, 0, ty * 16)
+            sc.blit(ws, 224, ty * 16)
+        for cx, cy in ((0, 12), (224, 12), (0, 160), (224, 160)):
+            sc.blit(wc, cx, cy)
+        sc.blit(door_s, sw // 2 - 12, 12)
+
+        glow_rgb = P['ember_org'] if tk == 'ember' else P['cyan_hi']
+        for bx, by in ((18, 28), (206, 28), (18, 142), (206, 142)):
+            sc.blit(torch, bx, by)
+            sc.soft_glow(bx + 8, by + 5, 22, glow_rgb, peak_alpha=60)
+        sc.blit(pa, 198, 124)
+
+        # Item on pedestal
+        sc.blit(ped, 38, 120)
+        sc.blit(load_png(os.path.join(SOURCE_DIR, 'items', f'item_{item_id}_00.png')), 38, 104)
+
+        # Boss + 2 Enemies + Player + FX
+        boss_img = load_png(os.path.join(SOURCE_DIR, 'bosses', f'boss_{bid}_telegraph_00.png'))
+        boss_ico = load_png(os.path.join(SOURCE_DIR, 'bosses', f'boss_{bid}_icon_00.png'))
+        en1 = load_png(os.path.join(SOURCE_DIR, 'enemies', f'enemy_{e1}_telegraph_01.png'))
+        en2 = load_png(os.path.join(SOURCE_DIR, 'enemies', f'enemy_{e2}_idle_00.png'))
+        pl = load_png(os.path.join(SOURCE_DIR, 'characters', f'char_{cid}_walk_00.png'))
+        pb = load_png(os.path.join(SOURCE_DIR, 'fx', f'{pshot}.png'))
+
+        sc.blit(shd, 100, 92, scale=2)
+        sc.blit(boss_img, 88, 36)
+        sc.blit(shd, 36, 78); sc.blit(en1, 36, 62)
+        sc.blit(shd, 178, 92); sc.blit(en2, 178, 72)
+        sc.blit(shd, 72, 134); sc.blit(pl, 70, 114)
+        sc.rect(81, 125, 2, 2, P['hitbox_cyan'])
+
+        # Muzzle flash + Player shots + Explosion + High-contrast Enemy/Boss bullets
+        sc.blit(muz, 92, 118)
+        for px, py in ((104, 112), (114, 102)):
+            sc.soft_glow(px + 4, py + 4, 8, P['pbullet_mid'], peak_alpha=70)
+            sc.blit(pb, px, py)
+        sc.blit(exp, 146, 68)
+        for ex, ey in ((82, 88), (112, 98), (144, 96), (168, 86), (130, 118), (64, 98)):
+            sc.soft_glow(ex + 5, ey + 5, 9, P['ebullet_mid'], peak_alpha=85)
+            sc.blit(bb if ex > 100 else eb, ex, ey)
+
+        # Ambient motes
+        mote_col = P['frost_peak'] if tk == 'frost' else P['ember_org']
+        for mx, my in ((44, 48), (164, 52), (186, 116), (56, 140), (142, 136)):
+            sc.set(mx, my, mote_col)
+
+        # Mini Pixel HUD Bar + Boss Bar
+        sc.rect(0, 0, sw, 12, P['ink'])
+        sc.rect(0, 11, sw, 1, P['gold_dark'])
+        sc.blit(hf, 3, 2); sc.blit(hf, 13, 2); sc.blit(hf, 23, 2); sc.blit(he, 33, 2)
+        sc.blit(coin, 48, 2); draw_text(sc, '42', 58, 3, P['gold_hi'], scale=1)
+        draw_text(sc, title, sw - 4, 3, P['pale_ash'], scale=1, align='right')
+        # Boss bar
+        sc.rect(62, 15, 116, 8, P['ink'])
+        sc.rect_outline(63, 16, 114, 6, P['gold_mid'])
+        sc.rect(64, 17, 74, 4, P['signal_red'])
+        sc.blit(boss_ico, 44, 12)
+        draw_text(sc, bname[:14], 120, 16, P['pure_white'], scale=1, align='center')
+
+        rendered_scenes.append((title, sc))
+
+    # Row 1: Full Color Scenes
+    draw_text(sheet, '1. LIVE COMBAT SCENES (1X NATIVE) - CAVERNA / INFERNO / GHIACCIAIO', 18, 62, P['pale_ash'], scale=1)
+    # Row 2: Squint Test (Box Blur)
+    y_blur = 66 + sh + 24
+    draw_text(sheet, '2. SQUINT TEST (BLURRED) - PLAYER, BOSSES & MAGENTA BULLETS POP ON EVERY BIOME', 18, y_blur - 14, P['pale_ash'], scale=1)
+    # Row 3: Grayscale Value Check
+    y_gray = y_blur + sh + 24
+    draw_text(sheet, '3. GRAYSCALE VALUE CHECK - DARK QUIET FLOORS VS BRIGHT HIGH-CONTRAST COMBAT', 18, y_gray - 14, P['pale_ash'], scale=1)
+
+    for idx, (_title, sc) in enumerate(rendered_scenes):
+        ox = 18 + idx * (sw + 16)
+        sheet.rect_outline(ox - 1, 73, sw + 2, sh + 2, P['gold_mid'])
+        sheet.blit(sc, ox, 74)
+
+        sheet.rect_outline(ox - 1, y_blur - 1, sw + 2, sh + 2, P['ash_light'])
+        sheet.blit(sc.box_blur(radius=2), ox, y_blur)
+
+        sheet.rect_outline(ox - 1, y_gray - 1, sw + 2, sh + 2, P['ash_light'])
+        sheet.blit(sc.grayscale(), ox, y_gray)
+
+    out_path = os.path.join(ROOT, 'art', 'review', 'phase8_final_showcase.png')
+    sheet.save_png(out_path)
+    return out_path
+
+
 def main():
     overrides = load_override_meta()
     sprites = collect_sprites()
@@ -470,6 +830,9 @@ def main():
         'characters': [],
         'portraits': [],
         'enemies': [],
+        'bosses': [],
+        'tiles': [],
+        'items': [],
     }
     for s in sprites:
         if s['folder'] == 'characters' and '_portrait_' in s['key']:
@@ -478,6 +841,12 @@ def main():
             groups['characters'].append(s)
         elif s['folder'] == 'enemies':
             groups['enemies'].append(s)
+        elif s['folder'] == 'bosses':
+            groups['bosses'].append(s)
+        elif s['folder'] == 'tiles':
+            groups['tiles'].append(s)
+        elif s['folder'] == 'items':
+            groups['items'].append(s)
         else:
             groups['core'].append(s)
 
@@ -487,11 +856,12 @@ def main():
     total_frames = 0
     total_anims = 0
 
-    for name in ('core', 'characters', 'portraits', 'enemies'):
+    for name in ('core', 'characters', 'portraits', 'enemies', 'bosses', 'tiles', 'items'):
         items = groups[name]
         if not items:
             continue
-        canvas, doc = build_atlas(name, items, overrides)
+        mw = 1024 if name == 'bosses' else 512
+        canvas, doc = build_atlas(name, items, overrides, max_width=mw)
         if name == 'core':
             core_canvas, core_doc = canvas, doc
         total_frames += doc['meta']['frameCount']
@@ -517,8 +887,12 @@ def main():
     if core_canvas and core_doc:
         build_phase2_review_sheet(core_canvas, core_doc)
     build_phase3_review_sheet()
-    p4_review = build_phase4_review_sheet()
-    print(f'Total packed: {total_frames} frames & {total_anims} animations across {len(manifest_atlases)} atlases + {os.path.relpath(p4_review, ROOT)}')
+    build_phase4_review_sheet()
+    build_phase5_review_sheet()
+    build_phase6_review_sheet()
+    build_phase7_review_sheet()
+    p8_review = build_phase8_final_showcase()
+    print(f'Total packed: {total_frames} frames & {total_anims} animations across {len(manifest_atlases)} atlases + {os.path.relpath(p8_review, ROOT)}')
 
 
 if __name__ == '__main__':

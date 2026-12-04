@@ -4,44 +4,16 @@
     "image": "core.png",
     "size": {
       "w": 256,
-      "h": 192
+      "h": 112
     },
     "pixelRatio": 2,
-    "frameCount": 63,
-    "animCount": 27
+    "frameCount": 52,
+    "animCount": 32
   },
   "frames": {
-    "boss_slime_idle_00": {
-      "x": 1,
-      "y": 1,
-      "w": 64,
-      "h": 64,
-      "pivot": [
-        32,
-        58
-      ],
-      "folder": "bosses",
-      "hitbox": {
-        "r": 36
-      }
-    },
-    "boss_slime_telegraph_00": {
-      "x": 66,
-      "y": 1,
-      "w": 64,
-      "h": 64,
-      "pivot": [
-        32,
-        58
-      ],
-      "folder": "bosses",
-      "hitbox": {
-        "r": 36
-      }
-    },
     "logo_00": {
       "x": 1,
-      "y": 66,
+      "y": 1,
       "w": 240,
       "h": 36,
       "pivot": [
@@ -52,7 +24,7 @@
     },
     "fx_barrier_00": {
       "x": 1,
-      "y": 103,
+      "y": 38,
       "w": 32,
       "h": 32,
       "pivot": [
@@ -63,7 +35,7 @@
     },
     "fx_barrier_01": {
       "x": 34,
-      "y": 103,
+      "y": 38,
       "w": 32,
       "h": 32,
       "pivot": [
@@ -74,7 +46,7 @@
     },
     "fx_explode_00": {
       "x": 67,
-      "y": 103,
+      "y": 38,
       "w": 20,
       "h": 20,
       "pivot": [
@@ -85,7 +57,7 @@
     },
     "fx_explode_01": {
       "x": 88,
-      "y": 103,
+      "y": 38,
       "w": 20,
       "h": 20,
       "pivot": [
@@ -96,7 +68,7 @@
     },
     "fx_explode_02": {
       "x": 109,
-      "y": 103,
+      "y": 38,
       "w": 20,
       "h": 20,
       "pivot": [
@@ -107,7 +79,7 @@
     },
     "fx_explode_03": {
       "x": 130,
-      "y": 103,
+      "y": 38,
       "w": 20,
       "h": 20,
       "pivot": [
@@ -116,75 +88,53 @@
       ],
       "folder": "fx"
     },
-    "tile_caverna_trapdoor": {
+    "ui_frame_common_00": {
       "x": 151,
-      "y": 103,
-      "w": 24,
-      "h": 18,
+      "y": 38,
+      "w": 20,
+      "h": 20,
       "pivot": [
-        12,
-        9
+        10,
+        10
       ],
-      "folder": "tiles"
+      "folder": "ui"
     },
-    "tile_caverna_door_boss": {
-      "x": 176,
-      "y": 103,
-      "w": 24,
-      "h": 16,
+    "ui_frame_cursed_00": {
+      "x": 172,
+      "y": 38,
+      "w": 20,
+      "h": 20,
       "pivot": [
-        12,
-        8
+        10,
+        10
       ],
-      "folder": "tiles"
+      "folder": "ui"
     },
-    "tile_caverna_door_locked": {
-      "x": 201,
-      "y": 103,
-      "w": 24,
-      "h": 16,
+    "ui_frame_legendary_00": {
+      "x": 193,
+      "y": 38,
+      "w": 20,
+      "h": 20,
       "pivot": [
-        12,
-        8
+        10,
+        10
       ],
-      "folder": "tiles"
+      "folder": "ui"
     },
-    "tile_caverna_door_open": {
-      "x": 226,
-      "y": 103,
-      "w": 24,
-      "h": 16,
+    "ui_frame_rare_00": {
+      "x": 214,
+      "y": 38,
+      "w": 20,
+      "h": 20,
       "pivot": [
-        12,
-        8
+        10,
+        10
       ],
-      "folder": "tiles"
-    },
-    "tile_caverna_door_sealed": {
-      "x": 1,
-      "y": 136,
-      "w": 24,
-      "h": 16,
-      "pivot": [
-        12,
-        8
-      ],
-      "folder": "tiles"
-    },
-    "boss_slime_icon_00": {
-      "x": 26,
-      "y": 136,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        8,
-        8
-      ],
-      "folder": "bosses"
+      "folder": "ui"
     },
     "fx_dash_00": {
-      "x": 43,
-      "y": 136,
+      "x": 235,
+      "y": 38,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -194,8 +144,8 @@
       "folder": "fx"
     },
     "fx_dash_01": {
-      "x": 60,
-      "y": 136,
+      "x": 1,
+      "y": 71,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -205,8 +155,8 @@
       "folder": "fx"
     },
     "fx_dash_02": {
-      "x": 77,
-      "y": 136,
+      "x": 18,
+      "y": 71,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -215,141 +165,9 @@
       ],
       "folder": "fx"
     },
-    "item_crown_00": {
-      "x": 94,
-      "y": 136,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        8,
-        8
-      ],
-      "folder": "items"
-    },
-    "tile_caverna_floor_0": {
-      "x": 111,
-      "y": 136,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        0,
-        0
-      ],
-      "folder": "tiles"
-    },
-    "tile_caverna_floor_1": {
-      "x": 128,
-      "y": 136,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        0,
-        0
-      ],
-      "folder": "tiles"
-    },
-    "tile_caverna_floor_2": {
-      "x": 145,
-      "y": 136,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        0,
-        0
-      ],
-      "folder": "tiles"
-    },
-    "tile_caverna_floor_3": {
-      "x": 162,
-      "y": 136,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        0,
-        0
-      ],
-      "folder": "tiles"
-    },
-    "tile_caverna_prop_bones": {
-      "x": 179,
-      "y": 136,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        8,
-        14
-      ],
-      "folder": "tiles"
-    },
-    "tile_caverna_prop_brazier": {
-      "x": 196,
-      "y": 136,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        8,
-        14
-      ],
-      "folder": "tiles"
-    },
-    "tile_caverna_prop_pillar": {
-      "x": 213,
-      "y": 136,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        8,
-        14
-      ],
-      "folder": "tiles"
-    },
-    "tile_caverna_prop_urn": {
-      "x": 230,
-      "y": 136,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        8,
-        14
-      ],
-      "folder": "tiles"
-    },
-    "tile_caverna_wall_corner": {
-      "x": 1,
-      "y": 153,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        0,
-        0
-      ],
-      "folder": "tiles"
-    },
-    "tile_caverna_wall_side": {
-      "x": 18,
-      "y": 153,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        0,
-        0
-      ],
-      "folder": "tiles"
-    },
-    "tile_caverna_wall_top": {
-      "x": 35,
-      "y": 153,
-      "w": 16,
-      "h": 16,
-      "pivot": [
-        0,
-        0
-      ],
-      "folder": "tiles"
-    },
     "fx_hit_00": {
-      "x": 52,
-      "y": 153,
+      "x": 35,
+      "y": 71,
       "w": 12,
       "h": 12,
       "pivot": [
@@ -359,8 +177,8 @@
       "folder": "fx"
     },
     "fx_hit_01": {
-      "x": 65,
-      "y": 153,
+      "x": 48,
+      "y": 71,
       "w": 12,
       "h": 12,
       "pivot": [
@@ -370,8 +188,8 @@
       "folder": "fx"
     },
     "fx_hit_02": {
-      "x": 78,
-      "y": 153,
+      "x": 61,
+      "y": 71,
       "w": 12,
       "h": 12,
       "pivot": [
@@ -380,20 +198,20 @@
       ],
       "folder": "fx"
     },
-    "item_pedestal_00": {
-      "x": 91,
-      "y": 153,
-      "w": 16,
-      "h": 10,
+    "ui_trophy_00": {
+      "x": 74,
+      "y": 71,
+      "w": 12,
+      "h": 12,
       "pivot": [
-        8,
-        5
+        6,
+        6
       ],
-      "folder": "items"
+      "folder": "ui"
     },
     "proj_boss_00": {
-      "x": 108,
-      "y": 153,
+      "x": 87,
+      "y": 71,
       "w": 10,
       "h": 10,
       "pivot": [
@@ -406,8 +224,8 @@
       }
     },
     "proj_boss_01": {
-      "x": 119,
-      "y": 153,
+      "x": 98,
+      "y": 71,
       "w": 10,
       "h": 10,
       "pivot": [
@@ -420,8 +238,8 @@
       }
     },
     "proj_explode_00": {
-      "x": 130,
-      "y": 153,
+      "x": 109,
+      "y": 71,
       "w": 10,
       "h": 10,
       "pivot": [
@@ -434,8 +252,8 @@
       }
     },
     "proj_explode_01": {
-      "x": 141,
-      "y": 153,
+      "x": 120,
+      "y": 71,
       "w": 10,
       "h": 10,
       "pivot": [
@@ -447,9 +265,64 @@
         "r": 5
       }
     },
+    "ui_dash_cd_00": {
+      "x": 131,
+      "y": 71,
+      "w": 10,
+      "h": 10,
+      "pivot": [
+        5,
+        5
+      ],
+      "folder": "ui"
+    },
+    "ui_dash_ready_00": {
+      "x": 142,
+      "y": 71,
+      "w": 10,
+      "h": 10,
+      "pivot": [
+        5,
+        5
+      ],
+      "folder": "ui"
+    },
+    "ui_skull_00": {
+      "x": 153,
+      "y": 71,
+      "w": 10,
+      "h": 10,
+      "pivot": [
+        5,
+        5
+      ],
+      "folder": "ui"
+    },
+    "ui_sound_off_00": {
+      "x": 164,
+      "y": 71,
+      "w": 10,
+      "h": 10,
+      "pivot": [
+        5,
+        5
+      ],
+      "folder": "ui"
+    },
+    "ui_sound_on_00": {
+      "x": 175,
+      "y": 71,
+      "w": 10,
+      "h": 10,
+      "pivot": [
+        5,
+        5
+      ],
+      "folder": "ui"
+    },
     "shadow_00": {
-      "x": 152,
-      "y": 153,
+      "x": 186,
+      "y": 71,
       "w": 20,
       "h": 8,
       "pivot": [
@@ -459,8 +332,8 @@
       "folder": "fx"
     },
     "proj_burn_00": {
-      "x": 173,
-      "y": 153,
+      "x": 207,
+      "y": 71,
       "w": 10,
       "h": 8,
       "pivot": [
@@ -473,8 +346,8 @@
       }
     },
     "proj_burn_01": {
-      "x": 184,
-      "y": 153,
+      "x": 218,
+      "y": 71,
       "w": 10,
       "h": 8,
       "pivot": [
@@ -487,8 +360,8 @@
       }
     },
     "heart_empty_00": {
-      "x": 195,
-      "y": 153,
+      "x": 229,
+      "y": 71,
       "w": 9,
       "h": 8,
       "pivot": [
@@ -498,8 +371,8 @@
       "folder": "ui"
     },
     "heart_full_00": {
-      "x": 205,
-      "y": 153,
+      "x": 239,
+      "y": 71,
       "w": 9,
       "h": 8,
       "pivot": [
@@ -509,8 +382,8 @@
       "folder": "ui"
     },
     "heart_half_00": {
-      "x": 215,
-      "y": 153,
+      "x": 1,
+      "y": 88,
       "w": 9,
       "h": 8,
       "pivot": [
@@ -520,8 +393,8 @@
       "folder": "ui"
     },
     "coin_00": {
-      "x": 225,
-      "y": 153,
+      "x": 11,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -531,8 +404,8 @@
       "folder": "ui"
     },
     "fx_muzzle_00": {
-      "x": 234,
-      "y": 153,
+      "x": 20,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -542,8 +415,8 @@
       "folder": "fx"
     },
     "fx_muzzle_01": {
-      "x": 243,
-      "y": 153,
+      "x": 29,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -553,8 +426,8 @@
       "folder": "fx"
     },
     "proj_bounce_00": {
-      "x": 1,
-      "y": 170,
+      "x": 38,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -567,8 +440,8 @@
       }
     },
     "proj_bounce_01": {
-      "x": 10,
-      "y": 170,
+      "x": 47,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -581,8 +454,8 @@
       }
     },
     "proj_enemy_00": {
-      "x": 19,
-      "y": 170,
+      "x": 56,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -595,8 +468,8 @@
       }
     },
     "proj_enemy_01": {
-      "x": 28,
-      "y": 170,
+      "x": 65,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -609,8 +482,8 @@
       }
     },
     "proj_freeze_00": {
-      "x": 37,
-      "y": 170,
+      "x": 74,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -623,8 +496,8 @@
       }
     },
     "proj_freeze_01": {
-      "x": 46,
-      "y": 170,
+      "x": 83,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -637,8 +510,8 @@
       }
     },
     "proj_homing_00": {
-      "x": 55,
-      "y": 170,
+      "x": 92,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -651,8 +524,8 @@
       }
     },
     "proj_homing_01": {
-      "x": 64,
-      "y": 170,
+      "x": 101,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -665,8 +538,8 @@
       }
     },
     "proj_player_00": {
-      "x": 73,
-      "y": 170,
+      "x": 110,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -679,8 +552,8 @@
       }
     },
     "proj_player_01": {
-      "x": 82,
-      "y": 170,
+      "x": 119,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -693,8 +566,8 @@
       }
     },
     "proj_poison_00": {
-      "x": 91,
-      "y": 170,
+      "x": 128,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -707,8 +580,8 @@
       }
     },
     "proj_poison_01": {
-      "x": 100,
-      "y": 170,
+      "x": 137,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -721,8 +594,8 @@
       }
     },
     "proj_split_00": {
-      "x": 109,
-      "y": 170,
+      "x": 146,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -735,8 +608,8 @@
       }
     },
     "proj_split_01": {
-      "x": 118,
-      "y": 170,
+      "x": 155,
+      "y": 88,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -749,8 +622,8 @@
       }
     },
     "proj_pierce_00": {
-      "x": 127,
-      "y": 170,
+      "x": 164,
+      "y": 88,
       "w": 10,
       "h": 6,
       "pivot": [
@@ -763,8 +636,8 @@
       }
     },
     "proj_pierce_01": {
-      "x": 138,
-      "y": 170,
+      "x": 175,
+      "y": 88,
       "w": 10,
       "h": 6,
       "pivot": [
@@ -778,39 +651,6 @@
     }
   },
   "animations": {
-    "boss_slime_icon": {
-      "frames": [
-        "boss_slime_icon_00"
-      ],
-      "fps": 6,
-      "loop": true,
-      "pivot": [
-        8,
-        8
-      ]
-    },
-    "boss_slime_idle": {
-      "frames": [
-        "boss_slime_idle_00"
-      ],
-      "fps": 4,
-      "loop": true,
-      "pivot": [
-        32,
-        58
-      ]
-    },
-    "boss_slime_telegraph": {
-      "frames": [
-        "boss_slime_telegraph_00"
-      ],
-      "fps": 8,
-      "loop": false,
-      "pivot": [
-        32,
-        58
-      ]
-    },
     "coin": {
       "frames": [
         "coin_00"
@@ -917,28 +757,6 @@
       "pivot": [
         0,
         0
-      ]
-    },
-    "item_crown": {
-      "frames": [
-        "item_crown_00"
-      ],
-      "fps": 6,
-      "loop": true,
-      "pivot": [
-        8,
-        8
-      ]
-    },
-    "item_pedestal": {
-      "frames": [
-        "item_pedestal_00"
-      ],
-      "fps": 6,
-      "loop": true,
-      "pivot": [
-        8,
-        5
       ]
     },
     "logo": {
@@ -1093,6 +911,116 @@
       "pivot": [
         10,
         4
+      ]
+    },
+    "ui_dash_cd": {
+      "frames": [
+        "ui_dash_cd_00"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        5,
+        5
+      ]
+    },
+    "ui_dash_ready": {
+      "frames": [
+        "ui_dash_ready_00"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        5,
+        5
+      ]
+    },
+    "ui_frame_common": {
+      "frames": [
+        "ui_frame_common_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "ui_frame_cursed": {
+      "frames": [
+        "ui_frame_cursed_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "ui_frame_legendary": {
+      "frames": [
+        "ui_frame_legendary_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "ui_frame_rare": {
+      "frames": [
+        "ui_frame_rare_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "ui_skull": {
+      "frames": [
+        "ui_skull_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        5,
+        5
+      ]
+    },
+    "ui_sound_off": {
+      "frames": [
+        "ui_sound_off_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        5,
+        5
+      ]
+    },
+    "ui_sound_on": {
+      "frames": [
+        "ui_sound_on_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        5,
+        5
+      ]
+    },
+    "ui_trophy": {
+      "frames": [
+        "ui_trophy_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        6,
+        6
       ]
     }
   }

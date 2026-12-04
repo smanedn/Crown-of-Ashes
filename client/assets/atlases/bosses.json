@@ -1,0 +1,2799 @@
+{
+  "meta": {
+    "name": "bosses",
+    "image": "bosses.png",
+    "size": {
+      "w": 1024,
+      "h": 528
+    },
+    "pixelRatio": 2,
+    "frameCount": 138,
+    "animCount": 79
+  },
+  "frames": {
+    "boss_angel_idle_00": {
+      "x": 1,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_angel_idle_01": {
+      "x": 66,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_angel_telegraph_00": {
+      "x": 131,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_angel_telegraph_01": {
+      "x": 196,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_blood_idle_00": {
+      "x": 261,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_blood_idle_01": {
+      "x": 326,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_blood_telegraph_00": {
+      "x": 391,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_blood_telegraph_01": {
+      "x": 456,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_chaos_idle_00": {
+      "x": 521,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_chaos_idle_01": {
+      "x": 586,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_chaos_telegraph_00": {
+      "x": 651,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_chaos_telegraph_01": {
+      "x": 716,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_chimera_idle_00": {
+      "x": 781,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_chimera_idle_01": {
+      "x": 846,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_chimera_telegraph_00": {
+      "x": 911,
+      "y": 1,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_chimera_telegraph_01": {
+      "x": 1,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_death_00": {
+      "x": 66,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_death_01": {
+      "x": 131,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_death_02": {
+      "x": 196,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_death_03": {
+      "x": 261,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_death_04": {
+      "x": 326,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_death_05": {
+      "x": 391,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_death_06": {
+      "x": 456,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_death_07": {
+      "x": 521,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        32
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_demon_idle_00": {
+      "x": 586,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_demon_idle_01": {
+      "x": 651,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_demon_telegraph_00": {
+      "x": 716,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_demon_telegraph_01": {
+      "x": 781,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_dragon_idle_00": {
+      "x": 846,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_dragon_idle_01": {
+      "x": 911,
+      "y": 66,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_dragon_telegraph_00": {
+      "x": 1,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_dragon_telegraph_01": {
+      "x": 66,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_eternal_idle_00": {
+      "x": 131,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_eternal_idle_01": {
+      "x": 196,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_eternal_telegraph_00": {
+      "x": 261,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_eternal_telegraph_01": {
+      "x": 326,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_forge_idle_00": {
+      "x": 391,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_forge_idle_01": {
+      "x": 456,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_forge_telegraph_00": {
+      "x": 521,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_forge_telegraph_01": {
+      "x": 586,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_golem_idle_00": {
+      "x": 651,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_golem_idle_01": {
+      "x": 716,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_golem_telegraph_00": {
+      "x": 781,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_golem_telegraph_01": {
+      "x": 846,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_hydra_idle_00": {
+      "x": 911,
+      "y": 131,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_hydra_idle_01": {
+      "x": 1,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_hydra_telegraph_00": {
+      "x": 66,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_hydra_telegraph_01": {
+      "x": 131,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_knight_idle_00": {
+      "x": 196,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_knight_idle_01": {
+      "x": 261,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_knight_telegraph_00": {
+      "x": 326,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_knight_telegraph_01": {
+      "x": 391,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_kraken_idle_00": {
+      "x": 456,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_kraken_idle_01": {
+      "x": 521,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_kraken_telegraph_00": {
+      "x": 586,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_kraken_telegraph_01": {
+      "x": 651,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_lich_idle_00": {
+      "x": 716,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_lich_idle_01": {
+      "x": 781,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_lich_telegraph_00": {
+      "x": 846,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_lich_telegraph_01": {
+      "x": 911,
+      "y": 196,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_machine_idle_00": {
+      "x": 1,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_machine_idle_01": {
+      "x": 66,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_machine_telegraph_00": {
+      "x": 131,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_machine_telegraph_01": {
+      "x": 196,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_mechboss_idle_00": {
+      "x": 261,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_mechboss_idle_01": {
+      "x": 326,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_mechboss_telegraph_00": {
+      "x": 391,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_mechboss_telegraph_01": {
+      "x": 456,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_necro_idle_00": {
+      "x": 521,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_necro_idle_01": {
+      "x": 586,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_necro_telegraph_00": {
+      "x": 651,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_necro_telegraph_01": {
+      "x": 716,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_oblivion_idle_00": {
+      "x": 781,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_oblivion_idle_01": {
+      "x": 846,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_oblivion_telegraph_00": {
+      "x": 911,
+      "y": 261,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_oblivion_telegraph_01": {
+      "x": 1,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_omega_idle_00": {
+      "x": 66,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_omega_idle_01": {
+      "x": 131,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_omega_telegraph_00": {
+      "x": 196,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_omega_telegraph_01": {
+      "x": 261,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_phantom_idle_00": {
+      "x": 326,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_phantom_idle_01": {
+      "x": 391,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_phantom_telegraph_00": {
+      "x": 456,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_phantom_telegraph_01": {
+      "x": 521,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_reaper_idle_00": {
+      "x": 586,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_reaper_idle_01": {
+      "x": 651,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_reaper_telegraph_00": {
+      "x": 716,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_reaper_telegraph_01": {
+      "x": 781,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_serpent_idle_00": {
+      "x": 846,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_serpent_idle_01": {
+      "x": 911,
+      "y": 326,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_serpent_telegraph_00": {
+      "x": 1,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_serpent_telegraph_01": {
+      "x": 66,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_slime_idle_00": {
+      "x": 131,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_slime_idle_01": {
+      "x": 196,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_slime_telegraph_00": {
+      "x": 261,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_slime_telegraph_01": {
+      "x": 326,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_spider_idle_00": {
+      "x": 391,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_spider_idle_01": {
+      "x": 456,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_spider_telegraph_00": {
+      "x": 521,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_spider_telegraph_01": {
+      "x": 586,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_titan_idle_00": {
+      "x": 651,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_titan_idle_01": {
+      "x": 716,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_titan_telegraph_00": {
+      "x": 781,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_titan_telegraph_01": {
+      "x": 846,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_void_idle_00": {
+      "x": 911,
+      "y": 391,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_void_idle_01": {
+      "x": 1,
+      "y": 456,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_void_telegraph_00": {
+      "x": 66,
+      "y": 456,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_void_telegraph_01": {
+      "x": 131,
+      "y": 456,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_warden_idle_00": {
+      "x": 196,
+      "y": 456,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_warden_idle_01": {
+      "x": 261,
+      "y": 456,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_warden_telegraph_00": {
+      "x": 326,
+      "y": 456,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_warden_telegraph_01": {
+      "x": 391,
+      "y": 456,
+      "w": 64,
+      "h": 64,
+      "pivot": [
+        32,
+        58
+      ],
+      "folder": "bosses",
+      "hitbox": {
+        "r": 36
+      }
+    },
+    "boss_angel_icon_00": {
+      "x": 456,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_blood_icon_00": {
+      "x": 473,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_chaos_icon_00": {
+      "x": 490,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_chimera_icon_00": {
+      "x": 507,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_demon_icon_00": {
+      "x": 524,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_dragon_icon_00": {
+      "x": 541,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_eternal_icon_00": {
+      "x": 558,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_forge_icon_00": {
+      "x": 575,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_golem_icon_00": {
+      "x": 592,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_hydra_icon_00": {
+      "x": 609,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_knight_icon_00": {
+      "x": 626,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_kraken_icon_00": {
+      "x": 643,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_lich_icon_00": {
+      "x": 660,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_machine_icon_00": {
+      "x": 677,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_mechboss_icon_00": {
+      "x": 694,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_necro_icon_00": {
+      "x": 711,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_oblivion_icon_00": {
+      "x": 728,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_omega_icon_00": {
+      "x": 745,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_phantom_icon_00": {
+      "x": 762,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_reaper_icon_00": {
+      "x": 779,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_serpent_icon_00": {
+      "x": 796,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_slime_icon_00": {
+      "x": 813,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_spider_icon_00": {
+      "x": 830,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_titan_icon_00": {
+      "x": 847,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_void_icon_00": {
+      "x": 864,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    },
+    "boss_warden_icon_00": {
+      "x": 881,
+      "y": 456,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "bosses"
+    }
+  },
+  "animations": {
+    "boss_angel_icon": {
+      "frames": [
+        "boss_angel_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_angel_idle": {
+      "frames": [
+        "boss_angel_idle_00",
+        "boss_angel_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_angel_telegraph": {
+      "frames": [
+        "boss_angel_telegraph_00",
+        "boss_angel_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_blood_icon": {
+      "frames": [
+        "boss_blood_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_blood_idle": {
+      "frames": [
+        "boss_blood_idle_00",
+        "boss_blood_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_blood_telegraph": {
+      "frames": [
+        "boss_blood_telegraph_00",
+        "boss_blood_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_chaos_icon": {
+      "frames": [
+        "boss_chaos_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_chaos_idle": {
+      "frames": [
+        "boss_chaos_idle_00",
+        "boss_chaos_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_chaos_telegraph": {
+      "frames": [
+        "boss_chaos_telegraph_00",
+        "boss_chaos_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_chimera_icon": {
+      "frames": [
+        "boss_chimera_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_chimera_idle": {
+      "frames": [
+        "boss_chimera_idle_00",
+        "boss_chimera_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_chimera_telegraph": {
+      "frames": [
+        "boss_chimera_telegraph_00",
+        "boss_chimera_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_death": {
+      "frames": [
+        "boss_death_00",
+        "boss_death_01",
+        "boss_death_02",
+        "boss_death_03",
+        "boss_death_04",
+        "boss_death_05",
+        "boss_death_06",
+        "boss_death_07"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        32
+      ]
+    },
+    "boss_demon_icon": {
+      "frames": [
+        "boss_demon_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_demon_idle": {
+      "frames": [
+        "boss_demon_idle_00",
+        "boss_demon_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_demon_telegraph": {
+      "frames": [
+        "boss_demon_telegraph_00",
+        "boss_demon_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_dragon_icon": {
+      "frames": [
+        "boss_dragon_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_dragon_idle": {
+      "frames": [
+        "boss_dragon_idle_00",
+        "boss_dragon_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_dragon_telegraph": {
+      "frames": [
+        "boss_dragon_telegraph_00",
+        "boss_dragon_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_eternal_icon": {
+      "frames": [
+        "boss_eternal_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_eternal_idle": {
+      "frames": [
+        "boss_eternal_idle_00",
+        "boss_eternal_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_eternal_telegraph": {
+      "frames": [
+        "boss_eternal_telegraph_00",
+        "boss_eternal_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_forge_icon": {
+      "frames": [
+        "boss_forge_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_forge_idle": {
+      "frames": [
+        "boss_forge_idle_00",
+        "boss_forge_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_forge_telegraph": {
+      "frames": [
+        "boss_forge_telegraph_00",
+        "boss_forge_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_golem_icon": {
+      "frames": [
+        "boss_golem_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_golem_idle": {
+      "frames": [
+        "boss_golem_idle_00",
+        "boss_golem_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_golem_telegraph": {
+      "frames": [
+        "boss_golem_telegraph_00",
+        "boss_golem_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_hydra_icon": {
+      "frames": [
+        "boss_hydra_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_hydra_idle": {
+      "frames": [
+        "boss_hydra_idle_00",
+        "boss_hydra_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_hydra_telegraph": {
+      "frames": [
+        "boss_hydra_telegraph_00",
+        "boss_hydra_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_knight_icon": {
+      "frames": [
+        "boss_knight_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_knight_idle": {
+      "frames": [
+        "boss_knight_idle_00",
+        "boss_knight_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_knight_telegraph": {
+      "frames": [
+        "boss_knight_telegraph_00",
+        "boss_knight_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_kraken_icon": {
+      "frames": [
+        "boss_kraken_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_kraken_idle": {
+      "frames": [
+        "boss_kraken_idle_00",
+        "boss_kraken_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_kraken_telegraph": {
+      "frames": [
+        "boss_kraken_telegraph_00",
+        "boss_kraken_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_lich_icon": {
+      "frames": [
+        "boss_lich_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_lich_idle": {
+      "frames": [
+        "boss_lich_idle_00",
+        "boss_lich_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_lich_telegraph": {
+      "frames": [
+        "boss_lich_telegraph_00",
+        "boss_lich_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_machine_icon": {
+      "frames": [
+        "boss_machine_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_machine_idle": {
+      "frames": [
+        "boss_machine_idle_00",
+        "boss_machine_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_machine_telegraph": {
+      "frames": [
+        "boss_machine_telegraph_00",
+        "boss_machine_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_mechboss_icon": {
+      "frames": [
+        "boss_mechboss_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_mechboss_idle": {
+      "frames": [
+        "boss_mechboss_idle_00",
+        "boss_mechboss_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_mechboss_telegraph": {
+      "frames": [
+        "boss_mechboss_telegraph_00",
+        "boss_mechboss_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_necro_icon": {
+      "frames": [
+        "boss_necro_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_necro_idle": {
+      "frames": [
+        "boss_necro_idle_00",
+        "boss_necro_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_necro_telegraph": {
+      "frames": [
+        "boss_necro_telegraph_00",
+        "boss_necro_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_oblivion_icon": {
+      "frames": [
+        "boss_oblivion_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_oblivion_idle": {
+      "frames": [
+        "boss_oblivion_idle_00",
+        "boss_oblivion_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_oblivion_telegraph": {
+      "frames": [
+        "boss_oblivion_telegraph_00",
+        "boss_oblivion_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_omega_icon": {
+      "frames": [
+        "boss_omega_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_omega_idle": {
+      "frames": [
+        "boss_omega_idle_00",
+        "boss_omega_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_omega_telegraph": {
+      "frames": [
+        "boss_omega_telegraph_00",
+        "boss_omega_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_phantom_icon": {
+      "frames": [
+        "boss_phantom_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_phantom_idle": {
+      "frames": [
+        "boss_phantom_idle_00",
+        "boss_phantom_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_phantom_telegraph": {
+      "frames": [
+        "boss_phantom_telegraph_00",
+        "boss_phantom_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_reaper_icon": {
+      "frames": [
+        "boss_reaper_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_reaper_idle": {
+      "frames": [
+        "boss_reaper_idle_00",
+        "boss_reaper_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_reaper_telegraph": {
+      "frames": [
+        "boss_reaper_telegraph_00",
+        "boss_reaper_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_serpent_icon": {
+      "frames": [
+        "boss_serpent_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_serpent_idle": {
+      "frames": [
+        "boss_serpent_idle_00",
+        "boss_serpent_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_serpent_telegraph": {
+      "frames": [
+        "boss_serpent_telegraph_00",
+        "boss_serpent_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_slime_icon": {
+      "frames": [
+        "boss_slime_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_slime_idle": {
+      "frames": [
+        "boss_slime_idle_00",
+        "boss_slime_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_slime_telegraph": {
+      "frames": [
+        "boss_slime_telegraph_00",
+        "boss_slime_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_spider_icon": {
+      "frames": [
+        "boss_spider_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_spider_idle": {
+      "frames": [
+        "boss_spider_idle_00",
+        "boss_spider_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_spider_telegraph": {
+      "frames": [
+        "boss_spider_telegraph_00",
+        "boss_spider_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_titan_icon": {
+      "frames": [
+        "boss_titan_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_titan_idle": {
+      "frames": [
+        "boss_titan_idle_00",
+        "boss_titan_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_titan_telegraph": {
+      "frames": [
+        "boss_titan_telegraph_00",
+        "boss_titan_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_void_icon": {
+      "frames": [
+        "boss_void_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_void_idle": {
+      "frames": [
+        "boss_void_idle_00",
+        "boss_void_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_void_telegraph": {
+      "frames": [
+        "boss_void_telegraph_00",
+        "boss_void_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_warden_icon": {
+      "frames": [
+        "boss_warden_icon_00"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "boss_warden_idle": {
+      "frames": [
+        "boss_warden_idle_00",
+        "boss_warden_idle_01"
+      ],
+      "fps": 4,
+      "loop": true,
+      "pivot": [
+        32,
+        58
+      ]
+    },
+    "boss_warden_telegraph": {
+      "frames": [
+        "boss_warden_telegraph_00",
+        "boss_warden_telegraph_01"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        32,
+        58
+      ]
+    }
+  }
+}

@@ -53,6 +53,15 @@ export const client = {
   localPlayer: null, // predicted local player in online matches
   onlineMatch: null, // { code, runSeed, localPlayerId, serverMapHash, localMapHash }
   achToast: null,    // { label, desc, reward, t }
+  bossIntro: null,   // { bossId, bossName, t, maxT }
+  fx: {
+    shakeMag: 0,
+    shakeTime: 0,
+    shakeMaxT: 0.15,
+    hitStop: 0,
+    fps: 60,
+    frameMs: 16.6,
+  },
   particles: [],
   animators: new Map(), // entity key -> Animator instance
   inputSeq: 0,

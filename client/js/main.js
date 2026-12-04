@@ -1,10 +1,10 @@
 import { FIXED_DT, W, H } from '../shared/constants.js';
-import { getItemById } from '../shared/data.js';
+import { getItemById, BDEFS } from '../shared/data.js';
 import { createWorld, step, hashWorldState } from '../shared/sim.js';
 import { applySnapshotToWorld } from '../shared/snapshot.js';
 import { resize, ui, client, view, canvas } from './state.js';
 import { loadAssets, assetsState } from './assets.js';
-import { spawnParticles, spawnFloatText, updateParticles, clearParticles, setFrameTimeMs } from './utils.js';
+import { spawnParticles, spawnFloatText, spawnFxSprite, updateParticles, clearParticles, setFrameTimeMs } from './utils.js';
 import { bindInputListeners, collectInputs, updateInvHover } from './input.js';
 import { renderFrame } from './render.js';
 import { saveCurrentRun, recordRunAndClearSave } from './save.js';
@@ -46,6 +46,18 @@ function hydrateServerPlayer(sp) {
   };
 }
 
+function addScreenShake(mag, dur) {
+  if (mag >= client.fx.shakeMag || client.fx.shakeTime <= 0) {
+    client.fx.shakeMag = mag;
+    client.fx.shakeTime = dur;
+    client.fx.shakeMaxT = Math.max(0.01, dur);
+  }
+}
+
+function addHitStop(dur) {
+  client.fx.hitStop = Math.max(client.fx.hitStop, dur);
+}
+
 function handleWorldEvents(events) {
   if (client.onlineMatch) {
     client.onlineMatch.eventCount = (client.onlineMatch.eventCount || 0) + events.length;
@@ -55,10 +67,17 @@ function handleWorldEvents(events) {
     if (ev.type === 'particle') {
       spawnParticles(ev.x, ev.y, ev.color, ev.count, ev.style);
       if (ev.style === 'dash') sfxDash();
+      else if (ev.style === 'burst' && ev.count >= 10) addScreenShake(4.5, 0.14);
     } else if (ev.type === 'floatText') {
       spawnFloatText(ev.x, ev.y, ev.text, ev.color);
     } else if (ev.type === 'playerHurt') {
       sfxHurt();
+      const localId = client.onlineMatch?.localPlayerId ?? client.world?.players?.[0]?.id;
+      if (ev.playerId === undefined || ev.playerId === localId) {
+        ui.dmgFlash = 0.28;
+        addScreenShake(6, 0.18);
+        addHitStop(0.035);
+      }
       if (ev.playerId !== undefined) {
         const anim = client.animators.get(`player_${ev.playerId}`);
         if (anim && anim.state) {
@@ -68,12 +87,15 @@ function handleWorldEvents(events) {
       }
     } else if (ev.type === 'enemyKilled') {
       sfxKill();
+      addScreenShake(2.5, 0.08);
     } else if (ev.type === 'itemPickedUp') {
       sfxPickup();
     } else if (ev.type === 'roomCleared') {
       sfxRoomClear();
     } else if (ev.type === 'bossDefeated') {
       sfxBossDefeat();
+      addScreenShake(12, 0.45);
+      addHitStop(0.09);
     } else if (ev.type === 'trapdoorOpened') {
       spawnParticles(W / 2, H / 2, '#fa0', 14, 'ring');
     } else if (ev.type === 'playerDied') {
@@ -87,10 +109,18 @@ function handleWorldEvents(events) {
       }
     } else if (ev.type === 'roomEntered' && ev.roomType === 'boss' && ev.bossName && client.world) {
       client.world.msg = { text: `⚠ BOSS: ${ev.bossName}`, color: '#f80', t: 2.4 };
+      const room = client.world.map[client.world.currentRoom];
+      const bossEnt = room?.enemies?.find(e => e.isBoss);
+      let bossId = bossEnt?.bossId || null;
+      if (!bossId) {
+        bossId = Object.keys(BDEFS).find(k => BDEFS[k].name === ev.bossName) || 'slime';
+      }
+      client.bossIntro = { bossId, bossName: ev.bossName, t: 2.3, maxT: 2.3 };
     } else if (ev.type === 'floorChanged') {
       sfxFloor();
       clearParticles();
       client.animators.clear();
+      client.bossIntro = null;
       if (!client.onlineMatch) saveCurrentRun(true, true);
       if (client.onlineMatch && ui.scene === 'endlesschoice') {
         ui.scene = 'game';
@@ -236,12 +266,33 @@ let last = performance.now();
 let acc = 0;
 
 function mainLoop(ts) {
-  const frameDt = Math.min((ts - last) / 1000, 0.25);
+  const rawMs = Math.max(0.1, ts - last);
+  const frameDt = Math.min(rawMs / 1000, 0.25);
   last = ts;
-  setFrameTimeMs(frameDt * 1000);
+  setFrameTimeMs(rawMs);
+  client.fx.frameMs = client.fx.frameMs * 0.9 + Math.min(rawMs, 100) * 0.1;
+  client.fx.fps = Math.round(1000 / Math.max(1, client.fx.frameMs));
 
-  for (const anim of client.animators.values()) {
-    anim.update(frameDt);
+  if (client.fx.shakeTime > 0) {
+    client.fx.shakeTime = Math.max(0, client.fx.shakeTime - frameDt);
+    if (client.fx.shakeTime === 0) client.fx.shakeMag = 0;
+  }
+  if (ui.dmgFlash > 0) {
+    ui.dmgFlash = Math.max(0, ui.dmgFlash - frameDt);
+  }
+  const inHitStop = client.fx.hitStop > 0;
+  if (inHitStop) {
+    client.fx.hitStop = Math.max(0, client.fx.hitStop - frameDt);
+  }
+
+  if (!inHitStop) {
+    for (const anim of client.animators.values()) {
+      anim.update(frameDt);
+    }
+  }
+  if (client.bossIntro) {
+    client.bossIntro.t -= frameDt;
+    if (client.bossIntro.t <= 0) client.bossIntro = null;
   }
 
   if (ui.scene === 'game' && client.world) {
@@ -256,7 +307,13 @@ function mainLoop(ts) {
             // Instant client-side prediction for local player only
             if (client.localPlayer && !client.world.transition) {
               applyLocalInput(client.localPlayer, localInput, FIXED_DT);
-              if (localInput.fire && client.localPlayer.dashing <= 0) sfxShoot();
+              if (localInput.fire && client.localPlayer.dashing <= 0) {
+                sfxShoot();
+                if ((client.inputSeq % 6) === 0) {
+                  const a = Number.isFinite(localInput.aim) ? localInput.aim : 0;
+                  spawnFxSprite(client.localPlayer.x + Math.cos(a) * 18, client.localPlayer.y + Math.sin(a) * 18, 'fx_muzzle', 0.09, 2);
+                }
+              }
             }
             sendInput(localInput);
           }
@@ -293,17 +350,27 @@ function mainLoop(ts) {
       updateInvHover();
       acc = 0;
     } else {
-      acc += frameDt;
-      while (acc >= FIXED_DT && ui.scene === 'game') {
-        const inputs = collectInputs(client.world);
-        const events = step(client.world, inputs, FIXED_DT);
-        handleWorldEvents(events);
-        updateParticles(FIXED_DT);
-        if (client.achToast) {
-          client.achToast.t -= FIXED_DT;
-          if (client.achToast.t <= 0) client.achToast = null;
+      if (!inHitStop) {
+        acc += frameDt;
+        while (acc >= FIXED_DT && ui.scene === 'game') {
+          const prevBullets = client.world.bullets.length;
+          const inputs = collectInputs(client.world);
+          const events = step(client.world, inputs, FIXED_DT);
+          if (client.world.bullets.length > prevBullets) {
+            const p0 = client.world.players[0];
+            if (p0 && p0.hp > 0) {
+              const a = Number.isFinite(p0.aim) ? p0.aim : 0;
+              spawnFxSprite(p0.x + Math.cos(a) * 18, p0.y + Math.sin(a) * 18, 'fx_muzzle', 0.09, 2);
+            }
+          }
+          handleWorldEvents(events);
+          updateParticles(FIXED_DT);
+          if (client.achToast) {
+            client.achToast.t -= FIXED_DT;
+            if (client.achToast.t <= 0) client.achToast = null;
+          }
+          acc -= FIXED_DT;
         }
-        acc -= FIXED_DT;
       }
     }
   } else {

@@ -10,8 +10,8 @@
       "name": "core",
       "json": "core.json",
       "image": "core.png",
-      "frameCount": 63,
-      "animCount": 27
+      "frameCount": 52,
+      "animCount": 32
     },
     {
       "name": "characters",
@@ -33,6 +33,27 @@
       "image": "enemies.png",
       "frameCount": 106,
       "animCount": 33
+    },
+    {
+      "name": "bosses",
+      "json": "bosses.json",
+      "image": "bosses.png",
+      "frameCount": 138,
+      "animCount": 79
+    },
+    {
+      "name": "tiles",
+      "json": "tiles.json",
+      "image": "tiles.png",
+      "frameCount": 124,
+      "animCount": 5
+    },
+    {
+      "name": "items",
+      "json": "items.json",
+      "image": "items.png",
+      "frameCount": 70,
+      "animCount": 70
     }
   ]
 }

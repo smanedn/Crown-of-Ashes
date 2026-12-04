@@ -15,7 +15,8 @@ import {
   assetsState,
 } from '../client/js/assets.js';
 import { Animator } from '../client/js/animator.js';
-import { CHARS, ET } from '../shared/data.js';
+import { drawPixText, measurePixText, setCanvasPixelFont } from '../client/js/pixfont.js';
+import { CHARS, ET, BDEFS, ITEMS } from '../shared/data.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ATLAS_DIR = path.resolve(__dirname, '..', 'client', 'assets', 'atlases');
@@ -33,8 +34,8 @@ test('packed atlas manifest and core.json load cleanly and satisfy integrity rul
     assert.deepEqual(missing, []);
   }
 
-  assert.ok(assetsState.frameCount >= 460);
-  assert.ok(assetsState.animCount >= 220);
+  assert.ok(assetsState.frameCount >= 880);
+  assert.ok(assetsState.animCount >= 410);
   assert.equal(hasSprite('char_vex_idle_00'), true);
   assert.equal(hasAnim('char_vex_idle'), true);
 
@@ -56,6 +57,45 @@ test('packed atlas manifest and core.json load cleanly and satisfy integrity rul
     }
   }
   assert.equal(hasAnim('enemy_elite_crown'), true, 'Missing enemy_elite_crown anim');
+
+  // Verify every single boss in shared/data.js (26 BDEFS) has idle, telegraph, HUD icon + boss_death
+  for (const bid of Object.keys(BDEFS)) {
+    assert.equal(hasAnim(`boss_${bid}_idle`), true, `Missing boss anim boss_${bid}_idle`);
+    assert.equal(hasAnim(`boss_${bid}_telegraph`), true, `Missing boss anim boss_${bid}_telegraph`);
+    assert.equal(hasSprite(`boss_${bid}_icon_00`), true, `Missing boss icon boss_${bid}_icon_00`);
+  }
+  assert.equal(hasAnim('boss_death'), true, 'Missing boss_death anim');
+
+  // Verify all 12 biome tilesets + shared doors, trapdoor & torches exist
+  for (const b of [
+    'caverna', 'cripta', 'inferno', 'abisso', 'santuario', 'caos',
+    'macchina', 'sangue', 'oblio', 'giungla', 'deserto', 'ghiacciaio',
+  ]) {
+    for (const part of ['floor_0', 'floor_1', 'floor_2', 'floor_3', 'wall_top', 'wall_side', 'wall_corner', 'prop_a', 'prop_b']) {
+      assert.equal(hasSprite(`tile_${b}_${part}`), true, `Missing tile tile_${b}_${part}`);
+    }
+  }
+  for (const d of ['open', 'sealed', 'boss', 'treasure', 'shop', 'curse']) {
+    assert.equal(hasSprite(`tile_common_door_${d}`), true, `Missing door tile_common_door_${d}`);
+  }
+  assert.equal(hasAnim('tile_common_trapdoor'), true, 'Missing trapdoor anim');
+  for (const tk of ['ember', 'frost', 'void', 'moss']) {
+    assert.equal(hasAnim(`tile_common_torch_${tk}`), true, `Missing torch anim tile_common_torch_${tk}`);
+  }
+
+  // Verify every single item in shared/data.js (67 ITEMS) + keys + pedestal + UI frames/icons/logo
+  for (const it of ITEMS) {
+    assert.equal(hasSprite(`item_${it.id}_00`), true, `Missing item icon item_${it.id}_00`);
+  }
+  for (const extra of [
+    'item_smallkey_00', 'item_bigkey_00', 'item_pedestal_00',
+    'ui_frame_common_00', 'ui_frame_rare_00', 'ui_frame_legendary_00', 'ui_frame_cursed_00',
+    'heart_full_00', 'heart_half_00', 'heart_empty_00', 'coin_00',
+    'ui_dash_ready_00', 'ui_dash_cd_00', 'ui_sound_on_00', 'ui_sound_off_00',
+    'ui_skull_00', 'ui_trophy_00', 'logo_00',
+  ]) {
+    assert.equal(hasSprite(extra), true, `Missing item/UI sprite ${extra}`);
+  }
 
   // Verify all projectile & combat FX animations exist
   for (const fx of [
@@ -159,4 +199,36 @@ test('Animator supports looping, one-shot transitions, frame events, and globalS
   anim.update(0.25); // now 0.25s total -> advances to f1
   assert.equal(anim.getFrameKey(), 'f1');
   Animator.globalSlowMo = 1.0;
+});
+
+test('pixfont renders integer pixel rectangles and intercepts canvas fillText cleanly', () => {
+  const rects = [];
+  const nativeCalls = [];
+  const mockCtx = {
+    font: 'bold 14px monospace',
+    fillStyle: '#f2c649',
+    textAlign: 'center',
+    shadowBlur: 0,
+    fillRect(x, y, w, h) { rects.push([x, y, w, h]); },
+    fillText(t, x, y) { nativeCalls.push([t, x, y]); },
+    measureText(t) { return { width: t.length * 8 }; },
+  };
+
+  assert.equal(measurePixText('AB', 2), 22);
+  drawPixText(mockCtx, 'HP 100', 10, 10, { scale: 2, color: '#fff' });
+  assert.ok(rects.length > 20);
+  assert.ok(rects.every(([x, y, w, h]) => Number.isInteger(x) && Number.isInteger(y) && w === 2 && h === 2));
+
+  // Interceptor enabled -> fillText renders bitmap rects, zero native calls!
+  rects.length = 0;
+  setCanvasPixelFont(mockCtx, true);
+  mockCtx.fillText('CROWN', 100, 50);
+  assert.equal(nativeCalls.length, 0);
+  assert.ok(rects.length > 30);
+  assert.equal(mockCtx.measureText('AB').width, 22);
+
+  // Interceptor disabled (F2 legacy toggle) -> restores native fillText
+  setCanvasPixelFont(mockCtx, false);
+  mockCtx.fillText('LEGACY', 10, 20);
+  assert.equal(nativeCalls.length, 1);
 });
