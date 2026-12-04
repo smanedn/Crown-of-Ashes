@@ -364,6 +364,8 @@ export class Room {
         dashCd: r3(p.dashCd),
         dashMaxCd: r3(p.dashMaxCd),
         dashing: r3(p.dashing),
+        dashVx: r1(p.dashVx || 0),
+        dashVy: r1(p.dashVy || 0),
         invincible: r3(p.invincible),
         fx: { ...p.fx },
         inv: p.inv.map(en => ({ id: en.id, count: en.count })),

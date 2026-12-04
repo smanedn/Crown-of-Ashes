@@ -25,12 +25,14 @@ export const ui = {
   invScroll: 0,
   dmgFlash: 0,
   showInv: false,
+  showDebug: false,
   invHover: null,
   invTarget: 1,
 };
 
 export const client = {
   world: null,
+  localPlayer: null, // predicted local player in online matches
   onlineMatch: null, // { code, runSeed, localPlayerId, serverMapHash, localMapHash }
   particles: [],
   inputSeq: 0,

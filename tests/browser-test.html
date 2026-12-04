@@ -17,8 +17,8 @@
   <div id="summary">Running...</div>
   <pre id="output"></pre>
   <div class="frames">
-    <iframe id="gameFrameA" src="../index.html"></iframe>
-    <iframe id="gameFrameB" src="../index.html"></iframe>
+    <iframe id="gameFrameA" src="../index.html?lag=120&jitter=30&loss=0.03"></iframe>
+    <iframe id="gameFrameB" src="../index.html?lag=120&jitter=30&loss=0.03"></iframe>
   </div>
   <script type="module">
     import { runAllSuiteTests } from './suite.js';
@@ -155,16 +155,18 @@
         docB.getElementById('online-overlay').style.display === 'none'
       );
 
-      // Drive real movement, dash, and shooting inputs from Browser A over WebSocket
+      // Toggle F3 debug overlay on Browser A and drive movement/dash/shooting under 120ms simulated lag
+      winA.dispatchEvent(new winA.KeyboardEvent('keydown', { key: 'F3', bubbles: true }));
+      winA.dispatchEvent(new winA.KeyboardEvent('keyup', { key: 'F3', bubbles: true }));
       winA.dispatchEvent(new winA.KeyboardEvent('keydown', { key: 'd', bubbles: true }));
       winA.dispatchEvent(new winA.MouseEvent('mousedown', { bubbles: true }));
-      await waitMs(140);
+      await waitMs(180);
       winA.dispatchEvent(new winA.KeyboardEvent('keydown', { key: 'Shift', bubbles: true }));
       winA.dispatchEvent(new winA.KeyboardEvent('keyup', { key: 'Shift', bubbles: true }));
-      await waitMs(140);
+      await waitMs(180);
       winA.dispatchEvent(new winA.MouseEvent('mouseup', { bubbles: true }));
       winA.dispatchEvent(new winA.KeyboardEvent('keyup', { key: 'd', bubbles: true }));
-      await waitMs(120);
+      await waitMs(160);
 
       if (errors.length > 0) throw new Error('Online client errors: ' + errors.join('; '));
 
@@ -175,7 +177,7 @@
         throw new Error('One of the online canvases rendered blank');
       }
 
-      return { roomCode: code, players: 2, errors: 0 };
+      return { roomCode: code, players: 2, lagSimMs: 120, errors: 0 };
     }
 
     try {

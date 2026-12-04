@@ -326,7 +326,7 @@ export function doShoot(world, p, a) {
   }
 }
 
-export function tryDash(world, p, input) {
+export function applyDashStart(p, input) {
   if (!p || p.dashCd > 0 || p.dashing > 0) return false;
   const inv = p.fx.inverted ? -1 : 1;
   let dx = (input?.mx || 0) * inv;
@@ -344,6 +344,11 @@ export function tryDash(world, p, input) {
   p.dashing = 0.16;
   p.invincible = 0.2;
   if (CHARS[p.charIdx].id === 'nyx') p.invincible = 0.5;
+  return true;
+}
+
+export function tryDash(world, p, input) {
+  if (!applyDashStart(p, input)) return false;
   emitParticle(world, p.x, p.y, CHARS[p.charIdx].color, 5, 'dash');
   return true;
 }

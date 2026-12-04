@@ -4,7 +4,9 @@ import { CHARS, RARITY, getFloor } from '../shared/data.js';
 import { ctx, mouse, ui, client } from './state.js';
 import { roundRect } from './utils.js';
 import { hasSavedRun, getSaveScores } from './save.js';
-import { netState } from './net.js';
+import { netState, netSim } from './net.js';
+import { getPredictionStats } from './predict.js';
+import { getInterpBufferLength } from './interp.js';
 
 // ══ PURE RENDERING ══
 export function renderFrame() {
@@ -19,11 +21,13 @@ export function renderFrame() {
       drawGame();
       drawHUD();
       if (client.world.msg && client.world.msg.t > 0) drawMsg();
+      if (ui.showDebug) drawDebugOverlay();
     }
   } else if (ui.scene === 'pause' && client.world) {
     drawGame();
     drawHUD();
     drawPause();
+    if (ui.showDebug) drawDebugOverlay();
   } else if (ui.scene === 'endlesschoice' && client.world) {
     drawEndlessChoice();
   } else if (ui.scene === 'gameover' && client.world) {
@@ -628,7 +632,7 @@ function drawHUD() {
   ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, H - 20); ctx.lineTo(W, H - 20); ctx.stroke();
   ctx.fillStyle = client.onlineMatch ? '#6a9a6a' : '#333'; ctx.font = '9px monospace';
   const hint = client.onlineMatch
-    ? `🌐 ROOM ${client.onlineMatch.code} · T:${client.onlineMatch.lastServerTick || 0} · ACK:${client.onlineMatch.lastAckSeq || 0}${netState.pingMs !== null ? ` · ${netState.pingMs}ms` : ''} · ${world.players.length}P`
+    ? `🌐 ROOM ${client.onlineMatch.code} · T:${client.onlineMatch.lastServerTick || 0} · ACK:${client.onlineMatch.lastAckSeq || 0}${netState.pingMs !== null ? ` · ${netState.pingMs}ms` : ''} · ${world.players.length}P · [F3] Debug${netSim.enabled ? ' · LAG SIM' : ''}`
     : world.isCoop
       ? 'WASD+Shift=Eos · Frecce+Enter=Nox · TAB=inv'
       : 'WASD/click=muovi/spara · Shift=dash · TAB=inv · E=compra · P=pausa';
@@ -833,4 +837,34 @@ function drawGameOver() {
   ctx.fillText(`Record — Piano: ${sc.bestFloor} · Uccisi: ${sc.bestKills} · Tempo: ${Math.floor(bestTime / 60)}:${String(bestTime % 60).padStart(2, '0')} · Run: ${sc.totalRuns}`, W / 2, H / 2 + 44);
   ctx.fillStyle = '#c84'; ctx.font = 'bold 14px monospace'; ctx.fillText('[Invio] Riprova  ·  [Esc] Menu', W / 2, H / 2 + 66);
   ctx.textAlign = 'left';
+}
+
+function drawDebugOverlay() {
+  const match = client.onlineMatch;
+  const pred = getPredictionStats();
+  const bufLen = getInterpBufferLength();
+  const lines = [
+    `DEBUG [F3] · MODE: ${match ? `ONLINE (${match.code})` : 'LOCAL'}`,
+    `PING: ${netState.pingMs !== null ? `${netState.pingMs} ms` : '—'}  |  TICK: ${match ? match.lastServerTick : (client.world?.tick ?? 0)}`,
+    `SNAP: ${netState.lastSnapBytes} B  |  INTERP BUF: ${bufLen} (100ms delay)`,
+    `UNCONFIRMED INPUTS: ${pred.pendingCount}`,
+    `PRED ERR: avg ${pred.avgErrorPx.toFixed(1)} px  (last ${pred.lastErrorPx.toFixed(1)} px)`,
+    `LAG SIM [F4]: ${netSim.enabled ? `ON (${netSim.delayMs}ms ±${netSim.jitterMs}, ${(netSim.lossRate * 100).toFixed(0)}% loss, drop ${netSim.droppedInputs}/${netSim.droppedSnaps})` : 'OFF'}`,
+  ];
+  const x = 8, y = 30, w = 360, h = lines.length * 14 + 12;
+  ctx.save();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+  roundRect(x, y, w, h, 4);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(232, 192, 96, 0.45)';
+  ctx.lineWidth = 1;
+  roundRect(x, y, w, h, 4);
+  ctx.stroke();
+  ctx.font = '10px monospace';
+  ctx.textAlign = 'left';
+  lines.forEach((line, i) => {
+    ctx.fillStyle = i === 0 ? '#e8c060' : (i === 5 && netSim.enabled ? '#fa0' : '#cfd8dc');
+    ctx.fillText(line, x + 8, y + 15 + i * 14);
+  });
+  ctx.restore();
 }

@@ -5,11 +5,12 @@ import { createWorld, nextFloor } from '../shared/sim.js';
 import { canvas, view, mouse, keys, ui, client, showClientMsg, generateRunSeed } from './state.js';
 import { hasSavedRun, loadSavedRun, saveCurrentRun, deleteSavedRun, recordRunAndClearSave } from './save.js';
 import { openOnlineLobby, syncLobbyUi } from './lobbyUi.js';
-import { leaveRoom, sendContinueEndless } from './net.js';
+import { leaveRoom, sendContinueEndless, toggleLagSim } from './net.js';
 
 export function startNewGame(ci) {
   deleteSavedRun();
   client.onlineMatch = null;
+  client.localPlayer = null;
   ui.charSel = ci ?? ui.charSel;
   client.world = createWorld({
     charIdx: ui.charSel,
@@ -33,7 +34,9 @@ export function collectInputs(world) {
   const inputs = {};
   const seq = ++client.inputSeq;
   const localId = client.onlineMatch?.localPlayerId || world.players[0]?.id;
-  const p1 = world.players.find(p => p.id === localId) || world.players[0];
+  const p1 = (client.onlineMatch && client.localPlayer)
+    ? client.localPlayer
+    : (world.players.find(p => p.id === localId) || world.players[0]);
   if (p1) {
     let mx = 0;
     let my = 0;
@@ -192,6 +195,18 @@ export function bindInputListeners() {
     if (mk.length === 1) mk = mk.toLowerCase();
     keys[mk] = true;
     const k = e.key;
+
+    if (k === 'F3') {
+      e.preventDefault();
+      ui.showDebug = !ui.showDebug;
+      return;
+    }
+    if (k === 'F4') {
+      e.preventDefault();
+      const on = toggleLagSim();
+      showClientMsg(on ? 'Lag simulator ON (120ms ±30, 3% loss)' : 'Lag simulator OFF', on ? '#fa0' : '#4f4');
+      return;
+    }
 
     if (ui.scene === 'online') {
       if (k === 'Escape') {

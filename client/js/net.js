@@ -10,6 +10,57 @@ import {
 const NAME_KEY = 'coa_player_name';
 const RESUME_KEY = 'coa_resume_token';
 
+function parseLagQueryParams() {
+  const cfg = {
+    enabled: false,
+    delayMs: 120,
+    jitterMs: 30,
+    lossRate: 0.03,
+    droppedInputs: 0,
+    droppedSnaps: 0,
+  };
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.has('lag')) {
+      const lag = Number(params.get('lag'));
+      if (Number.isFinite(lag) && lag >= 0) {
+        cfg.enabled = lag > 0;
+        cfg.delayMs = lag;
+      }
+    }
+    if (params.has('jitter')) {
+      const jit = Number(params.get('jitter'));
+      if (Number.isFinite(jit) && jit >= 0) cfg.jitterMs = jit;
+    }
+    if (params.has('loss')) {
+      const loss = Number(params.get('loss'));
+      if (Number.isFinite(loss) && loss >= 0 && loss <= 0.5) cfg.lossRate = loss;
+    }
+  } catch {}
+  return cfg;
+}
+
+export const netSim = parseLagQueryParams();
+
+export function setLagSim({ enabled, delayMs, jitterMs, lossRate } = {}) {
+  if (typeof enabled === 'boolean') netSim.enabled = enabled;
+  if (Number.isFinite(delayMs) && delayMs >= 0) netSim.delayMs = delayMs;
+  if (Number.isFinite(jitterMs) && jitterMs >= 0) netSim.jitterMs = jitterMs;
+  if (Number.isFinite(lossRate) && lossRate >= 0 && lossRate <= 0.5) netSim.lossRate = lossRate;
+}
+
+export function toggleLagSim() {
+  netSim.enabled = !netSim.enabled;
+  return netSim.enabled;
+}
+
+function sampleOneWayDelayMs() {
+  const halfDelay = netSim.delayMs * 0.5;
+  const halfJitter = netSim.jitterMs * 0.5;
+  const jitter = (Math.random() * 2 - 1) * halfJitter;
+  return Math.max(0, Math.round(halfDelay + jitter));
+}
+
 export const netState = {
   status: 'disconnected', // 'disconnected' | 'connecting' | 'connected'
   playerId: null,
@@ -112,7 +163,21 @@ export function connect(rawName) {
     stopPing();
     pingTimer = setInterval(() => {
       if (socket.readyState === WebSocket.OPEN) {
-        socket.send(encodeMsg(MSG.PING, { t: Date.now() }));
+        const sendPing = () => {
+          if (socket.readyState === WebSocket.OPEN) {
+            socket.send(encodeMsg(MSG.PING, { t: Date.now() }));
+          }
+        };
+        if (netSim.enabled) {
+          const ts = Date.now();
+          setTimeout(() => {
+            if (socket.readyState === WebSocket.OPEN) {
+              socket.send(encodeMsg(MSG.PING, { t: ts }));
+            }
+          }, sampleOneWayDelayMs());
+        } else {
+          sendPing();
+        }
       }
     }, 3000);
   });
@@ -125,8 +190,15 @@ export function connect(rawName) {
 
     if (msg.type === MSG.PONG) {
       if (typeof msg.t === 'number') {
-        netState.pingMs = Math.max(0, Date.now() - msg.t);
-        notifyChange();
+        const applyPong = () => {
+          netState.pingMs = Math.max(0, Date.now() - msg.t);
+          notifyChange();
+        };
+        if (netSim.enabled) {
+          setTimeout(applyPong, sampleOneWayDelayMs());
+        } else {
+          applyPong();
+        }
       }
       return;
     }
@@ -173,8 +245,21 @@ export function connect(rawName) {
     }
 
     if (msg.type === MSG.SNAP) {
-      netState.lastSnapBytes = typeof ev.data === 'string' ? ev.data.length : 0;
-      for (const fn of snapListeners) fn(msg);
+      const byteLen = typeof ev.data === 'string' ? ev.data.length : 0;
+      const deliverSnap = () => {
+        if (ws !== socket) return;
+        netState.lastSnapBytes = byteLen;
+        for (const fn of snapListeners) fn(msg);
+      };
+      if (netSim.enabled) {
+        if (Math.random() < netSim.lossRate) {
+          netSim.droppedSnaps++;
+          return;
+        }
+        setTimeout(deliverSnap, sampleOneWayDelayMs());
+      } else {
+        deliverSnap();
+      }
       return;
     }
 
@@ -253,7 +338,21 @@ export function sendStartGame() {
 
 export function sendInput(input) {
   if (!ws || ws.readyState !== WebSocket.OPEN) return false;
-  ws.send(encodeMsg(MSG.INPUT, input));
+  const frame = encodeMsg(MSG.INPUT, input);
+  if (netSim.enabled) {
+    if (Math.random() < netSim.lossRate) {
+      netSim.droppedInputs++;
+      return false;
+    }
+    const targetWs = ws;
+    setTimeout(() => {
+      if (ws === targetWs && targetWs.readyState === WebSocket.OPEN) {
+        targetWs.send(frame);
+      }
+    }, sampleOneWayDelayMs());
+    return true;
+  }
+  ws.send(frame);
   return true;
 }
 

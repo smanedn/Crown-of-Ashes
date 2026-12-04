@@ -1,5 +1,7 @@
 import { FIXED_DT } from '../shared/constants.js';
+import { getItemById } from '../shared/data.js';
 import { createWorld, step, hashWorldState } from '../shared/sim.js';
+import { applySnapshotToWorld } from '../shared/snapshot.js';
 import { resize, ui, client } from './state.js';
 import { spawnParticles, spawnFloatText, updateParticles } from './utils.js';
 import { bindInputListeners, collectInputs, updateInvHover } from './input.js';
@@ -7,7 +9,30 @@ import { renderFrame } from './render.js';
 import { saveCurrentRun, recordRunAndClearSave } from './save.js';
 import { netState, onMatchStart, onSnapshot, onServerEvents, sendInput } from './net.js';
 import { bindLobbyUi, syncLobbyUi } from './lobbyUi.js';
-import { applySnapshotToWorld } from '../shared/snapshot.js';
+import {
+  resetPrediction,
+  applyLocalInput,
+  reconcileLocalPlayer,
+  decayVisualOffset,
+  getLocalRenderPosition,
+} from './predict.js';
+import { resetInterpolation, pushSnapshot, sampleInterpolated } from './interp.js';
+
+function hydrateServerPlayer(sp) {
+  if (!sp) return null;
+  return {
+    ...sp,
+    fx: sp.fx ? { ...sp.fx } : {},
+    inv: Array.isArray(sp.inv)
+      ? sp.inv
+          .map(en => {
+            const def = getItemById(en.id);
+            return def ? { id: en.id, count: en.count, def } : null;
+          })
+          .filter(Boolean)
+      : [],
+  };
+}
 
 function handleWorldEvents(events) {
   for (let i = 0; i < events.length; i++) {
@@ -42,7 +67,12 @@ onMatchStart((matchInfo) => {
   });
   const localMapHash = hashWorldState(world);
 
+  resetPrediction();
+  resetInterpolation();
+
+  const initialLocal = world.players.find(p => p.id === netState.playerId) || world.players[0];
   client.world = world;
+  client.localPlayer = initialLocal ? { ...initialLocal, fx: { ...initialLocal.fx }, inv: [...initialLocal.inv] } : null;
   client.onlineMatch = {
     code: matchInfo.code,
     runSeed: matchInfo.runSeed,
@@ -52,6 +82,8 @@ onMatchStart((matchInfo) => {
     localMapHash,
     lastServerTick: 0,
     lastAckSeq: 0,
+    lastAuthRoom: world.currentRoom,
+    lastAuthFloor: world.floorIdx,
     snapCount: 0,
   };
   client.particles = [];
@@ -66,7 +98,35 @@ onMatchStart((matchInfo) => {
 
 onSnapshot((snap) => {
   if (!client.onlineMatch || !client.world) return;
-  applySnapshotToWorld(client.world, snap, client.onlineMatch);
+  const match = client.onlineMatch;
+  const roomChanged =
+    snap.room !== match.lastAuthRoom || snap.floor !== match.lastAuthFloor;
+
+  match.lastAuthRoom = snap.room;
+  match.lastAuthFloor = snap.floor;
+  match.lastServerTick = snap.t;
+  match.snapCount = (match.snapCount || 0) + 1;
+  if (snap.ack && match.localPlayerId in snap.ack) {
+    match.lastAckSeq = snap.ack[match.localPlayerId];
+  }
+
+  // Reconcile predicted local player immediately against latest authoritative snapshot
+  const serverMeRaw = Array.isArray(snap.players)
+    ? snap.players.find(p => p.id === match.localPlayerId)
+    : null;
+  if (client.localPlayer && serverMeRaw) {
+    reconcileLocalPlayer(
+      client.localPlayer,
+      hydrateServerPlayer(serverMeRaw),
+      match.lastAckSeq || 0,
+      FIXED_DT,
+      { roomChanged }
+    );
+  }
+
+  // Push snapshot into interpolation buffer for smooth remote entities
+  pushSnapshot(snap, performance.now());
+
   if (snap.status === 'gameover' && ui.scene === 'game') {
     ui.scene = 'gameover';
   } else if (snap.status === 'endlesschoice' && ui.scene === 'game') {
@@ -102,10 +162,37 @@ function mainLoop(ts) {
         if (!ui.showInv) {
           const inputs = collectInputs(client.world);
           const localInput = inputs[client.onlineMatch.localPlayerId];
-          if (localInput) sendInput(localInput);
+          if (localInput) {
+            // Instant client-side prediction for local player only
+            if (client.localPlayer && !client.world.transition) {
+              applyLocalInput(client.localPlayer, localInput, FIXED_DT);
+            }
+            sendInput(localInput);
+          }
         }
         updateParticles(FIXED_DT);
         acc -= FIXED_DT;
+      }
+
+      // Smoothly decay small reconciliation offsets & apply interpolated remote entities
+      decayVisualOffset();
+      const sampled = sampleInterpolated(performance.now());
+      if (sampled) {
+        applySnapshotToWorld(client.world, sampled, null);
+      }
+
+      // Overlay predicted local player position on top of interpolated world
+      if (client.localPlayer) {
+        const renderPos = getLocalRenderPosition(client.localPlayer);
+        const idx = client.world.players.findIndex(p => p.id === client.onlineMatch.localPlayerId);
+        const predictedView = {
+          ...client.localPlayer,
+          x: renderPos.x,
+          y: renderPos.y,
+        };
+        if (idx >= 0) {
+          client.world.players[idx] = predictedView;
+        }
       }
     } else if (ui.showInv) {
       updateInvHover();
