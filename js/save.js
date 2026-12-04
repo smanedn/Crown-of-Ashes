@@ -1,114 +1,189 @@
+import { ITEMS, getFloor } from '../shared/data.js';
+import { mkPlayer } from '../shared/entities.js';
+import { createWorld, getWorldRngState, setWorldRngState } from '../shared/sim.js';
+import { client, ui, showClientMsg, generateRunSeed } from './state.js';
+
 // ══ SAVE SYSTEM ══
-const SAVE_KEY  = 'coa_run';
+const SAVE_KEY = 'coa_run';
 const SCORE_KEY = 'coa_scores';
-const DEFAULT_SCORES = {bestFloor:0,bestKills:0,bestTime:0,totalRuns:0};
+const DEFAULT_SCORES = { bestFloor: 0, bestKills: 0, bestTime: 0, totalRuns: 0 };
 
-function getSaveScores(){
-  try{
-    const d=localStorage.getItem(SCORE_KEY);
-    return d?{...DEFAULT_SCORES,...JSON.parse(d)}:{...DEFAULT_SCORES};
+export function getSaveScores() {
+  try {
+    const d = localStorage.getItem(SCORE_KEY);
+    return d ? { ...DEFAULT_SCORES, ...JSON.parse(d) } : { ...DEFAULT_SCORES };
+  } catch {
+    return { ...DEFAULT_SCORES };
   }
-  catch(e){ return {...DEFAULT_SCORES}; }
 }
 
-function saveBestScore(){
-  if(!state||!state.p1)return;
-  const sc=getSaveScores();
-  sc.totalRuns=(sc.totalRuns||0)+1;
-  const floorReached=(state.floorIdx||0)+1;
-  if(floorReached>sc.bestFloor)sc.bestFloor=floorReached;
-  if(state.p1.kills>sc.bestKills)sc.bestKills=state.p1.kills;
-  if(state.time>sc.bestTime)sc.bestTime=state.time;
-  try{ localStorage.setItem(SCORE_KEY,JSON.stringify(sc)); }catch(e){}
+export function saveBestScore() {
+  const world = client.world;
+  if (!world || !world.players[0]) return;
+  const p1 = world.players[0];
+  const sc = getSaveScores();
+  sc.totalRuns = (sc.totalRuns || 0) + 1;
+  const floorReached = (world.floorIdx || 0) + 1;
+  if (floorReached > sc.bestFloor) sc.bestFloor = floorReached;
+  if (p1.kills > sc.bestKills) sc.bestKills = p1.kills;
+  if (world.time > sc.bestTime) sc.bestTime = world.time;
+  try {
+    localStorage.setItem(SCORE_KEY, JSON.stringify(sc));
+  } catch {}
 }
-function recordRunAndClearSave(){
+
+export function recordRunAndClearSave() {
   saveBestScore();
   deleteSavedRun();
 }
 
-function _serP(p){
-  if(!p)return null;
-  return{
-    charIdx:p.charIdx, hp:p.hp, maxHp:p.maxHp, dmg:p.dmg, spd:p.spd,
-    fr:p.fr, coins:p.coins, kills:p.kills, lvl:p.lvl,
-    barrier:p.barrier, bspd:p.bspd, bulletLife:p.bulletLife,
-    bounces:p.bounces, fx:{...p.fx}, dashMaxCd:p.dashMaxCd,
-    inv:p.inv.map(en=>({id:en.id,count:en.count})),
-    lustKills:p.lustKills||0, graveExtra:p.graveExtra||0,
+function serializePlayer(p) {
+  if (!p) return null;
+  return {
+    id: p.id,
+    charIdx: p.charIdx,
+    hp: p.hp,
+    maxHp: p.maxHp,
+    dmg: p.dmg,
+    spd: p.spd,
+    fr: p.fr,
+    coins: p.coins,
+    kills: p.kills,
+    lvl: p.lvl,
+    barrier: p.barrier,
+    bspd: p.bspd,
+    bulletLife: p.bulletLife,
+    bounces: p.bounces,
+    fx: { ...p.fx },
+    dashMaxCd: p.dashMaxCd,
+    inv: p.inv.map(en => ({ id: en.id, count: en.count })),
+    lustKills: p.lustKills || 0,
+    graveExtra: p.graveExtra || 0,
   };
 }
 
-function _deserP(data,ox=0,oy=0){
-  if(!data)return null;
-  const p=mkPlayer(data.charIdx,ox,oy);
-  p.hp=data.hp; p.maxHp=data.maxHp; p.dmg=data.dmg; p.spd=data.spd;
-  p.fr=data.fr; p.coins=data.coins; p.kills=data.kills; p.lvl=data.lvl;
-  p.barrier=data.barrier; p.bspd=data.bspd;
-  p.bulletLife=data.bulletLife; p.bounces=data.bounces;
-  p.fx={...data.fx}; p.dashMaxCd=data.dashMaxCd;
-  p.lustKills=data.lustKills||0; p.graveExtra=data.graveExtra||0;
-  p.inv=[];
-  (data.inv||[]).forEach(sv=>{ const def=ITEMS.find(i=>i.id===sv.id); if(def)p.inv.push({id:sv.id,count:sv.count,def}); });
+function deserializePlayer(data, fallbackId, ox = 0, oy = 0, rngLoot) {
+  if (!data) return null;
+  const p = mkPlayer(data.id || fallbackId, data.charIdx, ox, oy, rngLoot);
+  p.hp = data.hp;
+  p.maxHp = data.maxHp;
+  p.dmg = data.dmg;
+  p.spd = data.spd;
+  p.fr = data.fr;
+  p.coins = data.coins;
+  p.kills = data.kills;
+  p.lvl = data.lvl;
+  p.barrier = data.barrier;
+  p.bspd = data.bspd;
+  p.bulletLife = data.bulletLife;
+  p.bounces = data.bounces;
+  p.fx = { ...data.fx };
+  // Migrate legacy v1.0 epoch-ms doomed timestamp to remaining seconds
+  if (p.fx.doomed && p.fx.doomed > 10000) {
+    p.fx.doomed = Math.max(0, (p.fx.doomed - Date.now()) / 1000);
+  }
+  p.dashMaxCd = data.dashMaxCd;
+  p.lustKills = data.lustKills || 0;
+  p.graveExtra = data.graveExtra || 0;
+  p.inv = [];
+  (data.inv || []).forEach(sv => {
+    const def = ITEMS.find(i => i.id === sv.id);
+    if (def) p.inv.push({ id: sv.id, count: sv.count, def });
+  });
   return p;
 }
 
-function saveCurrentRun(silent=false,force=false){
-  if(!state||(!force&&(scene!=='game'&&scene!=='pause')))return false;
-  try{
-    const data={
-      charIdx:state.charIdx, floorIdx:state.floorIdx, isCoop:state.isCoop,
-      p1:_serP(state.p1), p2:_serP(state.p2),
-      smallKeys:state.smallKeys||0, hasBigKey:state.hasBigKey||false,
-      totalCoins:state.totalCoins, roomsVisited:state.roomsVisited,
-      time:state.time, savedAt:Date.now(),
+export function saveCurrentRun(silent = false, force = false) {
+  const world = client.world;
+  if (!world || (!force && ui.scene !== 'game' && ui.scene !== 'pause')) return false;
+  try {
+    const data = {
+      runSeed: world.runSeed,
+      rngState: getWorldRngState(world),
+      charIdx: world.charIdx,
+      floorIdx: world.floorIdx,
+      isCoop: world.isCoop,
+      p1: serializePlayer(world.players[0]),
+      p2: serializePlayer(world.players[1]),
+      smallKeys: world.smallKeys || 0,
+      hasBigKey: world.hasBigKey || false,
+      totalCoins: world.totalCoins,
+      roomsVisited: world.roomsVisited,
+      time: world.time,
+      savedAt: Date.now(),
     };
-    localStorage.setItem(SAVE_KEY,JSON.stringify(data));
-    if(!silent)showMsg('Partita salvata! 💾','#4af');
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    if (!silent) showClientMsg('Partita salvata! 💾', '#4af');
     return true;
-  }catch(e){ showMsg('Errore salvataggio!','#f44'); return false; }
+  } catch {
+    showClientMsg('Errore salvataggio!', '#f44');
+    return false;
+  }
 }
 
-function hasSavedRun(){
-  try{return !!localStorage.getItem(SAVE_KEY);}
-  catch(e){return false;}
+export function hasSavedRun() {
+  try {
+    return !!localStorage.getItem(SAVE_KEY);
+  } catch {
+    return false;
+  }
 }
 
-function getSavedInfo(){
-  try{
-    const raw=localStorage.getItem(SAVE_KEY);
-    if(!raw)return null;
+export function getSavedInfo() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return null;
     return JSON.parse(raw);
-  }catch(e){return null;}
+  } catch {
+    return null;
+  }
 }
 
-function loadSavedRun(){
-  try{
-    const raw=localStorage.getItem(SAVE_KEY);
-    if(!raw)return false;
-    const data=JSON.parse(raw);
-    charSel=data.charIdx;
-    const p1=_deserP(data.p1,data.isCoop?-20:0,0);
-    const p2=data.isCoop?_deserP(data.p2,20,0):null;
-    state={
-      map:genMap(data.floorIdx), currentRoom:'0,0',
-      charIdx:data.charIdx, isCoop:data.isCoop,
-      p1,p2, bullets:[],eBullets:[],particles:[],
-      shootCd1:0,shootCd2:0, transition:null,msg:null,
-      floorIdx:data.floorIdx,
-      showInv:false,invHover:null,invTarget:1,
-      totalCoins:data.totalCoins||0, roomsVisited:data.roomsVisited||0,
-      time:data.time||0,
-      smallKeys:data.smallKeys||0, hasBigKey:data.hasBigKey||false,
-      itemChoice:null,
-    };
-    invScroll=0;
-    scene='game';
-    const fl=getFloor(data.floorIdx);
-    showMsg(`Partita caricata! ${fl.name} — Piano ${data.floorIdx+1}`,'#4af');
+export function loadSavedRun() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    ui.charSel = data.charIdx;
+
+    const runSeed = typeof data.runSeed === 'number' ? data.runSeed : generateRunSeed();
+    const world = createWorld({
+      charIdx: data.charIdx,
+      runSeed,
+      floorIdx: data.floorIdx || 0,
+    });
+
+    const p1 = deserializePlayer(data.p1, 'p1', data.isCoop ? -20 : 0, 0, world.rng.loot);
+    const p2 = data.isCoop ? deserializePlayer(data.p2, 'p2', 20, 0, world.rng.loot) : null;
+    world.players = p2 ? [p1, p2] : [p1];
+    world.isCoop = !!data.isCoop;
+    world.totalCoins = data.totalCoins || 0;
+    world.roomsVisited = data.roomsVisited || 0;
+    world.time = data.time || 0;
+    world.smallKeys = data.smallKeys || 0;
+    world.hasBigKey = data.hasBigKey || false;
+    if (data.rngState) setWorldRngState(world, data.rngState);
+
+    client.world = world;
+    client.particles = [];
+    ui.showInv = false;
+    ui.invHover = null;
+    ui.invTarget = 1;
+    ui.invScroll = 0;
+    ui.scene = 'game';
+
+    const fl = getFloor(data.floorIdx || 0);
+    showClientMsg(`Partita caricata! ${fl.name} — Piano ${(data.floorIdx || 0) + 1}`, '#4af');
     return true;
-  }catch(e){ console.error('Load error:',e); localStorage.removeItem(SAVE_KEY); return false; }
+  } catch (e) {
+    console.error('Load error:', e);
+    localStorage.removeItem(SAVE_KEY);
+    return false;
+  }
 }
 
-function deleteSavedRun(){
-  localStorage.removeItem(SAVE_KEY);
+export function deleteSavedRun() {
+  try {
+    localStorage.removeItem(SAVE_KEY);
+  } catch {}
 }

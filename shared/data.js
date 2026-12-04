@@ -1,5 +1,8 @@
+import { W, H, WALL } from './constants.js';
+import { clamp, dist2 } from './math.js';
+
 // ══ CHARACTERS (39 total) ══
-const CHARS=[
+export const CHARS = [
   {id:'vex',   name:'Vex',       color:'#4af',icon:'◉',coop:false,
    desc:'L\'avventuriero classico. Statistiche bilanciate, nessun punto debole.',
    guide:'Ottimo per imparare il gioco. Usa gli item per specializzarti. Il dash ti salva nei momenti difficili.',
@@ -114,53 +117,53 @@ const CHARS=[
    stats:{hp:150,spd:120,dmg:14,fr:0.30},passive:'Missili',pdesc:'Proiettili esplosivi.',shoot:'std'},
   // ── NEW CHARACTERS ──
   {id:'wraith', name:'Wraith',    color:'#b8e',icon:'👻',coop:false,
-    desc:'Spirito errante. Diventa intangibile ogni 5s per 1s, ignorando i proiettili nemici.',
-    guide:'Attacca durante la fase tangibile e usa l\'intangibilità per evitare bullet hell.',
-    stats:{hp:55,spd:215,dmg:11,fr:0.16},passive:'Incorporeo',pdesc:'Intangibile ogni 5s per 1s.',shoot:'std'},
+   desc:'Spirito errante. Diventa intangibile ogni 5s per 1s, ignorando i proiettili nemici.',
+   guide:'Attacca durante la fase tangibile e usa l\'intangibilità per evitare bullet hell.',
+   stats:{hp:55,spd:215,dmg:11,fr:0.16},passive:'Incorporeo',pdesc:'Intangibile ogni 5s per 1s.',shoot:'std'},
   {id:'alch',  name:'Alchemist', color:'#af4',icon:'⚗',coop:false,
-    desc:'Maestro delle pozioni. Tutti gli effetti curativi sono raddoppiati.',
-    guide:'Priorità agli item curativi. Le pozioni valgono il doppio, le combo curative ti rendono inarrestabile.',
-    stats:{hp:90,spd:165,dmg:11,fr:0.19},passive:'Alchimia',pdesc:'Cure raddoppiate.',shoot:'std'},
+   desc:'Maestro delle pozioni. Tutti gli effetti curativi sono raddoppiati.',
+   guide:'Priorità agli item curativi. Le pozioni valgono il doppio, le combo curative ti rendono inarrestabile.',
+   stats:{hp:90,spd:165,dmg:11,fr:0.19},passive:'Alchimia',pdesc:'Cure raddoppiate.',shoot:'std'},
   {id:'berserk',name:'Berserk',  color:'#d44',icon:'💢',coop:false,
-    desc:'Guerriero furioso. Più sei ferito, più colpisci forte. +50% DMG a 1HP.',
-    guide:'Gioca al limite della morte. Non curarti troppo: la furia è la tua arma migliore.',
-    stats:{hp:180,spd:155,dmg:8,fr:0.20},passive:'Furia',pdesc:'+DMG% con HP bassi.',shoot:'std'},
+   desc:'Guerriero furioso. Più sei ferito, più colpisci forte. +50% DMG a 1HP.',
+   guide:'Gioca al limite della morte. Non curarti troppo: la furia è la tua arma migliore.',
+   stats:{hp:180,spd:155,dmg:8,fr:0.20},passive:'Furia',pdesc:'+DMG% con HP bassi.',shoot:'std'},
   {id:'summoner',name:'Evocatore',color:'#8a8',icon:'⊕',coop:false,
-    desc:'Ogni 10 uccisioni evoca un alleato temporaneo che combatte per te.',
-    guide:'Accumula kill e lascia che gli alleati facciano il lavoro sporco. Supporta con fuoco a distanza.',
-    stats:{hp:100,spd:145,dmg:9,fr:0.22},passive:'Evocazione',pdesc:'Alleato ogni 10 kill.',shoot:'std'},
+   desc:'Ogni 10 uccisioni evoca un alleato temporaneo che combatte per te.',
+   guide:'Accumula kill e lascia che gli alleati facciano il lavoro sporco. Supporta con fuoco a distanza.',
+   stats:{hp:100,spd:145,dmg:9,fr:0.22},passive:'Evocazione',pdesc:'Alleato ogni 10 kill.',shoot:'std'},
   {id:'chrono',name:'Chrono',    color:'#4df',icon:'⏳',coop:false,
-    desc:'Manipolatore del tempo. Il dash rallenta tutti i nemici vicini per 1.5s.',
-    guide:'Usa il dash tatticamente: rallenta i gruppi e poi eliminali. Il tempo è la tua arma.',
-    stats:{hp:65,spd:200,dmg:12,fr:0.17},passive:'Dilatazione',pdesc:'Dash rallenta nemici.',shoot:'std'},
+   desc:'Manipolatore del tempo. Il dash rallenta tutti i nemici vicini per 1.5s.',
+   guide:'Usa il dash tatticamente: rallenta i gruppi e poi eliminali. Il tempo è la tua arma.',
+   stats:{hp:65,spd:200,dmg:12,fr:0.17},passive:'Dilatazione',pdesc:'Dash rallenta nemici.',shoot:'std'},
   {id:'plague',name:'Pestilenza',color:'#6a4',icon:'☣',coop:false,
-    desc:'Portatore di piaga. Il dash lascia una nube tossica che avvelena e brucia.',
-    guide:'Corri attraverso i nemici con il dash. La nube velenosa fa il resto del lavoro.',
-    stats:{hp:130,spd:140,dmg:8,fr:0.22},passive:'Miasma',pdesc:'Dash = nube tossica.',shoot:'std'},
+   desc:'Portatore di piaga. Il dash lascia una nube tossica che avvelena e brucia.',
+   guide:'Corri attraverso i nemici con il dash. La nube velenosa fa il resto del lavoro.',
+   stats:{hp:130,spd:140,dmg:8,fr:0.22},passive:'Miasma',pdesc:'Dash = nube tossica.',shoot:'std'},
   {id:'mimic',name:'Mimic',      color:'#da8',icon:'🎭',coop:false,
-    desc:'Mutaforma. Copia la passiva dell\'ultimo personaggio nel roster (random).',
-    guide:'Ogni run è diversa. Adattati alla passiva che ricevi e sfruttala al massimo.',
-    stats:{hp:85,spd:180,dmg:11,fr:0.18},passive:'Imitazione',pdesc:'Passiva casuale.',shoot:'std'},
+   desc:'Mutaforma. Copia la passiva dell\'ultimo personaggio nel roster (random).',
+   guide:'Ogni run è diversa. Adattati alla passiva che ricevi e sfruttala al massimo.',
+   stats:{hp:85,spd:180,dmg:11,fr:0.18},passive:'Imitazione',pdesc:'Passiva casuale.',shoot:'std'},
   {id:'gambler',name:'Scommessa',color:'#fc4',icon:'🎲',coop:false,
-    desc:'Giocatore d\'azzardo. Ogni item ha 50% chance di doppio effetto o nessuno.',
-    guide:'La fortuna è tutto. A volte sei devastante, a volte sei disperato. Rischia!',
-    stats:{hp:80,spd:175,dmg:12,fr:0.18},passive:'Fortuna Folle',pdesc:'Item 50/50 doppio o nullo.',shoot:'std'},
+   desc:'Giocatore d\'azzardo. Ogni item ha 50% chance di doppio effetto o nessuno.',
+   guide:'La fortuna è tutto. A volte sei devastante, a volte sei disperato. Rischia!',
+   stats:{hp:80,spd:175,dmg:12,fr:0.18},passive:'Fortuna Folle',pdesc:'Item 50/50 doppio o nullo.',shoot:'std'},
   {id:'twin',  name:'Gemello',   color:'#f8f',icon:'⇄',coop:false,
-    desc:'Anima divisa. Spara simultaneamente avanti e dietro, ma con metà danno.',
-    guide:'Posizionati tra gruppi di nemici. Ogni proiettile vale la metà ma colpisci ovunque.',
-    stats:{hp:78,spd:185,dmg:14,fr:0.15},passive:'Dualismo',pdesc:'Spara in 2 direzioni.',shoot:'twin'},
+   desc:'Anima divisa. Spara simultaneamente avanti e dietro, ma con metà danno.',
+   guide:'Posizionati tra gruppi di nemici. Ogni proiettile vale la metà ma colpisci ovunque.',
+   stats:{hp:78,spd:185,dmg:14,fr:0.15},passive:'Dualismo',pdesc:'Spara in 2 direzioni.',shoot:'twin'},
   {id:'voidc', name:'Vuoto',     color:'#448',icon:'◯',coop:false,
-    desc:'Entità del vuoto. Assorbe 1 bullet nemico ogni 3s e lo rilancia potenziato.',
-    guide:'Aspetta i proiettili nemici, assorbili e rilanciali. Perfetto contro boss.',
-    stats:{hp:70,spd:170,dmg:10,fr:0.20},passive:'Assorbimento',pdesc:'Assorbe e rilancia bullet.',shoot:'std'},
+   desc:'Entità del vuoto. Assorbe 1 bullet nemico ogni 3s e lo rilancia potenziato.',
+   guide:'Aspetta i proiettili nemici, assorbili e rilanciali. Perfetto contro boss.',
+   stats:{hp:70,spd:170,dmg:10,fr:0.20},passive:'Assorbimento',pdesc:'Assorbe e rilancia bullet.',shoot:'std'},
   {id:'duo',   name:'Eos & Nox', color:'#ff8',icon:'⊕',coop:true,
    desc:'CO-OP: due anime, un\'unica run. WASD+Shift = Eos | Frecce+Enter = Nox.',
    guide:'Coordinatevi: Eos mira col mouse, Nox insegue automaticamente. Condividete gli item strategicamente.',
    stats:{hp:80,spd:175,dmg:10,fr:0.17},passive:'Dualità',pdesc:'Due personaggi controllati separatamente.',shoot:'std'},
 ];
 
-// ══ FLOORS (10 total) ══
-const FLOORS=[
+// ══ FLOORS (40 total) ══
+export const FLOORS = [
   {name:'Caverna',    color:'#8a6a3a',wc:'#3a2810',fc:'#181008',gc:'#1e1610',bossId:'slime'},
   {name:'Cripta',     color:'#6a7a9a',wc:'#1a2230',fc:'#0e1018',gc:'#121620',bossId:'knight'},
   {name:'Inferno',    color:'#c04020',wc:'#3a0800',fc:'#180400',gc:'#200800',bossId:'demon'},
@@ -203,19 +206,29 @@ const FLOORS=[
   {name:'Nexus',        color:'#a060e0',wc:'#281840',fc:'#140c20',gc:'#1c1030',bossId:'omega'},
   {name:'Trono',        color:'#f0c040',wc:'#382808',fc:'#1c1404',gc:'#281c08',bossId:'reaper'},
 ];
-function getFloor(fi){return FLOORS[Math.min(fi,FLOORS.length-1)];}
+
+export function getFloor(fi) {
+  return FLOORS[Math.min(fi, FLOORS.length - 1)];
+}
 
 // ══ RARITY ══
-const RARITY={
+export const RARITY = {
   common:   {label:'Comune',     color:'#aaa',glow:'#666'},
   rare:     {label:'Raro',       color:'#4af',glow:'#29f'},
   legendary:{label:'Leggendario',color:'#fa0',glow:'#f80'},
   cursed:   {label:'Maledetto',  color:'#c0f',glow:'#80a'},
 };
-function rollRarity(bias=0){const r=Math.random();if(r<0.04+bias*0.08)return'cursed';if(r<0.10+bias*0.1)return'legendary';if(r<0.38+bias*0.15)return'rare';return'common';}
+
+export function rollRarity(bias = 0, rng) {
+  const r = rng.next();
+  if (r < 0.04 + bias * 0.08) return 'cursed';
+  if (r < 0.10 + bias * 0.1) return 'legendary';
+  if (r < 0.38 + bias * 0.15) return 'rare';
+  return 'common';
+}
 
 // ══ ITEMS ══
-const ITEMS=[
+export const ITEMS = [
   {id:'heart',   name:'Cuore',          icon:'♥',color:'#e44',rar:'common',   desc:'+30 HP.',               price:14,stack:true, apply:p=>{p.hp=Math.min(p.hp+30,p.maxHp);}},
   {id:'boot',    name:'Stivali',        icon:'⊞',color:'#8f8',rar:'common',   desc:'+20 velocità.',         price:14,stack:true, apply:p=>{p.spd+=20;}},
   {id:'ring',    name:'Anello',         icon:'◎',color:'#c8f',rar:'common',   desc:'Fuoco più rapido.',     price:16,stack:true, apply:p=>{p.fr=Math.max(0.07,p.fr-0.022);}},
@@ -234,7 +247,7 @@ const ITEMS=[
   {id:'thorn',   name:'Spina',          icon:'*',color:'#6a4',rar:'common',   desc:'+8 DMG.',               price:11,stack:true, apply:p=>{p.dmg+=8;}},
   {id:'feather', name:'Piuma',          icon:'/',color:'#eee',rar:'common',   desc:'+15 velocità.',         price:11,stack:true, apply:p=>{p.spd+=15;}},
   {id:'key',     name:'Chiave',         icon:'P',color:'#880',rar:'common',   desc:'+8 monete.',            price:8, stack:true, apply:p=>{p.coins+=8;}},
-  {id:'dice',    name:'Dado',           icon:'⚄',color:'#f8f',rar:'common',   desc:'Effetto casuale.',      price:9, stack:false,apply:p=>{p.dmg+=Math.floor(Math.random()*8)+1;p.spd+=Math.floor(Math.random()*20);}},
+  {id:'dice',    name:'Dado',           icon:'⚄',color:'#f8f',rar:'common',   desc:'Effetto casuale.',      price:9, stack:false,apply:(p,rng)=>{p.dmg+=rng.int(1,8);p.spd+=rng.int(0,19);}},
   {id:'marble',  name:'Biglia',         icon:'◔',color:'#8cf',rar:'common',   desc:'+1 rimbalzo bullet.',   price:15,stack:true, apply:p=>{p.bounces=(p.bounces||0)+1;}},
   {id:'sword',   name:'Lama affilata',  icon:'⚔',color:'#8cf',rar:'rare',    desc:'+14 DMG.',              price:24,stack:true, apply:p=>{p.dmg+=14;}},
   {id:'shield',  name:'Scudo',          icon:'⬡',color:'#fb8',rar:'rare',    desc:'+40 MaxHP.',            price:30,stack:true, apply:p=>{p.maxHp+=40;p.hp=Math.min(p.hp+40,p.maxHp);}},
@@ -251,7 +264,7 @@ const ITEMS=[
   {id:'magnet',  name:'Magnete',        icon:'∪',color:'#48f',rar:'rare',    desc:'Monete attratte auto.', price:24,stack:false,apply:p=>{p.fx.magnet=true;}},
   {id:'prism',   name:'Prisma',         icon:'△',color:'#8ff',rar:'rare',    desc:'Bullet si divide in 3.',price:32,stack:false,apply:p=>{p.fx.split=true;}},
   {id:'ankh',    name:'Ankh',           icon:'☥',color:'#ff0',rar:'rare',    desc:'Respawn 1 volta.',      price:40,stack:false,apply:p=>{p.fx.ankh=(p.fx.ankh||0)+1;}},
-  {id:'compass', name:'Bussola',        icon:'N',color:'#8af',rar:'rare',    desc:'Rivela mappa.',         price:22,stack:false,apply:p=>{p.fx.mapReveal=true;}},
+  {id:'compass', name:'Bussola',        icon:'N',color:'#8af',rar:'rare',    desc:'Rivela mappa.',         price:22,stack:false,apply:(p,_rng,world)=>{p.fx.mapReveal=true;if(world?.map){for(const k of Object.keys(world.map))world.map[k].visited=true;}}},
   {id:'bell',    name:'Campanella',     icon:'∫',color:'#ff8',rar:'rare',    desc:'Stun 1s entrata stanza.',price:28,stack:false,apply:p=>{p.fx.stunEntry=true;}},
   {id:'fossil',  name:'Fossile',        icon:'⊃',color:'#a84',rar:'rare',    desc:'+30 MaxHP, +8 DMG.',    price:26,stack:true, apply:p=>{p.maxHp+=30;p.dmg+=8;}},
   {id:'cross',   name:'Croce sacra',    icon:'✝',color:'#ff8',rar:'rare',    desc:'+12 DMG, +20 MaxHP.',   price:28,stack:true, apply:p=>{p.dmg+=12;p.maxHp+=20;}},
@@ -269,7 +282,7 @@ const ITEMS=[
   {id:'curse',   name:'Maledizione',    icon:'☠',color:'#c0f',rar:'cursed',  desc:'+50 DMG, HP -1/s.',      price:0, stack:false,apply:p=>{p.dmg+=50;p.fx.cursed=true;}},
   {id:'wrath',   name:'Ira',            icon:'≠',color:'#c0f',rar:'cursed',  desc:'+25 DMG, fuoco++.',      price:0, stack:false,apply:p=>{p.dmg+=25;p.fr=Math.max(0.06,p.fr-0.04);p.fx.wrath=true;}},
   {id:'sloth',   name:'Accidia',        icon:'◌',color:'#c0f',rar:'cursed',  desc:'+60 DMG, FR = 2.2s.',    price:0, stack:false,apply:p=>{p.dmg+=60;p.fr=2.2;}},
-  {id:'doom',    name:'Condanna',       icon:'⊝',color:'#c0f',rar:'cursed',  desc:'+80 DMG, muori in 3min.',price:0, stack:false,apply:p=>{p.dmg+=80;p.fx.doomed=Date.now()+180000;}},
+  {id:'doom',    name:'Condanna',       icon:'⊝',color:'#c0f',rar:'cursed',  desc:'+80 DMG, muori in 3min.',price:0, stack:false,apply:p=>{p.dmg+=80;p.fx.doomed=180;}},
   {id:'greed',   name:'Avidità',        icon:'$',color:'#c0f',rar:'cursed',  desc:'Monete→DMG.',            price:0, stack:false,apply:p=>{const b=Math.floor(p.coins*0.5);p.dmg+=b;p.coins=0;}},
   {id:'mirror',  name:'Specchio oscuro',icon:'▬',color:'#c0f',rar:'cursed',  desc:'Controlli invertiti.',   price:0, stack:false,apply:p=>{p.fx.inverted=true;}},
   {id:'lust',    name:'Lussuria',       icon:'♡',color:'#c0f',rar:'cursed',  desc:'Kill→+5vel (cap+100).',  price:0, stack:false,apply:p=>{p.fx.lust=true;}},
@@ -286,46 +299,94 @@ const ITEMS=[
   {id:'magicmirror',name:'Specchio Magico',icon:'◇',color:'#aef',rar:'rare',  desc:'Riflette 20% bullet.',   price:30,stack:false,apply:p=>{p.fx.reflect=true;}},
 ];
 
-// ══ BOSS HELPERS ══
-function bSpawn(st,x,y,col,hp,spd){
-  const room=st.map[st.currentRoom];if(!room)return;
-  room.enemies.push({x,y,type:'normal',elite:false,r:10,hp,maxHp:hp,spd,color:col,dmgM:0.5,coinM:0,isBoss:false,shoot:false,keep:false,sCd:0,sI:0,pDmg:0,pCol:'#fff',frozen:0,poisoned:0,burning:0,mini:true});
+export function getItemById(id) {
+  return ITEMS.find(i => i.id === id) || null;
 }
-function bRing(st,e,n,spd,col,dmg,offset=0){for(let i=0;i<n;i++){const a=offset+i/n*Math.PI*2;st.eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:6,dmg,life:2.4,color:col});}}
-function bAimed(st,e,px,py,n,spread,spd,col,dmg){const a=Math.atan2(py-e.y,px-e.x);for(let s=0;s<n;s++){const off=n===1?0:(s-(n-1)/2)*spread;st.eBullets.push({x:e.x,y:e.y,vx:Math.cos(a+off)*spd,vy:Math.sin(a+off)*spd,r:5,dmg,life:1.8,color:col});}}
-function bShootAt(st,e,angle,spd,col,dmg){st.eBullets.push({x:e.x,y:e.y,vx:Math.cos(angle)*spd,vy:Math.sin(angle)*spd,r:5,dmg,life:2.2,color:col});}
-function bMoveToward(e,px,py,dt){const a=Math.atan2(py-e.y,px-e.x);e.x+=Math.cos(a)*e.spd*dt;e.y+=Math.sin(a)*e.spd*dt;}
+
+// ══ BOSS HELPERS ══
+function emitMsg(st, text, color) {
+  st.msg = { text, color, t: 2.8 };
+  if (st.events) st.events.push({ type: 'msg', text, color });
+}
+
+export function getBossTarget(st, e) {
+  let best = null;
+  let bestD = Infinity;
+  for (let i = 0; i < st.players.length; i++) {
+    const p = st.players[i];
+    if (!p || p.hp <= 0) continue;
+    const d = dist2(e.x, e.y, p.x, p.y);
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  return best || st.players[0] || null;
+}
+
+export function bSpawn(st, x, y, col, hp, spd) {
+  const room = st.map[st.currentRoom];
+  if (!room) return;
+  const id = st.nextEntityId ? st.nextEntityId++ : 0;
+  room.enemies.push({
+    id, x, y, type: 'normal', elite: false, r: 10, hp, maxHp: hp, spd, color: col,
+    dmgM: 0.5, coinM: 0, isBoss: false, shoot: false, keep: false, sCd: 0, sI: 0,
+    pDmg: 0, pCol: '#fff', frozen: 0, poisoned: 0, burning: 0, mini: true,
+  });
+}
+
+export function bRing(st, e, n, spd, col, dmg, offset = 0) {
+  for (let i = 0; i < n; i++) {
+    const a = offset + (i / n) * Math.PI * 2;
+    st.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 6, dmg, life: 2.4, color: col });
+  }
+}
+
+export function bAimed(st, e, px, py, n, spread, spd, col, dmg) {
+  const a = Math.atan2(py - e.y, px - e.x);
+  for (let s = 0; s < n; s++) {
+    const off = n === 1 ? 0 : (s - (n - 1) / 2) * spread;
+    st.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a + off) * spd, vy: Math.sin(a + off) * spd, r: 5, dmg, life: 1.8, color: col });
+  }
+}
+
+export function bShootAt(st, e, angle, spd, col, dmg) {
+  st.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, r: 5, dmg, life: 2.2, color: col });
+}
+
+export function bMoveToward(e, px, py, dt) {
+  const a = Math.atan2(py - e.y, px - e.x);
+  e.x += Math.cos(a) * e.spd * dt;
+  e.y += Math.sin(a) * e.spd * dt;
+}
 
 // ══ BOSS DEFS ══
-const BDEFS={
+export const BDEFS = {
   slime:{name:'Re Melma',color:'#4c4',r:32,hpB:220,spdB:52,
     init(e){e.t=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;
+      const p=getBossTarget(st,e);if(!p)return;
       bMoveToward(e,p.x,p.y,dt);e.t+=dt;
       if(e.t>2.5){e.t=0;for(let i=0;i<3;i++)bSpawn(st,e.x+(i-1)*44,e.y,'#6e6',40,80);bRing(st,e,6,120,'#4f4',10);}
     }},
   knight:{name:'Cavaliere Oscuro',color:'#88a',r:28,hpB:260,spdB:40,
     init(e){e.chCd=2.2;e.charging=0;e.cdir={x:1,y:0};e.shT=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;
+      const p=getBossTarget(st,e);if(!p)return;
       e.chCd-=dt;e.shT+=dt;
       if(e.charging>0){e.charging-=dt;e.x+=e.cdir.x*410*dt;e.y+=e.cdir.y*410*dt;}
-      else if(e.chCd<=0){const a=Math.atan2(p.y-e.y,p.x-e.x);e.cdir={x:Math.cos(a),y:Math.sin(a)};e.charging=0.36;e.chCd=2+Math.random();}
+      else if(e.chCd<=0){const a=Math.atan2(p.y-e.y,p.x-e.x);e.cdir={x:Math.cos(a),y:Math.sin(a)};e.charging=0.36;e.chCd=2+st.rng.combat.next();}
       else{bMoveToward(e,p.x,p.y,dt);}
       if(e.shT>4){e.shT=0;bRing(st,e,8,200,'#88a',12);}
     }},
   demon:{name:'Demone Infernale',color:'#c22',r:30,hpB:300,spdB:48,
     init(e){e.t=0;e.oA=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;
+      const p=getBossTarget(st,e);if(!p)return;
       bMoveToward(e,p.x,p.y,dt);e.t+=dt;e.oA+=dt*2.2;
       if(e.t>0.85){e.t=0;bRing(st,e,8,195,'#f44',11,e.oA);bAimed(st,e,p.x,p.y,3,0.28,285,'#f80',13);}
     }},
   void:{name:'Signore del Vuoto',color:'#448',r:34,hpB:340,spdB:34,
     init(e){e.pull=0;e.ring=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;
+      const p=getBossTarget(st,e);if(!p)return;
       e.pull+=dt;e.ring+=dt;
       if(e.pull>2.2){e.pull=0;const a=Math.atan2(e.y-p.y,e.x-p.x);p.x=clamp(p.x+Math.cos(a)*140,WALL+p.r,W-WALL-p.r);p.y=clamp(p.y+Math.sin(a)*140,WALL+p.r,H-WALL-p.r);}
       if(e.ring>1.1){e.ring=0;bRing(st,e,12,165,'#88f',9);}
@@ -334,39 +395,40 @@ const BDEFS={
   angel:{name:'Angelo Corrotto',color:'#ee8',r:28,hpB:380,spdB:60,
     init(e){e.beam=0;e.clone=0;e.sA=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;
+      const p=getBossTarget(st,e);if(!p)return;
       e.beam+=dt;e.clone+=dt;e.sA+=dt*3.2;
       if(e.beam>1.1){e.beam=0;bAimed(st,e,p.x,p.y,5,0.18,315,'#ff8',10);}
-      if(e.clone>4){e.clone=0;bSpawn(st,e.x+(Math.random()-0.5)*70,e.y+(Math.random()-0.5)*70,'#cc8',60,112);}
+      if(e.clone>4){e.clone=0;bSpawn(st,e.x+(st.rng.combat.next()-0.5)*70,e.y+(st.rng.combat.next()-0.5)*70,'#cc8',60,112);}
       bShootAt(st,e,e.sA,200,'#ffe',8);
       bMoveToward(e,p.x,p.y,dt);
     }},
   chaos:{name:'Lord del Caos',color:'#c0f',r:36,hpB:420,spdB:65,
     init(e){e.t=0;e.mT=0;e.mode=0;e.sA=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;
+      const p=getBossTarget(st,e);if(!p)return;
       e.t+=dt;e.mT+=dt;e.sA+=dt*4;
       if(e.mT>3.2){e.mT=0;e.mode=(e.mode+1)%4;}
       if(e.mode===0){bAimed(st,e,p.x,p.y,3,0.38,255,'#c0f',12);bMoveToward(e,p.x,p.y*1.5*dt,dt);}
       else if(e.mode===1){if(e.t>0.16){e.t=0;bShootAt(st,e,e.sA,225,'#f0c',10);}}
       else if(e.mode===2){if(e.t>1.7){e.t=0;bRing(st,e,16,245,'#80f',9);}}
-      else{if(e.t>2){e.t=0;e.x=WALL+50+Math.random()*(W-WALL*2-100);e.y=WALL+50+Math.random()*(H-WALL*2-100);bRing(st,e,8,305,'#fff',13);}}
+      else{if(e.t>2){e.t=0;e.x=WALL+50+st.rng.combat.next()*(W-WALL*2-100);e.y=WALL+50+st.rng.combat.next()*(H-WALL*2-100);bRing(st,e,8,305,'#fff',13);}}
       e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
     }},
   machine:{name:'Macchina Omicida',color:'#4cc',r:34,hpB:460,spdB:30,
     init(e){e.t=0;e.lt=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;
+      const p=getBossTarget(st,e);if(!p)return;
       e.t+=dt;e.lt+=dt;
-      if(e.t>0.65){e.t=0;bRing(st,e,4,215,(Date.now()/500|0)%2?'#4cc':'#0ff',10,(Date.now()/1200));}
+      const simMs=st.time*1000;
+      if(e.t>0.65){e.t=0;bRing(st,e,4,215,((simMs/500)|0)%2?'#4cc':'#0ff',10,(simMs/1200));}
       if(e.lt>2.8){e.lt=0;bAimed(st,e,p.x,p.y,9,0.1,370,'#0ff',15);}
-      e.x=clamp(e.x+Math.cos(Date.now()/1000)*e.spd*dt,WALL+e.r,W-WALL-e.r);
-      e.y=clamp(e.y+Math.sin(Date.now()/1400)*e.spd*dt,WALL+e.r,H-WALL-e.r);
+      e.x=clamp(e.x+Math.cos(simMs/1000)*e.spd*dt,WALL+e.r,W-WALL-e.r);
+      e.y=clamp(e.y+Math.sin(simMs/1400)*e.spd*dt,WALL+e.r,H-WALL-e.r);
     }},
   blood:{name:'Mare di Sangue',color:'#c00',r:36,hpB:500,spdB:55,
     init(e){e.t=0;e._split=false;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;
+      const p=getBossTarget(st,e);if(!p)return;
       bMoveToward(e,p.x,p.y,dt);e.t+=dt;
       if(e.t>0.55){e.t=0;bAimed(st,e,p.x,p.y,5,0.32,225,'#c00',13);bRing(st,e,10,95,'#800',8);}
       if(e.hp<e.maxHp*0.5&&!e._split){e._split=true;bSpawn(st,e.x-55,e.y,'#e00',90,85);bSpawn(st,e.x+55,e.y,'#e00',90,85);}
@@ -375,7 +437,7 @@ const BDEFS={
   eternal:{name:'Essere Eterno',color:'#88f',r:32,hpB:560,spdB:50,
     init(e){e.sA=0;e.t=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;
+      const p=getBossTarget(st,e);if(!p)return;
       e.sA+=dt*1.9;e.t+=dt;
       bAimed(st,e,p.x,p.y,1,0,310,'#fff',15);
       bShootAt(st,e,e.sA,205,'#88f',10);bShootAt(st,e,e.sA+Math.PI,205,'#88f',10);
@@ -386,36 +448,36 @@ const BDEFS={
   oblivion:{name:'Oblio',color:'#888',r:40,hpB:650,spdB:44,
     init(e){e.t=0;e.sA=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;
+      const p=getBossTarget(st,e);if(!p)return;
       e.t+=dt;e.sA+=dt*5;
-      if(e.t>0.25){e.t=0;bRing(st,e,6,235,'#aaa',12,e.sA);bAimed(st,e,p.x,p.y,3,0.15,310,'#fff',15);for(let i=0;i<2;i++){const a=Math.random()*Math.PI*2;st.eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*270,vy:Math.sin(a)*270,r:5,dmg:10,life:2,color:'#666'});}}
+      if(e.t>0.25){e.t=0;bRing(st,e,6,235,'#aaa',12,e.sA);bAimed(st,e,p.x,p.y,3,0.15,310,'#fff',15);for(let i=0;i<2;i++){const a=st.rng.combat.next()*Math.PI*2;st.eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*270,vy:Math.sin(a)*270,r:5,dmg:10,life:2,color:'#666'});}}
       bMoveToward(e,p.x,p.y,dt);
       e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
     }},
   golem:{name:'Golem Antico',color:'#886',r:40,hpB:500,spdB:30,
     init(e){e.t=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;bMoveToward(e,p.x,p.y,dt);e.t+=dt;
+      const p=getBossTarget(st,e);if(!p)return;bMoveToward(e,p.x,p.y,dt);e.t+=dt;
       if(e.t>3){e.t=0;bRing(st,e,12,180,'#aa8',12);bSpawn(st,e.x+40,e.y,'#664',50,60);}
     }},
   dragon:{name:'Drago Infernale',color:'#f40',r:45,hpB:600,spdB:45,
     init(e){e.t=0;e.breath=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;
       if(e.t>4){e.breath+=dt;if(e.breath<1.5){bAimed(st,e,p.x,p.y,5,0.4,250,'#f80',15);}else{e.t=0;e.breath=0;}}
       else bMoveToward(e,p.x,p.y,dt);
     }},
   lich:{name:'Lich',color:'#408',r:30,hpB:450,spdB:50,
     init(e){e.t=0;e.sA=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;e.sA+=dt*3;
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;e.sA+=dt*3;
       if(e.t>1.5){e.t=0;bShootAt(st,e,e.sA,200,'#84f',10);bShootAt(st,e,e.sA+Math.PI,200,'#84f',10);bAimed(st,e,p.x,p.y,1,0,300,'#f0f',12);}
       bMoveToward(e,p.x,p.y,dt*0.5);
     }},
   serpent:{name:'Serpente Gigante',color:'#2a2',r:35,hpB:550,spdB:65,
     init(e){e.t=0;e.dir=1;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;
       if(e.t>2){e.dir*=-1;e.t=0;bRing(st,e,8,220,'#4f4',11);}
       e.x+=Math.cos(e.t*e.dir*4)*e.spd*dt*2;e.y+=Math.sin(e.t*e.dir*4)*e.spd*dt*2;
       bMoveToward(e,p.x,p.y,dt);
@@ -423,32 +485,32 @@ const BDEFS={
   spider:{name:'Madre Ragno',color:'#626',r:38,hpB:480,spdB:55,
     init(e){e.t=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;bMoveToward(e,p.x,p.y,dt);
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;bMoveToward(e,p.x,p.y,dt);
       if(e.t>2.5){e.t=0;bAimed(st,e,p.x,p.y,7,0.2,180,'#a4a',10);bSpawn(st,e.x-30,e.y,'#414',30,90);bSpawn(st,e.x+30,e.y,'#414',30,90);}
     }},
   phantom:{name:'Fantasma',color:'#aaa',r:32,hpB:400,spdB:70,
     init(e){e.t=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;
-      if(e.t>3){e.t=0;e.x=p.x+(Math.random()-0.5)*200;e.y=p.y+(Math.random()-0.5)*200;bRing(st,e,16,150,'#fff',14);}
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;
+      if(e.t>3){e.t=0;e.x=p.x+(st.rng.combat.next()-0.5)*200;e.y=p.y+(st.rng.combat.next()-0.5)*200;bRing(st,e,16,150,'#fff',14);}
       bMoveToward(e,p.x,p.y,dt*0.8);
     }},
   titan:{name:'Titano',color:'#aaf',r:48,hpB:700,spdB:25,
     init(e){e.t=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;bMoveToward(e,p.x,p.y,dt);
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;bMoveToward(e,p.x,p.y,dt);
       if(e.t>1){e.t=0;bAimed(st,e,p.x,p.y,3,0.3,280,'#fff',18);}
     }},
   warden:{name:'Custode',color:'#444',r:36,hpB:650,spdB:35,
     init(e){e.t=0;e.sA=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;e.sA+=dt*2;bMoveToward(e,p.x,p.y,dt);
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;e.sA+=dt*2;bMoveToward(e,p.x,p.y,dt);
       if(e.t>0.5){e.t=0;bShootAt(st,e,e.sA,250,'#f00',12);bShootAt(st,e,e.sA+Math.PI/2,250,'#f00',12);bShootAt(st,e,e.sA+Math.PI,250,'#f00',12);bShootAt(st,e,e.sA-Math.PI/2,250,'#f00',12);}
     }},
   chimera:{name:'Chimera',color:'#da4',r:42,hpB:600,spdB:55,
     init(e){e.t=0;e.mode=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;bMoveToward(e,p.x,p.y,dt);
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;bMoveToward(e,p.x,p.y,dt);
       if(e.t>2.5){e.t=0;e.mode=(e.mode+1)%3;
         if(e.mode===0) bAimed(st,e,p.x,p.y,5,0.2,250,'#f00',12);
         else if(e.mode===1) bRing(st,e,10,200,'#0f0',10);
@@ -458,15 +520,16 @@ const BDEFS={
   mechboss:{name:'Mega-Mech',color:'#0ff',r:45,hpB:800,spdB:30,
     init(e){e.t=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;
+      const simMs=st.time*1000;
       if(e.t>0.8){e.t=0;bAimed(st,e,p.x,p.y,3,0.1,300,'#0ff',15);}
-      e.x=clamp(e.x+Math.cos(Date.now()/800)*e.spd*dt*2,WALL+e.r,W-WALL-e.r);
-      e.y=clamp(e.y+Math.sin(Date.now()/1200)*e.spd*dt*2,WALL+e.r,H-WALL-e.r);
+      e.x=clamp(e.x+Math.cos(simMs/800)*e.spd*dt*2,WALL+e.r,W-WALL-e.r);
+      e.y=clamp(e.y+Math.sin(simMs/1200)*e.spd*dt*2,WALL+e.r,H-WALL-e.r);
     }},
   omega:{name:'Omega',color:'#fff',r:50,hpB:1000,spdB:60,
     init(e){e.t=0;e.sA=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;e.sA+=dt*4;
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;e.sA+=dt*4;
       bMoveToward(e,p.x,p.y,dt);
       if(e.t>0.3){e.t=0;bRing(st,e,8,250,'#f0f',12,e.sA);bAimed(st,e,p.x,p.y,3,0.2,350,'#fff',15);}
     }},
@@ -474,30 +537,28 @@ const BDEFS={
   hydra:{name:'Idra',color:'#4a4',r:40,hpB:580,spdB:40,
     init(e){e.t=0;e._split1=false;e._split2=false;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;bMoveToward(e,p.x,p.y,dt);e.t+=dt;
+      const p=getBossTarget(st,e);if(!p)return;bMoveToward(e,p.x,p.y,dt);e.t+=dt;
       if(e.t>1.2){e.t=0;bAimed(st,e,p.x,p.y,5,0.25,220,'#6c6',12);bRing(st,e,6,160,'#4a4',9);}
-      if(e.hp<e.maxHp*0.6&&!e._split1){e._split1=true;bSpawn(st,e.x-60,e.y,'#6a6',120,95);bSpawn(st,e.x+60,e.y,'#6a6',120,95);showMsg('L\'Idra genera teste!','#4a4');}
+      if(e.hp<e.maxHp*0.6&&!e._split1){e._split1=true;bSpawn(st,e.x-60,e.y,'#6a6',120,95);bSpawn(st,e.x+60,e.y,'#6a6',120,95);emitMsg(st,'L\'Idra genera teste!','#4a4');}
       if(e.hp<e.maxHp*0.25&&!e._split2){e._split2=true;bSpawn(st,e.x,e.y-50,'#8c8',80,110);bSpawn(st,e.x,e.y+50,'#8c8',80,110);}
       e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
     }},
   necro:{name:'Necromante',color:'#608',r:30,hpB:500,spdB:45,
     init(e){e.t=0;e.tp=0;e.sA=0;e.sumT=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;e.tp+=dt;e.sA+=dt*2.5;e.sumT+=dt;
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;e.tp+=dt;e.sA+=dt*2.5;e.sumT+=dt;
       if(e.t>0.8){e.t=0;bAimed(st,e,p.x,p.y,3,0.2,260,'#a4f',12);}
       bShootAt(st,e,e.sA,180,'#80f',8);
-      if(e.tp>3.5){e.tp=0;e.x=WALL+60+Math.random()*(W-WALL*2-120);e.y=WALL+60+Math.random()*(H-WALL*2-120);bRing(st,e,10,200,'#c0f',10);}
-      if(e.sumT>5){e.sumT=0;for(let i=0;i<3;i++)bSpawn(st,e.x+(i-1)*50,e.y+40,'#a08',55,85);showMsg('Risorgete!','#a4f');}
+      if(e.tp>3.5){e.tp=0;e.x=WALL+60+st.rng.combat.next()*(W-WALL*2-120);e.y=WALL+60+st.rng.combat.next()*(H-WALL*2-120);bRing(st,e,10,200,'#c0f',10);}
+      if(e.sumT>5){e.sumT=0;for(let i=0;i<3;i++)bSpawn(st,e.x+(i-1)*50,e.y+40,'#a08',55,85);emitMsg(st,'Risorgete!','#a4f');}
       bMoveToward(e,p.x,p.y,dt*0.4);
       e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
     }},
   kraken:{name:'Kraken',color:'#2688',r:44,hpB:620,spdB:35,
     init(e){e.t=0;e.sA=0;e.ink=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;e.sA+=dt*1.8;e.ink+=dt;
-      // Spiral tentacle bullets
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;e.sA+=dt*1.8;e.ink+=dt;
       if(e.t>0.3){e.t=0;for(let i=0;i<3;i++){const a=e.sA+i*Math.PI*2/3;bShootAt(st,e,a,195,'#48a',10);}}
-      // Ink splash — aimed burst
       if(e.ink>2.5){e.ink=0;bAimed(st,e,p.x,p.y,7,0.15,250,'#246',14);}
       bMoveToward(e,p.x,p.y,dt);
       e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
@@ -505,26 +566,19 @@ const BDEFS={
   forge:{name:'Forgia Vivente',color:'#e80',r:38,hpB:700,spdB:28,
     init(e){e.t=0;e.sA=0;e.turret=0;e.shieldHp=3;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;e.sA+=dt*3;e.turret+=dt;
-      // Rotating laser-like rapid fire
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;e.sA+=dt*3;e.turret+=dt;
       if(e.t>0.15){e.t=0;bShootAt(st,e,e.sA,280,'#f80',9);bShootAt(st,e,e.sA+Math.PI,280,'#f80',9);}
-      // Spawn turret minions
-      if(e.turret>4){e.turret=0;bSpawn(st,WALL+50+Math.random()*(W-WALL*2-100),WALL+50+Math.random()*(H-WALL*2-100),'#c60',45,0);showMsg('Torretta piazzata!','#f80');}
-      // Slow movement
+      if(e.turret>4){e.turret=0;bSpawn(st,WALL+50+st.rng.combat.next()*(W-WALL*2-100),WALL+50+st.rng.combat.next()*(H-WALL*2-100),'#c60',45,0);emitMsg(st,'Torretta piazzata!','#f80');}
       bMoveToward(e,p.x,p.y,dt);
       e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
     }},
   reaper:{name:'Mietitore',color:'#400',r:36,hpB:900,spdB:55,
     init(e){e.t=0;e.tp=0;e.sA=0;e.wave=0;e.phase=0;},
     upd(e,dt,st){
-      const p=st.p1;if(!p)return;e.t+=dt;e.tp+=dt;e.sA+=dt*3.5;e.wave+=dt;
-      // Phase 2 at 50% HP
-      if(e.hp<e.maxHp*0.5&&e.phase===0){e.phase=1;e.spd+=20;showMsg('Il Mietitore si scatena!','#f00');}
-      // Teleport
-      if(e.tp>2.5){e.tp=0;e.x=p.x+(Math.random()-0.5)*180;e.y=p.y+(Math.random()-0.5)*180;e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);bRing(st,e,12,220,'#800',14);}
-      // Scythe wave
+      const p=getBossTarget(st,e);if(!p)return;e.t+=dt;e.tp+=dt;e.sA+=dt*3.5;e.wave+=dt;
+      if(e.hp<e.maxHp*0.5&&e.phase===0){e.phase=1;e.spd+=20;emitMsg(st,'Il Mietitore si scatena!','#f00');}
+      if(e.tp>2.5){e.tp=0;e.x=p.x+(st.rng.combat.next()-0.5)*180;e.y=p.y+(st.rng.combat.next()-0.5)*180;e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);bRing(st,e,12,220,'#800',14);}
       if(e.wave>1.2){e.wave=0;const a=Math.atan2(p.y-e.y,p.x-e.x);for(let i=-3;i<=3;i++)bShootAt(st,e,a+i*0.12,300,'#f00',e.phase?18:14);}
-      // Spiral in phase 2
       if(e.phase&&e.t>0.2){e.t=0;bShootAt(st,e,e.sA,240,'#c00',11);}
       bMoveToward(e,p.x,p.y,dt);
       e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
@@ -532,7 +586,7 @@ const BDEFS={
 };
 
 // ══ ENEMY TYPES ══
-const ET={
+export const ET = {
   normal: {color:'#c84',r:14,hpM:1,   sM:1,   dM:1,  cM:1,  shoot:false,keep:false},
   fast:   {color:'#c4f',r:9, hpM:0.4, sM:2.1, dM:0.6,cM:0.6,shoot:false,keep:false},
   tank:   {color:'#48f',r:22,hpM:4.2, sM:0.4, dM:2.2,cM:2.5,shoot:false,keep:false},

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Crown of Ashes — Week 1 Verification</title>
+  <style>
+    body { font-family: monospace; background: #111; color: #eee; padding: 20px; }
+    .pass { color: #4f4; }
+    .fail { color: #f44; }
+    pre { background: #1a1a1a; padding: 12px; border-radius: 6px; }
+    iframe { width: 720px; height: 560px; border: 1px solid #333; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>Crown of Ashes — Test Suite</h1>
+  <div id="summary">Running...</div>
+  <pre id="output"></pre>
+  <iframe id="gameFrame" src="../index.html"></iframe>
+  <script type="module">
+    import { runAllSuiteTests } from './suite.js';
+
+    const results = runAllSuiteTests();
+
+    async function runClientSmokeTest() {
+      const frame = document.getElementById('gameFrame');
+      const errors = [];
+      await new Promise((resolve) => {
+        if (frame.contentDocument?.readyState === 'complete' && frame.contentWindow?.location?.pathname?.endsWith('index.html')) {
+          resolve();
+        } else {
+          frame.addEventListener('load', resolve, { once: true });
+        }
+      });
+
+      const win = frame.contentWindow;
+      win.addEventListener('error', (e) => errors.push(e.message || String(e.error)));
+      win.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
+
+      const waitMs = (ms = 80) => new Promise((resolve) => setTimeout(resolve, ms));
+
+      const key = (k) => {
+        win.dispatchEvent(new win.KeyboardEvent('keydown', { key: k, bubbles: true }));
+        win.dispatchEvent(new win.KeyboardEvent('keyup', { key: k, bubbles: true }));
+      };
+
+      await waitMs(120);
+      const canvas = win.document.getElementById('c');
+      if (!canvas || canvas.width === 0 || canvas.height === 0) {
+        throw new Error(`Canvas did not initialize with non-zero dimensions (${canvas?.width}x${canvas?.height}, errors=${errors.join('; ')})`);
+      }
+      const ctx = canvas.getContext('2d');
+      const menuPixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const nonZeroMenu = menuPixels.some((v, idx) => idx % 4 !== 3 && v > 0);
+      if (!nonZeroMenu) throw new Error(`Main menu rendered blank canvas (${canvas.width}x${canvas.height}, errors=${errors.join('; ')})`);
+
+      // Menu -> CharSel -> Next Char -> Start Game -> Move/Dash -> Inventory -> Pause -> Save/Load
+      key('Enter');
+      await waitMs(60);
+      key('ArrowRight');
+      await waitMs(60);
+      key('Enter');
+      await waitMs(120);
+
+      win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'd', bubbles: true }));
+      await waitMs(120);
+      key('Shift');
+      await waitMs(120);
+      win.dispatchEvent(new win.KeyboardEvent('keyup', { key: 'd', bubbles: true }));
+
+      key('Tab');
+      await waitMs(60);
+      key('Tab');
+      await waitMs(60);
+      key('F5');
+      await waitMs(60);
+      key('p');
+      await waitMs(60);
+      key('F9');
+      await waitMs(80);
+
+      if (errors.length > 0) {
+        throw new Error('Client runtime errors: ' + errors.join('; '));
+      }
+
+      const gamePixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const nonZeroGame = gamePixels.some((v, idx) => idx % 4 !== 3 && v > 0);
+      if (!nonZeroGame) throw new Error('Gameplay rendered blank canvas');
+
+      return { canvas: `${canvas.width}x${canvas.height}`, errors: 0 };
+    }
+
+    try {
+      const meta = await runClientSmokeTest();
+      results.push({ name: 'client: index.html ES modules + Menu/CharSel/Game/Dash/Inv/Save/Load smoke test', ok: true, meta });
+    } catch (err) {
+      results.push({ name: 'client: index.html ES modules + Menu/CharSel/Game/Dash/Inv/Save/Load smoke test', ok: false, error: err.message });
+    }
+
+    const passed = results.filter(r => r.ok).length;
+    const failed = results.length - passed;
+    document.getElementById('summary').innerHTML =
+      failed === 0
+        ? `<span class="pass">ALL ${passed}/${results.length} PASSED</span>`
+        : `<span class="fail">${failed} FAILED (${passed}/${results.length} passed)</span>`;
+    document.getElementById('output').textContent = results
+      .map(r => (r.ok ? `PASS: ${r.name}${r.meta ? ' ' + JSON.stringify(r.meta) : ''}` : `FAIL: ${r.name} -> ${r.error}`))
+      .join('\n');
+    window.__TEST_RESULTS__ = { passed, failed, results };
+  </script>
+</body>
+</html>
