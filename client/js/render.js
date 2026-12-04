@@ -4,7 +4,7 @@ import { CHARS, RARITY, getFloor } from '../shared/data.js';
 import { canvas, ctx, view, mouse, ui, client } from './state.js';
 import { assetsState, isAssetsReady, hasAnim, hasSprite, getAnim, drawSprite } from './assets.js';
 import { Animator } from './animator.js';
-import { roundRect } from './utils.js';
+import { roundRect, spawnFxSprite } from './utils.js';
 import { hasSavedRun, getSaveScores } from './save.js';
 import { netState, netSim } from './net.js';
 import { getPredictionStats } from './predict.js';
@@ -12,6 +12,52 @@ import { getInterpBufferLength } from './interp.js';
 import { isMuted } from './audio.js';
 
 const _lastPlayerPos = new Map();
+const _enemyVisuals = new Map(); // id -> { x, y, hp, fam, flashUntil }
+let _enemyTrackRoom = null;
+
+function getEnemyFamily(e) {
+  const t = e?.type;
+  if (t && hasAnim(`enemy_${t}_idle`)) return t;
+  return hasAnim('enemy_mini_idle') ? 'mini' : 'normal';
+}
+
+function syncEnemyVisuals(world, room, nowSec) {
+  const rk = `${world.floorIdx}:${world.currentRoom}`;
+  if (_enemyTrackRoom !== rk) {
+    _enemyTrackRoom = rk;
+    _enemyVisuals.clear();
+  }
+  const seen = new Set();
+  for (let i = 0; i < room.enemies.length; i++) {
+    const e = room.enemies[i];
+    if (e.isBoss) continue;
+    const id = e.id ?? i;
+    seen.add(id);
+    const fam = getEnemyFamily(e);
+    const prev = _enemyVisuals.get(id);
+    if (!prev) {
+      _enemyVisuals.set(id, { x: e.x, y: e.y, hp: e.hp, fam, flashUntil: 0 });
+    } else {
+      if (e.hp < prev.hp) {
+        prev.flashUntil = nowSec + 0.11;
+      }
+      prev.x = e.x;
+      prev.y = e.y;
+      prev.hp = e.hp;
+      prev.fam = fam;
+    }
+  }
+  for (const [id, prev] of _enemyVisuals.entries()) {
+    if (!seen.has(id)) {
+      const deathAnim = `enemy_${prev.fam}_death`;
+      if (hasAnim(deathAnim)) {
+        spawnFxSprite(prev.x, prev.y, deathAnim, 0.42, 2);
+      }
+      _enemyVisuals.delete(id);
+      client.animators.delete(`enemy_${id}`);
+    }
+  }
+}
 
 function getEntityAnimator(entityKey, animName) {
   let anim = client.animators.get(entityKey);
@@ -629,7 +675,175 @@ function drawGame() {
   });
 
   const usePix = !ui.useLegacyShapes && isAssetsReady();
-  const bulletTickFrame = Math.floor((world.time || (Date.now() / 1000)) * 8);
+  const nowSec = world.time || (Date.now() / 1000);
+  const bulletTickFrame = Math.floor(nowSec * 8);
+
+  if (usePix) {
+    syncEnemyVisuals(world, room, nowSec);
+  }
+
+  // Y-sorted enemies (non-bosses rendered with full Phase 4 pixel-art sprites, telegraphs, hurt-flash & elite crowns)
+  const sortedEnemies = room.enemies.slice().sort((a, b) => a.y - b.y);
+  sortedEnemies.forEach(e => {
+    const eyeTarget = world.players.find(pl => pl && pl.hp > 0) || p1;
+    const ea = eyeTarget ? Math.atan2(eyeTarget.y - e.y, eyeTarget.x - e.x) : 0;
+
+    if (usePix && !e.isBoss) {
+      const fam = getEnemyFamily(e);
+      const id = e.id ?? 0;
+      const vis = _enemyVisuals.get(id);
+      const isFlashing = Boolean(vis && nowSec < vis.flashUntil);
+
+      // Determine pre-attack telegraph state (every attack readable before it hits!)
+      let isTelegraph = false;
+      let healTarget = null;
+      if (e.shoot && e.sCd > 0 && e.sCd <= 0.48) {
+        isTelegraph = true;
+      } else if (fam === 'healer') {
+        for (let ai = 0; ai < room.enemies.length; ai++) {
+          const ally = room.enemies[ai];
+          if (ally !== e && ally.hp < ally.maxHp && dist2(e.x, e.y, ally.x, ally.y) < 120 * 120) {
+            isTelegraph = true;
+            healTarget = ally;
+            break;
+          }
+        }
+      } else if (eyeTarget && !e.shoot) {
+        const meleeWarn = e.r + (eyeTarget.r || 12) + 42;
+        if (dist2(e.x, e.y, eyeTarget.x, eyeTarget.y) < meleeWarn * meleeWarn) {
+          isTelegraph = true;
+        }
+      }
+
+      // Healer dotted emerald tether beam when healing an injured ally
+      if (healTarget) {
+        const steps = 6;
+        for (let si = 1; si < steps; si++) {
+          const t = si / steps;
+          const bx = Math.round(e.x + (healTarget.x - e.x) * t);
+          const by = Math.round(e.y + (healTarget.y - e.y) * t);
+          ctx.fillStyle = (si + bulletTickFrame) % 2 === 0 ? '#9ef266' : '#52b043';
+          ctx.fillRect(bx - 2, by - 2, 4, 4);
+        }
+      }
+
+      // Soft ground shadow (strict integer scale)
+      if (hasSprite('shadow_00')) {
+        const shScale = e.r <= 10 ? 1 : 2;
+        drawSprite(ctx, 'shadow_00', e.x, e.y + e.r - 1, { scale: shScale, alpha: 0.72 * al });
+      }
+
+      // Subtle elite golden aura ring on floor
+      if (e.elite) {
+        ctx.strokeStyle = 'rgba(242, 198, 73, 0.55)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(Math.round(e.x), Math.round(e.y + e.r - 2), e.r + 4, Math.max(6, e.r * 0.4), 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Select animation state
+      const desiredAnim = isFlashing && hasAnim(`enemy_${fam}_hurt`)
+        ? `enemy_${fam}_hurt`
+        : (isTelegraph && hasAnim(`enemy_${fam}_telegraph`) ? `enemy_${fam}_telegraph` : `enemy_${fam}_idle`);
+
+      const anim = getEntityAnimator(`enemy_${id}`, desiredAnim);
+      anim.speed = e.frozen > 0 ? 0 : (isTelegraph ? 1.2 : 1.0);
+      const fk = anim.getFrameKey();
+
+      // Status / hurt tint (crisp palette colors)
+      let tint = null;
+      if (isFlashing) tint = '#ffffff';
+      else if (e.frozen > 0) tint = 'rgba(69, 196, 224, 0.55)';
+      else if (e.poisoned > 0 && (bulletTickFrame % 2 === 0)) tint = 'rgba(158, 242, 102, 0.35)';
+      else if (e.burning > 0 && (bulletTickFrame % 2 === 0)) tint = 'rgba(245, 126, 39, 0.42)';
+
+      if (fk && hasSprite(fk)) {
+        drawSprite(ctx, fk, e.x, e.y + e.r, {
+          flipX: Math.cos(ea) < 0,
+          scale: 2,
+          alpha: al,
+          tint,
+        });
+      }
+
+      // Ranged pre-shot aim glint so player reads every projectile before it spawns
+      if (e.shoot && isTelegraph) {
+        const gx = Math.round(e.x + Math.cos(ea) * (e.r + 4));
+        const gy = Math.round(e.y + Math.sin(ea) * (e.r + 4));
+        ctx.fillStyle = '#ff2478';
+        ctx.fillRect(gx - 3, gy - 3, 6, 6);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(gx - 1, gy - 1, 2, 2);
+      }
+
+      // Floating animated Elite Crown
+      if (e.elite && hasAnim('enemy_elite_crown')) {
+        const crAnim = getAnim('enemy_elite_crown');
+        const crKey = crAnim.frames[Math.floor(nowSec * 4) % crAnim.frames.length];
+        drawSprite(ctx, crKey, e.x, e.y - e.r - 12, { scale: 2, alpha: al });
+      }
+
+      // Crisp pixel HP bar
+      const bw = Math.max(24, Math.round(e.r * 2.2));
+      const bx = Math.round(e.x - bw / 2);
+      const by = Math.round(e.y - e.r - (e.elite ? 24 : 13));
+      ctx.fillStyle = '#0b0910';
+      ctx.fillRect(bx - 1, by - 1, bw + 2, 6);
+      ctx.fillStyle = '#2b0d14';
+      ctx.fillRect(bx, by, bw, 4);
+      ctx.fillStyle = e.frozen > 0 ? '#45c4e0' : e.poisoned > 0 ? '#9ef266' : e.elite ? '#f2c649' : '#ff3838';
+      ctx.fillRect(bx, by, Math.round(bw * Math.max(0, e.hp / e.maxHp)), 4);
+      return;
+    }
+
+    if (e.elite) { ctx.fillStyle = 'rgba(240,160,0,0.14)'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 10, 0, Math.PI * 2); ctx.fill(); }
+    ['frozen', 'poisoned', 'burning'].forEach((s, si) => {
+      if (e[s] > 0) {
+        const c = ['rgba(100,220,255,0.22)', 'rgba(80,200,80,0.22)', 'rgba(255,100,0,0.22)'][si];
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r, e.r * 0.8, e.r * 0.3, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = e.frozen > 0 ? '#8ff' : e.poisoned > 0 ? '#8d8' : e.burning > 0 ? '#f84' : e.color;
+    ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+    if (e.isBoss) { ctx.strokeStyle = '#f80'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.stroke(); }
+    else if (e.elite) { ctx.strokeStyle = '#fa0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(e.x + Math.cos(ea) * e.r * 0.44, e.y + Math.sin(ea) * e.r * 0.44, Math.max(2, e.r * 0.22), 0, Math.PI * 2); ctx.fill();
+    const bw = e.r * 2.5;
+    ctx.fillStyle = '#111'; ctx.fillRect(e.x - bw / 2, e.y - e.r - 11, bw, 5);
+    ctx.fillStyle = e.frozen > 0 ? '#8ff' : e.poisoned > 0 ? '#4f4' : e.isBoss ? '#f60' : e.elite ? '#fa0' : '#e44';
+    ctx.fillRect(e.x - bw / 2, e.y - e.r - 11, bw * Math.max(0, e.hp / e.maxHp), 5);
+  });
+
+  // Projectiles drawn ABOVE enemies so bullets are never obscured!
+  world.eBullets.forEach(b => {
+    if (usePix && (hasAnim('proj_boss') || hasAnim('proj_enemy'))) {
+      const animName = (b.r >= 7 && hasAnim('proj_boss')) ? 'proj_boss' : 'proj_enemy';
+      const anim = getAnim(animName);
+      const fk = anim.frames[bulletTickFrame % anim.frames.length];
+      drawSprite(ctx, fk, b.x, b.y, { scale: 2, alpha: al });
+    } else {
+      ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 6;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    }
+  });
+
+  world.bullets.forEach(b => {
+    if (usePix) {
+      const animName = getPlayerBulletAnim(b);
+      if (animName) {
+        const anim = getAnim(animName);
+        const fk = anim.frames[bulletTickFrame % anim.frames.length];
+        const directional = animName === 'proj_pierce' || animName === 'proj_burn';
+        const orient = directional ? bulletOrientation(b.vx || 1, b.vy || 0) : { flipX: false, rotation90: 0 };
+        drawSprite(ctx, fk, b.x, b.y, { scale: 2, alpha: al, flipX: orient.flipX, rotation90: orient.rotation90 });
+        return;
+      }
+    }
+    ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 9;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+  });
 
   client.particles.forEach(pt => {
     if (pt.isText) {
@@ -651,56 +865,6 @@ function drawGame() {
     }
   });
   ctx.globalAlpha = al;
-
-  world.eBullets.forEach(b => {
-    if (usePix && (hasAnim('proj_boss') || hasAnim('proj_enemy'))) {
-      const animName = (b.r >= 7 && hasAnim('proj_boss')) ? 'proj_boss' : 'proj_enemy';
-      const anim = getAnim(animName);
-      const fk = anim.frames[bulletTickFrame % anim.frames.length];
-      drawSprite(ctx, fk, b.x, b.y, { scale: 2, alpha: al });
-    } else {
-      ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 6;
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-    }
-  });
-
-  room.enemies.forEach(e => {
-    if (e.elite) { ctx.fillStyle = 'rgba(240,160,0,0.14)'; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 10, 0, Math.PI * 2); ctx.fill(); }
-    ['frozen', 'poisoned', 'burning'].forEach((s, si) => {
-      if (e[s] > 0) {
-        const c = ['rgba(100,220,255,0.22)', 'rgba(80,200,80,0.22)', 'rgba(255,100,0,0.22)'][si];
-        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(e.x, e.y, e.r + 7, 0, Math.PI * 2); ctx.fill();
-      }
-    });
-    ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r, e.r * 0.8, e.r * 0.3, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = e.frozen > 0 ? '#8ff' : e.poisoned > 0 ? '#8d8' : e.burning > 0 ? '#f84' : e.color;
-    ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
-    if (e.isBoss) { ctx.strokeStyle = '#f80'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.stroke(); }
-    else if (e.elite) { ctx.strokeStyle = '#fa0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.stroke(); }
-    const eyeTarget = world.players.find(pl => pl && pl.hp > 0) || p1;
-    const ea = eyeTarget ? Math.atan2(eyeTarget.y - e.y, eyeTarget.x - e.x) : 0;
-    ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(e.x + Math.cos(ea) * e.r * 0.44, e.y + Math.sin(ea) * e.r * 0.44, Math.max(2, e.r * 0.22), 0, Math.PI * 2); ctx.fill();
-    const bw = e.r * 2.5;
-    ctx.fillStyle = '#111'; ctx.fillRect(e.x - bw / 2, e.y - e.r - 11, bw, 5);
-    ctx.fillStyle = e.frozen > 0 ? '#8ff' : e.poisoned > 0 ? '#4f4' : e.isBoss ? '#f60' : e.elite ? '#fa0' : '#e44';
-    ctx.fillRect(e.x - bw / 2, e.y - e.r - 11, bw * Math.max(0, e.hp / e.maxHp), 5);
-  });
-
-  world.bullets.forEach(b => {
-    if (usePix) {
-      const animName = getPlayerBulletAnim(b);
-      if (animName) {
-        const anim = getAnim(animName);
-        const fk = anim.frames[bulletTickFrame % anim.frames.length];
-        const directional = animName === 'proj_pierce' || animName === 'proj_burn';
-        const orient = directional ? bulletOrientation(b.vx || 1, b.vy || 0) : { flipX: false, rotation90: 0 };
-        drawSprite(ctx, fk, b.x, b.y, { scale: 2, alpha: al, flipX: orient.flipX, rotation90: orient.rotation90 });
-        return;
-      }
-    }
-    ctx.fillStyle = b.color; ctx.shadowColor = b.color; ctx.shadowBlur = 9;
-    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
-  });
 
   world.players.forEach((p, pi) => {
     if (!p) return;

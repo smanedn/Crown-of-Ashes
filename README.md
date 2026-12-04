@@ -46,7 +46,13 @@ Crown-of-Ashes/
 ├── client/
 │   ├── index.html
 │   ├── css/style.css
-│   └── js/                # main, state, net, lobbyUi, predict, interp, input, audio, render, save, utils
+│   ├── assets/atlases/    # Packed pixel-art sprite atlases + manifest.json
+│   └── js/                # main, state, assets, animator, net, lobbyUi, predict, interp, input, audio, render, save, utils
+├── art/
+│   ├── palette/           # 48-color master palette (palette.json + palette.png)
+│   ├── source/            # Source pixel-art PNGs (characters, enemies, bosses, tiles, items, fx, ui)
+│   ├── tools/             # Zero-dependency Python sprite generators, atlas packer, validator & preview.html
+│   └── review/            # Phase contact sheets & automated QA checks
 ├── scripts/bots.js        # Multi-room 4-player WebSocket stress bots
 ├── deploy/                # Caddyfile & nginx.conf templates for HTTPS/wss://
 ├── tests/                 # Determinism, purity, lobby, netcode, boss, reconnect & SQLite suites
@@ -86,14 +92,21 @@ Browsers block `ws://` from `https://` pages. Put the container behind HTTPS usi
 | `P` / `Esc` / `Start` | Pause |
 | `O` (Menu) | Open Online Lobby |
 | `V` | Mute / Unmute chiptune SFX |
-| `F3` | Toggle Netcode Debug Overlay (ping, tick, snap bytes, unconfirmed inputs, pred error) |
+| `F2` | Toggle Pixel-Art Sprites / Legacy Geometric Shapes |
+| `F3` | Toggle Netcode Debug Overlay + Exact Hitbox Outlines |
 | `F4` | Toggle Simulated Latency (`120 ms ±30 ms, 3% loss`) — or append `?lag=120&jitter=30&loss=0.03` |
 | `F5` / `F9` (Offline) | Quick Save / Quick Load local run |
 
-## Testing & Stress Bots
+## Testing, Art Pipeline & Stress Bots
 
 ```bash
-# Run all unit, determinism, purity guard, netcode, boss, reconnect, and SQLite tests
+# Validate 48-color master palette, outlines, naming & packed atlas integrity
+python3 -B art/tools/validate_art.py
+
+# Rebuild packed sprite atlases into client/assets/atlases/
+python3 -B art/tools/pack_atlas.py
+
+# Run all unit, art-pipeline, determinism, purity guard, netcode & server tests
 docker run --rm crown-of-ashes-game npm test
 
 # Run 4-player WebSocket stress bots (4 rooms x 4 bots for 10s)

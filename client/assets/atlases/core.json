@@ -4,11 +4,11 @@
     "image": "core.png",
     "size": {
       "w": 256,
-      "h": 208
+      "h": 192
     },
     "pixelRatio": 2,
-    "frameCount": 69,
-    "animCount": 33
+    "frameCount": 63,
+    "animCount": 27
   },
   "frames": {
     "boss_slime_idle_00": {
@@ -72,92 +72,8 @@
       ],
       "folder": "fx"
     },
-    "enemy_tank_idle_00": {
-      "x": 67,
-      "y": 103,
-      "w": 24,
-      "h": 24,
-      "pivot": [
-        12,
-        21
-      ],
-      "folder": "enemies",
-      "hitbox": {
-        "r": 17
-      }
-    },
-    "enemy_tank_telegraph_00": {
-      "x": 92,
-      "y": 103,
-      "w": 24,
-      "h": 24,
-      "pivot": [
-        12,
-        21
-      ],
-      "folder": "enemies",
-      "hitbox": {
-        "r": 17
-      }
-    },
-    "enemy_normal_idle_00": {
-      "x": 117,
-      "y": 103,
-      "w": 20,
-      "h": 20,
-      "pivot": [
-        10,
-        17
-      ],
-      "folder": "enemies",
-      "hitbox": {
-        "r": 12
-      }
-    },
-    "enemy_normal_telegraph_00": {
-      "x": 138,
-      "y": 103,
-      "w": 20,
-      "h": 20,
-      "pivot": [
-        10,
-        17
-      ],
-      "folder": "enemies",
-      "hitbox": {
-        "r": 12
-      }
-    },
-    "enemy_shooter_idle_00": {
-      "x": 159,
-      "y": 103,
-      "w": 20,
-      "h": 20,
-      "pivot": [
-        10,
-        17
-      ],
-      "folder": "enemies",
-      "hitbox": {
-        "r": 12
-      }
-    },
-    "enemy_shooter_telegraph_00": {
-      "x": 180,
-      "y": 103,
-      "w": 20,
-      "h": 20,
-      "pivot": [
-        10,
-        17
-      ],
-      "folder": "enemies",
-      "hitbox": {
-        "r": 12
-      }
-    },
     "fx_explode_00": {
-      "x": 201,
+      "x": 67,
       "y": 103,
       "w": 20,
       "h": 20,
@@ -168,7 +84,7 @@
       "folder": "fx"
     },
     "fx_explode_01": {
-      "x": 222,
+      "x": 88,
       "y": 103,
       "w": 20,
       "h": 20,
@@ -179,8 +95,8 @@
       "folder": "fx"
     },
     "fx_explode_02": {
-      "x": 1,
-      "y": 136,
+      "x": 109,
+      "y": 103,
       "w": 20,
       "h": 20,
       "pivot": [
@@ -190,8 +106,8 @@
       "folder": "fx"
     },
     "fx_explode_03": {
-      "x": 22,
-      "y": 136,
+      "x": 130,
+      "y": 103,
       "w": 20,
       "h": 20,
       "pivot": [
@@ -201,8 +117,8 @@
       "folder": "fx"
     },
     "tile_caverna_trapdoor": {
-      "x": 43,
-      "y": 136,
+      "x": 151,
+      "y": 103,
       "w": 24,
       "h": 18,
       "pivot": [
@@ -212,8 +128,8 @@
       "folder": "tiles"
     },
     "tile_caverna_door_boss": {
-      "x": 68,
-      "y": 136,
+      "x": 176,
+      "y": 103,
       "w": 24,
       "h": 16,
       "pivot": [
@@ -223,8 +139,8 @@
       "folder": "tiles"
     },
     "tile_caverna_door_locked": {
-      "x": 93,
-      "y": 136,
+      "x": 201,
+      "y": 103,
       "w": 24,
       "h": 16,
       "pivot": [
@@ -234,8 +150,8 @@
       "folder": "tiles"
     },
     "tile_caverna_door_open": {
-      "x": 118,
-      "y": 136,
+      "x": 226,
+      "y": 103,
       "w": 24,
       "h": 16,
       "pivot": [
@@ -245,7 +161,7 @@
       "folder": "tiles"
     },
     "tile_caverna_door_sealed": {
-      "x": 143,
+      "x": 1,
       "y": 136,
       "w": 24,
       "h": 16,
@@ -256,7 +172,7 @@
       "folder": "tiles"
     },
     "boss_slime_icon_00": {
-      "x": 168,
+      "x": 26,
       "y": 136,
       "w": 16,
       "h": 16,
@@ -267,7 +183,7 @@
       "folder": "bosses"
     },
     "fx_dash_00": {
-      "x": 185,
+      "x": 43,
       "y": 136,
       "w": 16,
       "h": 16,
@@ -278,7 +194,7 @@
       "folder": "fx"
     },
     "fx_dash_01": {
-      "x": 202,
+      "x": 60,
       "y": 136,
       "w": 16,
       "h": 16,
@@ -289,7 +205,7 @@
       "folder": "fx"
     },
     "fx_dash_02": {
-      "x": 219,
+      "x": 77,
       "y": 136,
       "w": 16,
       "h": 16,
@@ -300,7 +216,7 @@
       "folder": "fx"
     },
     "item_crown_00": {
-      "x": 236,
+      "x": 94,
       "y": 136,
       "w": 16,
       "h": 16,
@@ -311,8 +227,8 @@
       "folder": "items"
     },
     "tile_caverna_floor_0": {
-      "x": 1,
-      "y": 157,
+      "x": 111,
+      "y": 136,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -322,8 +238,8 @@
       "folder": "tiles"
     },
     "tile_caverna_floor_1": {
-      "x": 18,
-      "y": 157,
+      "x": 128,
+      "y": 136,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -333,8 +249,8 @@
       "folder": "tiles"
     },
     "tile_caverna_floor_2": {
-      "x": 35,
-      "y": 157,
+      "x": 145,
+      "y": 136,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -344,8 +260,8 @@
       "folder": "tiles"
     },
     "tile_caverna_floor_3": {
-      "x": 52,
-      "y": 157,
+      "x": 162,
+      "y": 136,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -355,8 +271,8 @@
       "folder": "tiles"
     },
     "tile_caverna_prop_bones": {
-      "x": 69,
-      "y": 157,
+      "x": 179,
+      "y": 136,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -366,8 +282,8 @@
       "folder": "tiles"
     },
     "tile_caverna_prop_brazier": {
-      "x": 86,
-      "y": 157,
+      "x": 196,
+      "y": 136,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -377,8 +293,8 @@
       "folder": "tiles"
     },
     "tile_caverna_prop_pillar": {
-      "x": 103,
-      "y": 157,
+      "x": 213,
+      "y": 136,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -388,8 +304,8 @@
       "folder": "tiles"
     },
     "tile_caverna_prop_urn": {
-      "x": 120,
-      "y": 157,
+      "x": 230,
+      "y": 136,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -399,8 +315,8 @@
       "folder": "tiles"
     },
     "tile_caverna_wall_corner": {
-      "x": 137,
-      "y": 157,
+      "x": 1,
+      "y": 153,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -410,8 +326,8 @@
       "folder": "tiles"
     },
     "tile_caverna_wall_side": {
-      "x": 154,
-      "y": 157,
+      "x": 18,
+      "y": 153,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -421,8 +337,8 @@
       "folder": "tiles"
     },
     "tile_caverna_wall_top": {
-      "x": 171,
-      "y": 157,
+      "x": 35,
+      "y": 153,
       "w": 16,
       "h": 16,
       "pivot": [
@@ -432,8 +348,8 @@
       "folder": "tiles"
     },
     "fx_hit_00": {
-      "x": 188,
-      "y": 157,
+      "x": 52,
+      "y": 153,
       "w": 12,
       "h": 12,
       "pivot": [
@@ -443,8 +359,8 @@
       "folder": "fx"
     },
     "fx_hit_01": {
-      "x": 201,
-      "y": 157,
+      "x": 65,
+      "y": 153,
       "w": 12,
       "h": 12,
       "pivot": [
@@ -454,8 +370,8 @@
       "folder": "fx"
     },
     "fx_hit_02": {
-      "x": 214,
-      "y": 157,
+      "x": 78,
+      "y": 153,
       "w": 12,
       "h": 12,
       "pivot": [
@@ -465,8 +381,8 @@
       "folder": "fx"
     },
     "item_pedestal_00": {
-      "x": 227,
-      "y": 157,
+      "x": 91,
+      "y": 153,
       "w": 16,
       "h": 10,
       "pivot": [
@@ -476,8 +392,8 @@
       "folder": "items"
     },
     "proj_boss_00": {
-      "x": 244,
-      "y": 157,
+      "x": 108,
+      "y": 153,
       "w": 10,
       "h": 10,
       "pivot": [
@@ -490,8 +406,8 @@
       }
     },
     "proj_boss_01": {
-      "x": 1,
-      "y": 174,
+      "x": 119,
+      "y": 153,
       "w": 10,
       "h": 10,
       "pivot": [
@@ -504,8 +420,8 @@
       }
     },
     "proj_explode_00": {
-      "x": 12,
-      "y": 174,
+      "x": 130,
+      "y": 153,
       "w": 10,
       "h": 10,
       "pivot": [
@@ -518,8 +434,8 @@
       }
     },
     "proj_explode_01": {
-      "x": 23,
-      "y": 174,
+      "x": 141,
+      "y": 153,
       "w": 10,
       "h": 10,
       "pivot": [
@@ -532,8 +448,8 @@
       }
     },
     "shadow_00": {
-      "x": 34,
-      "y": 174,
+      "x": 152,
+      "y": 153,
       "w": 20,
       "h": 8,
       "pivot": [
@@ -543,8 +459,8 @@
       "folder": "fx"
     },
     "proj_burn_00": {
-      "x": 55,
-      "y": 174,
+      "x": 173,
+      "y": 153,
       "w": 10,
       "h": 8,
       "pivot": [
@@ -557,8 +473,8 @@
       }
     },
     "proj_burn_01": {
-      "x": 66,
-      "y": 174,
+      "x": 184,
+      "y": 153,
       "w": 10,
       "h": 8,
       "pivot": [
@@ -571,8 +487,8 @@
       }
     },
     "heart_empty_00": {
-      "x": 77,
-      "y": 174,
+      "x": 195,
+      "y": 153,
       "w": 9,
       "h": 8,
       "pivot": [
@@ -582,8 +498,8 @@
       "folder": "ui"
     },
     "heart_full_00": {
-      "x": 87,
-      "y": 174,
+      "x": 205,
+      "y": 153,
       "w": 9,
       "h": 8,
       "pivot": [
@@ -593,8 +509,8 @@
       "folder": "ui"
     },
     "heart_half_00": {
-      "x": 97,
-      "y": 174,
+      "x": 215,
+      "y": 153,
       "w": 9,
       "h": 8,
       "pivot": [
@@ -604,8 +520,8 @@
       "folder": "ui"
     },
     "coin_00": {
-      "x": 107,
-      "y": 174,
+      "x": 225,
+      "y": 153,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -615,8 +531,8 @@
       "folder": "ui"
     },
     "fx_muzzle_00": {
-      "x": 116,
-      "y": 174,
+      "x": 234,
+      "y": 153,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -626,8 +542,8 @@
       "folder": "fx"
     },
     "fx_muzzle_01": {
-      "x": 125,
-      "y": 174,
+      "x": 243,
+      "y": 153,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -637,8 +553,8 @@
       "folder": "fx"
     },
     "proj_bounce_00": {
-      "x": 134,
-      "y": 174,
+      "x": 1,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -651,8 +567,8 @@
       }
     },
     "proj_bounce_01": {
-      "x": 143,
-      "y": 174,
+      "x": 10,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -665,8 +581,8 @@
       }
     },
     "proj_enemy_00": {
-      "x": 152,
-      "y": 174,
+      "x": 19,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -679,8 +595,8 @@
       }
     },
     "proj_enemy_01": {
-      "x": 161,
-      "y": 174,
+      "x": 28,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -693,8 +609,8 @@
       }
     },
     "proj_freeze_00": {
-      "x": 170,
-      "y": 174,
+      "x": 37,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -707,8 +623,8 @@
       }
     },
     "proj_freeze_01": {
-      "x": 179,
-      "y": 174,
+      "x": 46,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -721,8 +637,8 @@
       }
     },
     "proj_homing_00": {
-      "x": 188,
-      "y": 174,
+      "x": 55,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -735,8 +651,8 @@
       }
     },
     "proj_homing_01": {
-      "x": 197,
-      "y": 174,
+      "x": 64,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -749,8 +665,8 @@
       }
     },
     "proj_player_00": {
-      "x": 206,
-      "y": 174,
+      "x": 73,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -763,8 +679,8 @@
       }
     },
     "proj_player_01": {
-      "x": 215,
-      "y": 174,
+      "x": 82,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -777,8 +693,8 @@
       }
     },
     "proj_poison_00": {
-      "x": 224,
-      "y": 174,
+      "x": 91,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -791,8 +707,8 @@
       }
     },
     "proj_poison_01": {
-      "x": 233,
-      "y": 174,
+      "x": 100,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -805,8 +721,8 @@
       }
     },
     "proj_split_00": {
-      "x": 242,
-      "y": 174,
+      "x": 109,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -819,8 +735,8 @@
       }
     },
     "proj_split_01": {
-      "x": 1,
-      "y": 185,
+      "x": 118,
+      "y": 170,
       "w": 8,
       "h": 8,
       "pivot": [
@@ -833,8 +749,8 @@
       }
     },
     "proj_pierce_00": {
-      "x": 10,
-      "y": 185,
+      "x": 127,
+      "y": 170,
       "w": 10,
       "h": 6,
       "pivot": [
@@ -847,8 +763,8 @@
       }
     },
     "proj_pierce_01": {
-      "x": 21,
-      "y": 185,
+      "x": 138,
+      "y": 170,
       "w": 10,
       "h": 6,
       "pivot": [
@@ -904,72 +820,6 @@
       "pivot": [
         0,
         0
-      ]
-    },
-    "enemy_normal_idle": {
-      "frames": [
-        "enemy_normal_idle_00"
-      ],
-      "fps": 6,
-      "loop": true,
-      "pivot": [
-        10,
-        17
-      ]
-    },
-    "enemy_normal_telegraph": {
-      "frames": [
-        "enemy_normal_telegraph_00"
-      ],
-      "fps": 8,
-      "loop": false,
-      "pivot": [
-        10,
-        17
-      ]
-    },
-    "enemy_shooter_idle": {
-      "frames": [
-        "enemy_shooter_idle_00"
-      ],
-      "fps": 6,
-      "loop": true,
-      "pivot": [
-        10,
-        17
-      ]
-    },
-    "enemy_shooter_telegraph": {
-      "frames": [
-        "enemy_shooter_telegraph_00"
-      ],
-      "fps": 8,
-      "loop": false,
-      "pivot": [
-        10,
-        17
-      ]
-    },
-    "enemy_tank_idle": {
-      "frames": [
-        "enemy_tank_idle_00"
-      ],
-      "fps": 6,
-      "loop": true,
-      "pivot": [
-        12,
-        21
-      ]
-    },
-    "enemy_tank_telegraph": {
-      "frames": [
-        "enemy_tank_telegraph_00"
-      ],
-      "fps": 8,
-      "loop": false,
-      "pivot": [
-        12,
-        21
       ]
     },
     "fx_barrier": {

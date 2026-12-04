@@ -10,8 +10,8 @@
       "name": "core",
       "json": "core.json",
       "image": "core.png",
-      "frameCount": 69,
-      "animCount": 33
+      "frameCount": 63,
+      "animCount": 27
     },
     {
       "name": "characters",
@@ -26,6 +26,13 @@
       "image": "portraits.png",
       "frameCount": 40,
       "animCount": 40
+    },
+    {
+      "name": "enemies",
+      "json": "enemies.json",
+      "image": "enemies.png",
+      "frameCount": 106,
+      "animCount": 33
     }
   ]
 }

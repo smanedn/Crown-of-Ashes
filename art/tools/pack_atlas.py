@@ -36,6 +36,10 @@ def default_pivot(key, folder, w, h):
             return [0, 0]
         return [w // 2, h - 4]  # feet anchor on 24x24 sprite
     if folder == 'enemies':
+        if 'crown' in key:
+            return [w // 2, h // 2]
+        if '_death_' in key:
+            return [w // 2, h // 2]
         return [w // 2, h - 3]
     if folder == 'bosses':
         if 'icon' in key:
@@ -73,7 +77,7 @@ def default_anim_cfg(anim_key, folder):
     if 'telegraph' in anim_key or 'death' in anim_key or 'hurt' in anim_key or 'dash' in anim_key:
         loop = False
         fps = 8
-    elif 'walk' in anim_key:
+    elif 'walk' in anim_key or (folder == 'enemies' and 'idle' in anim_key):
         fps = 8
     elif 'attack' in anim_key:
         loop = False
@@ -382,6 +386,77 @@ def build_phase3_review_sheet():
     return out_path
 
 
+def build_phase4_review_sheet():
+    """Save art/review/phase4_enemies.png showing all 8 enemy families: idle, telegraph, hurt, death & silhouettes."""
+    _data, P, _ord = load_palette(PAL_JSON)
+    fams = [
+        ('normal',  'ASH CRAWLER (20X20)'),
+        ('fast',    'CINDER MITE (16X16)'),
+        ('tank',    'SLAG BRUTE (24X24)'),
+        ('shooter', 'EMBER SPITTER (20X20)'),
+        ('bomber',  'PYRE LOBBER (20X20)'),
+        ('healer',  'ASH ACOLYTE (20X20)'),
+        ('shield',  'IRON BULWARK (24X24)'),
+        ('mini',    'MINION IMP (16X16)'),
+    ]
+    W = 940
+    row_h = 84
+    H = 68 + len(fams) * row_h + 70
+    sheet = Canvas(W, H, P['void_dark'])
+    sheet.rect_outline(3, 3, W - 6, H - 6, P['gold_dark'])
+
+    draw_text(sheet, 'PHASE 4: ALL 8 ENEMY FAMILIES (IDLE / TELEGRAPH / HURT / DEATH + SILHOUETTE)', W // 2, 12, P['gold_hi'], scale=1, align='center')
+    draw_text(sheet, 'FAMILY                    IDLE (2X)        TELEGRAPH WINDUP (2X)      HURT    DEATH SEQUENCE (2X)                SIL', 20, 32, P['pale_ash'], scale=1)
+
+    for idx, (fam, label) in enumerate(fams):
+        by = 48 + idx * row_h
+        sheet.rect(16, by, W - 32, row_h - 6, P['ash_dark'])
+        sheet.rect_outline(16, by, W - 32, row_h - 6, P['ash_mid'])
+        draw_text(sheet, label, 24, by + 34, P['gold_hi'], scale=1)
+
+        # Idle 0 & 2 at 2x
+        id0 = load_png(os.path.join(SOURCE_DIR, 'enemies', f'enemy_{fam}_idle_00.png'))
+        id2 = load_png(os.path.join(SOURCE_DIR, 'enemies', f'enemy_{fam}_idle_02.png'))
+        cy = by + (row_h - 6 - id0.h * 2) // 2
+        sheet.blit(id0, 174, cy, scale=2)
+        sheet.blit(id2, 228, cy, scale=2)
+
+        # Telegraph 0, 1, 2 at 2x
+        for tf in range(3):
+            timg = load_png(os.path.join(SOURCE_DIR, 'enemies', f'enemy_{fam}_telegraph_0{tf}.png'))
+            sheet.blit(timg, 296 + tf * 54, cy, scale=2)
+
+        # Hurt at 2x
+        himg = load_png(os.path.join(SOURCE_DIR, 'enemies', f'enemy_{fam}_hurt_00.png'))
+        sheet.blit(himg, 472, cy, scale=2)
+
+        # Death 0..4 at 2x
+        for df in range(5):
+            dimg = load_png(os.path.join(SOURCE_DIR, 'enemies', f'enemy_{fam}_death_0{df}.png'))
+            sheet.blit(dimg, 536 + df * 52, cy, scale=2)
+
+        # 1x Silhouette on pale ash
+        sheet.rect(816, by + 12, 92, 54, P['pale_ash'])
+        sheet.blit(id0.silhouette(P['ink']), 816 + (92 - id0.w * 2) // 2, by + 12 + (54 - id0.h * 2) // 2, scale=2)
+
+    # Elite Crown strip at bottom
+    ey = 48 + len(fams) * row_h + 8
+    sheet.rect(16, ey, W - 32, 50, P['earth_deep'])
+    sheet.rect_outline(16, ey, W - 32, 50, P['gold_mid'])
+    draw_text(sheet, 'ELITE OVERLAY (CROWN 2F + SAMPLE ELITE BRUTE):', 26, ey + 21, P['gold_hi'], scale=1)
+    cr0 = load_png(os.path.join(SOURCE_DIR, 'enemies', 'enemy_elite_crown_00.png'))
+    cr1 = load_png(os.path.join(SOURCE_DIR, 'enemies', 'enemy_elite_crown_01.png'))
+    tk0 = load_png(os.path.join(SOURCE_DIR, 'enemies', 'enemy_tank_idle_00.png'))
+    sheet.blit(cr0, 340, ey + 15, scale=2)
+    sheet.blit(cr1, 386, ey + 15, scale=2)
+    sheet.blit(tk0, 460, ey + 6, scale=2)
+    sheet.blit(cr0, 468, ey - 2, scale=2)
+
+    out_path = os.path.join(ROOT, 'art', 'review', 'phase4_enemies.png')
+    sheet.save_png(out_path)
+    return out_path
+
+
 def main():
     overrides = load_override_meta()
     sprites = collect_sprites()
@@ -394,12 +469,15 @@ def main():
         'core': [],
         'characters': [],
         'portraits': [],
+        'enemies': [],
     }
     for s in sprites:
         if s['folder'] == 'characters' and '_portrait_' in s['key']:
             groups['portraits'].append(s)
         elif s['folder'] == 'characters':
             groups['characters'].append(s)
+        elif s['folder'] == 'enemies':
+            groups['enemies'].append(s)
         else:
             groups['core'].append(s)
 
@@ -409,7 +487,7 @@ def main():
     total_frames = 0
     total_anims = 0
 
-    for name in ('core', 'characters', 'portraits'):
+    for name in ('core', 'characters', 'portraits', 'enemies'):
         items = groups[name]
         if not items:
             continue
@@ -438,8 +516,9 @@ def main():
 
     if core_canvas and core_doc:
         build_phase2_review_sheet(core_canvas, core_doc)
-    p3_review = build_phase3_review_sheet()
-    print(f'Total packed: {total_frames} frames & {total_anims} animations across {len(manifest_atlases)} atlases + {os.path.relpath(p3_review, ROOT)}')
+    build_phase3_review_sheet()
+    p4_review = build_phase4_review_sheet()
+    print(f'Total packed: {total_frames} frames & {total_anims} animations across {len(manifest_atlases)} atlases + {os.path.relpath(p4_review, ROOT)}')
 
 
 if __name__ == '__main__':

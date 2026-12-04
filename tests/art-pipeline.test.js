@@ -15,7 +15,7 @@ import {
   assetsState,
 } from '../client/js/assets.js';
 import { Animator } from '../client/js/animator.js';
-import { CHARS } from '../shared/data.js';
+import { CHARS, ET } from '../shared/data.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ATLAS_DIR = path.resolve(__dirname, '..', 'client', 'assets', 'atlases');
@@ -48,6 +48,14 @@ test('packed atlas manifest and core.json load cleanly and satisfy integrity rul
       assert.equal(hasSprite(`char_${cid}_portrait_00`), true, `Missing portrait char_${cid}_portrait_00`);
     }
   }
+
+  // Verify every single enemy family in shared/data.js (ET) + mini + elite crown
+  for (const fam of [...Object.keys(ET), 'mini']) {
+    for (const st of ['idle', 'telegraph', 'hurt', 'death']) {
+      assert.equal(hasAnim(`enemy_${fam}_${st}`), true, `Missing enemy anim enemy_${fam}_${st}`);
+    }
+  }
+  assert.equal(hasAnim('enemy_elite_crown'), true, 'Missing enemy_elite_crown anim');
 
   // Verify all projectile & combat FX animations exist
   for (const fx of [

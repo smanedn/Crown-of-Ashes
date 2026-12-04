@@ -1,0 +1,1937 @@
+{
+  "meta": {
+    "name": "enemies",
+    "image": "enemies.png",
+    "size": {
+      "w": 512,
+      "h": 112
+    },
+    "pixelRatio": 2,
+    "frameCount": 106,
+    "animCount": 33
+  },
+  "frames": {
+    "enemy_shield_death_00": {
+      "x": 1,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        12
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_death_01": {
+      "x": 26,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        12
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_death_02": {
+      "x": 51,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        12
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_death_03": {
+      "x": 76,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        12
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_death_04": {
+      "x": 101,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        12
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_hurt_00": {
+      "x": 126,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_idle_00": {
+      "x": 151,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_idle_01": {
+      "x": 176,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_idle_02": {
+      "x": 201,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_idle_03": {
+      "x": 226,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_telegraph_00": {
+      "x": 251,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_telegraph_01": {
+      "x": 276,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shield_telegraph_02": {
+      "x": 301,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_tank_death_00": {
+      "x": 326,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        12
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_death_01": {
+      "x": 351,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        12
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_death_02": {
+      "x": 376,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        12
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_death_03": {
+      "x": 401,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        12
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_death_04": {
+      "x": 426,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        12
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_hurt_00": {
+      "x": 451,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_idle_00": {
+      "x": 476,
+      "y": 1,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_idle_01": {
+      "x": 1,
+      "y": 26,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_idle_02": {
+      "x": 26,
+      "y": 26,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_idle_03": {
+      "x": 51,
+      "y": 26,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_telegraph_00": {
+      "x": 76,
+      "y": 26,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_telegraph_01": {
+      "x": 101,
+      "y": 26,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_tank_telegraph_02": {
+      "x": 126,
+      "y": 26,
+      "w": 24,
+      "h": 24,
+      "pivot": [
+        12,
+        21
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 17
+      }
+    },
+    "enemy_bomber_death_00": {
+      "x": 151,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_death_01": {
+      "x": 172,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_death_02": {
+      "x": 193,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_death_03": {
+      "x": 214,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_death_04": {
+      "x": 235,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_hurt_00": {
+      "x": 256,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_idle_00": {
+      "x": 277,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_idle_01": {
+      "x": 298,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_idle_02": {
+      "x": 319,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_idle_03": {
+      "x": 340,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_telegraph_00": {
+      "x": 361,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_telegraph_01": {
+      "x": 382,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_bomber_telegraph_02": {
+      "x": 403,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_death_00": {
+      "x": 424,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_death_01": {
+      "x": 445,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_death_02": {
+      "x": 466,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_death_03": {
+      "x": 487,
+      "y": 26,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_death_04": {
+      "x": 1,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_hurt_00": {
+      "x": 22,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_idle_00": {
+      "x": 43,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_idle_01": {
+      "x": 64,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_idle_02": {
+      "x": 85,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_idle_03": {
+      "x": 106,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_telegraph_00": {
+      "x": 127,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_telegraph_01": {
+      "x": 148,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_healer_telegraph_02": {
+      "x": 169,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_death_00": {
+      "x": 190,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_death_01": {
+      "x": 211,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_death_02": {
+      "x": 232,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_death_03": {
+      "x": 253,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_death_04": {
+      "x": 274,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_hurt_00": {
+      "x": 295,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_idle_00": {
+      "x": 316,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_idle_01": {
+      "x": 337,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_idle_02": {
+      "x": 358,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_idle_03": {
+      "x": 379,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_telegraph_00": {
+      "x": 400,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_telegraph_01": {
+      "x": 421,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_normal_telegraph_02": {
+      "x": 442,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_death_00": {
+      "x": 463,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_death_01": {
+      "x": 484,
+      "y": 51,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_death_02": {
+      "x": 1,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_death_03": {
+      "x": 22,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_death_04": {
+      "x": 43,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        10
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_hurt_00": {
+      "x": 64,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_idle_00": {
+      "x": 85,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_idle_01": {
+      "x": 106,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_idle_02": {
+      "x": 127,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_idle_03": {
+      "x": 148,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_telegraph_00": {
+      "x": 169,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_telegraph_01": {
+      "x": 190,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_shooter_telegraph_02": {
+      "x": 211,
+      "y": 72,
+      "w": 20,
+      "h": 20,
+      "pivot": [
+        10,
+        17
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_death_00": {
+      "x": 232,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_death_01": {
+      "x": 249,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_death_02": {
+      "x": 266,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_death_03": {
+      "x": 283,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_death_04": {
+      "x": 300,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_hurt_00": {
+      "x": 317,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_idle_00": {
+      "x": 334,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_idle_01": {
+      "x": 351,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_idle_02": {
+      "x": 368,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_idle_03": {
+      "x": 385,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_telegraph_00": {
+      "x": 402,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_telegraph_01": {
+      "x": 419,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_fast_telegraph_02": {
+      "x": 436,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_death_00": {
+      "x": 453,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_death_01": {
+      "x": 470,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_death_02": {
+      "x": 487,
+      "y": 72,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_death_03": {
+      "x": 1,
+      "y": 93,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_death_04": {
+      "x": 18,
+      "y": 93,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        8
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_hurt_00": {
+      "x": 35,
+      "y": 93,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_idle_00": {
+      "x": 52,
+      "y": 93,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_idle_01": {
+      "x": 69,
+      "y": 93,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_idle_02": {
+      "x": 86,
+      "y": 93,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_idle_03": {
+      "x": 103,
+      "y": 93,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_telegraph_00": {
+      "x": 120,
+      "y": 93,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_telegraph_01": {
+      "x": 137,
+      "y": 93,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_mini_telegraph_02": {
+      "x": 154,
+      "y": 93,
+      "w": 16,
+      "h": 16,
+      "pivot": [
+        8,
+        13
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_elite_crown_00": {
+      "x": 171,
+      "y": 93,
+      "w": 16,
+      "h": 10,
+      "pivot": [
+        8,
+        5
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    },
+    "enemy_elite_crown_01": {
+      "x": 188,
+      "y": 93,
+      "w": 16,
+      "h": 10,
+      "pivot": [
+        8,
+        5
+      ],
+      "folder": "enemies",
+      "hitbox": {
+        "r": 12
+      }
+    }
+  },
+  "animations": {
+    "enemy_bomber_death": {
+      "frames": [
+        "enemy_bomber_death_00",
+        "enemy_bomber_death_01",
+        "enemy_bomber_death_02",
+        "enemy_bomber_death_03",
+        "enemy_bomber_death_04"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "enemy_bomber_hurt": {
+      "frames": [
+        "enemy_bomber_hurt_00"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_bomber_idle": {
+      "frames": [
+        "enemy_bomber_idle_00",
+        "enemy_bomber_idle_01",
+        "enemy_bomber_idle_02",
+        "enemy_bomber_idle_03"
+      ],
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_bomber_telegraph": {
+      "frames": [
+        "enemy_bomber_telegraph_00",
+        "enemy_bomber_telegraph_01",
+        "enemy_bomber_telegraph_02"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_elite_crown": {
+      "frames": [
+        "enemy_elite_crown_00",
+        "enemy_elite_crown_01"
+      ],
+      "fps": 6,
+      "loop": true,
+      "pivot": [
+        8,
+        5
+      ]
+    },
+    "enemy_fast_death": {
+      "frames": [
+        "enemy_fast_death_00",
+        "enemy_fast_death_01",
+        "enemy_fast_death_02",
+        "enemy_fast_death_03",
+        "enemy_fast_death_04"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "enemy_fast_hurt": {
+      "frames": [
+        "enemy_fast_hurt_00"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        8,
+        13
+      ]
+    },
+    "enemy_fast_idle": {
+      "frames": [
+        "enemy_fast_idle_00",
+        "enemy_fast_idle_01",
+        "enemy_fast_idle_02",
+        "enemy_fast_idle_03"
+      ],
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        8,
+        13
+      ]
+    },
+    "enemy_fast_telegraph": {
+      "frames": [
+        "enemy_fast_telegraph_00",
+        "enemy_fast_telegraph_01",
+        "enemy_fast_telegraph_02"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        8,
+        13
+      ]
+    },
+    "enemy_healer_death": {
+      "frames": [
+        "enemy_healer_death_00",
+        "enemy_healer_death_01",
+        "enemy_healer_death_02",
+        "enemy_healer_death_03",
+        "enemy_healer_death_04"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "enemy_healer_hurt": {
+      "frames": [
+        "enemy_healer_hurt_00"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_healer_idle": {
+      "frames": [
+        "enemy_healer_idle_00",
+        "enemy_healer_idle_01",
+        "enemy_healer_idle_02",
+        "enemy_healer_idle_03"
+      ],
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_healer_telegraph": {
+      "frames": [
+        "enemy_healer_telegraph_00",
+        "enemy_healer_telegraph_01",
+        "enemy_healer_telegraph_02"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_mini_death": {
+      "frames": [
+        "enemy_mini_death_00",
+        "enemy_mini_death_01",
+        "enemy_mini_death_02",
+        "enemy_mini_death_03",
+        "enemy_mini_death_04"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        8,
+        8
+      ]
+    },
+    "enemy_mini_hurt": {
+      "frames": [
+        "enemy_mini_hurt_00"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        8,
+        13
+      ]
+    },
+    "enemy_mini_idle": {
+      "frames": [
+        "enemy_mini_idle_00",
+        "enemy_mini_idle_01",
+        "enemy_mini_idle_02",
+        "enemy_mini_idle_03"
+      ],
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        8,
+        13
+      ]
+    },
+    "enemy_mini_telegraph": {
+      "frames": [
+        "enemy_mini_telegraph_00",
+        "enemy_mini_telegraph_01",
+        "enemy_mini_telegraph_02"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        8,
+        13
+      ]
+    },
+    "enemy_normal_death": {
+      "frames": [
+        "enemy_normal_death_00",
+        "enemy_normal_death_01",
+        "enemy_normal_death_02",
+        "enemy_normal_death_03",
+        "enemy_normal_death_04"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "enemy_normal_hurt": {
+      "frames": [
+        "enemy_normal_hurt_00"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_normal_idle": {
+      "frames": [
+        "enemy_normal_idle_00",
+        "enemy_normal_idle_01",
+        "enemy_normal_idle_02",
+        "enemy_normal_idle_03"
+      ],
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_normal_telegraph": {
+      "frames": [
+        "enemy_normal_telegraph_00",
+        "enemy_normal_telegraph_01",
+        "enemy_normal_telegraph_02"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_shield_death": {
+      "frames": [
+        "enemy_shield_death_00",
+        "enemy_shield_death_01",
+        "enemy_shield_death_02",
+        "enemy_shield_death_03",
+        "enemy_shield_death_04"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        12,
+        12
+      ]
+    },
+    "enemy_shield_hurt": {
+      "frames": [
+        "enemy_shield_hurt_00"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        12,
+        21
+      ]
+    },
+    "enemy_shield_idle": {
+      "frames": [
+        "enemy_shield_idle_00",
+        "enemy_shield_idle_01",
+        "enemy_shield_idle_02",
+        "enemy_shield_idle_03"
+      ],
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        12,
+        21
+      ]
+    },
+    "enemy_shield_telegraph": {
+      "frames": [
+        "enemy_shield_telegraph_00",
+        "enemy_shield_telegraph_01",
+        "enemy_shield_telegraph_02"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        12,
+        21
+      ]
+    },
+    "enemy_shooter_death": {
+      "frames": [
+        "enemy_shooter_death_00",
+        "enemy_shooter_death_01",
+        "enemy_shooter_death_02",
+        "enemy_shooter_death_03",
+        "enemy_shooter_death_04"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        10
+      ]
+    },
+    "enemy_shooter_hurt": {
+      "frames": [
+        "enemy_shooter_hurt_00"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_shooter_idle": {
+      "frames": [
+        "enemy_shooter_idle_00",
+        "enemy_shooter_idle_01",
+        "enemy_shooter_idle_02",
+        "enemy_shooter_idle_03"
+      ],
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_shooter_telegraph": {
+      "frames": [
+        "enemy_shooter_telegraph_00",
+        "enemy_shooter_telegraph_01",
+        "enemy_shooter_telegraph_02"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        10,
+        17
+      ]
+    },
+    "enemy_tank_death": {
+      "frames": [
+        "enemy_tank_death_00",
+        "enemy_tank_death_01",
+        "enemy_tank_death_02",
+        "enemy_tank_death_03",
+        "enemy_tank_death_04"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        12,
+        12
+      ]
+    },
+    "enemy_tank_hurt": {
+      "frames": [
+        "enemy_tank_hurt_00"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        12,
+        21
+      ]
+    },
+    "enemy_tank_idle": {
+      "frames": [
+        "enemy_tank_idle_00",
+        "enemy_tank_idle_01",
+        "enemy_tank_idle_02",
+        "enemy_tank_idle_03"
+      ],
+      "fps": 8,
+      "loop": true,
+      "pivot": [
+        12,
+        21
+      ]
+    },
+    "enemy_tank_telegraph": {
+      "frames": [
+        "enemy_tank_telegraph_00",
+        "enemy_tank_telegraph_01",
+        "enemy_tank_telegraph_02"
+      ],
+      "fps": 8,
+      "loop": false,
+      "pivot": [
+        12,
+        21
+      ]
+    }
+  }
+}

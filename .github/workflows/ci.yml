@@ -19,6 +19,9 @@ jobs:
         working-directory: server
         run: npm install --omit=dev
 
+      - name: Validate pixel-art palette, naming & atlas integrity
+        run: python3 -B art/tools/validate_art.py
+
       - name: Run unit, determinism, purity, and server integration tests
         run: npm test
 

@@ -1,2 +1,19 @@
 art/ART_INVENTORY.md
 art/STYLE_GUIDE.md
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Node dependencies & logs
+node_modules/
+server/node_modules/
+*.log
+
+# Local runtime database & OS clutter
+data/
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+Thumbs.db
