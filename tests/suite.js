@@ -15,7 +15,10 @@ function assertEqual(actual, expected, msg) {
   }
 }
 
-export const GOLDEN_1000_TICK_HASH = 'fdaf4634e314a65e';
+// Updated in Phase 6 (v2.1.0) after deliberate simulation bug fixes:
+// - genMap() guarantees unlocked-side keyroom/bigkeyroom placement (0/8000 unsolvable)
+// - sim.js enforces locked & biglock doors; stack:false deduplicated; challenge rooms spawn enemies
+export const GOLDEN_1000_TICK_HASH = '5be20428d7ce4758';
 
 function runScriptedSimulation(seed, charIdx, ticks = 1000) {
   const world = createWorld({ charIdx, runSeed: seed });

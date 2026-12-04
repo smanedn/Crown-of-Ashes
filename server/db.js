@@ -8,6 +8,7 @@ import { sanitizeName } from '../shared/protocol.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_DB_PATH = path.resolve(__dirname, '..', 'data', 'ashes.db');
+export const DB_SCHEMA_VERSION = 1;
 
 export function hashToken(plainToken) {
   return crypto.createHash('sha256').update(String(plainToken)).digest('hex');
@@ -72,6 +73,11 @@ export function createDb(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) {
   }
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA_SQL);
+  const uvRow = db.prepare('PRAGMA user_version;').get();
+  const currentVersion = Number(uvRow?.user_version || 0);
+  if (currentVersion < DB_SCHEMA_VERSION) {
+    db.exec(`PRAGMA user_version = ${DB_SCHEMA_VERSION};`);
+  }
 
   const stmtFindPlayerByHash = db.prepare('SELECT id, name, created_at FROM players WHERE token_hash = ?');
   const stmtInsertPlayer = db.prepare('INSERT INTO players (token_hash, name, created_at) VALUES (?, ?, ?)');
@@ -260,6 +266,7 @@ export function createDb(dbPath = process.env.DB_PATH || DEFAULT_DB_PATH) {
   return {
     db,
     dbPath,
+    schemaVersion: DB_SCHEMA_VERSION,
     identifyPlayer,
     grantUnlock,
     recordAchievementEvent,

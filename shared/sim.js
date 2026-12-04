@@ -19,7 +19,7 @@ import {
 import { genMap, enterRoom } from './map.js';
 
 // ══ WORLD FACTORY ══
-export function createWorld({ charIdx = 0, runSeed = 1, floorIdx = 0, playerSpecs = null, onlineMode = false } = {}) {
+export function createWorld({ charIdx = 0, runSeed = 1, floorIdx = 0, playerSpecs = null, onlineMode = false, autoPickup = true } = {}) {
   const seed = runSeed >>> 0;
   const rng = makeSubsystemRngs(seed, floorIdx);
 
@@ -30,13 +30,15 @@ export function createWorld({ charIdx = 0, runSeed = 1, floorIdx = 0, playerSpec
     players = playerSpecs.map((spec, idx) => {
       const ox = isCoop ? (idx % 2 === 0 ? -20 : 20) : 0;
       const oy = idx >= 2 ? 20 : 0;
-      return mkPlayer(spec.id || `p${idx + 1}`, spec.charIdx ?? charIdx, ox, oy, rng.loot);
+      const ap = typeof spec.autoPickup === 'boolean' ? spec.autoPickup : autoPickup !== false;
+      return mkPlayer(spec.id || `p${idx + 1}`, spec.charIdx ?? charIdx, ox, oy, rng.loot, ap);
     });
   } else {
     const ch = CHARS[charIdx] || CHARS[0];
     isCoop = !!ch.coop;
-    const p1 = mkPlayer('p1', charIdx, isCoop ? -20 : 0, 0, rng.loot);
-    players = isCoop ? [p1, mkPlayer('p2', charIdx, 20, 0, rng.loot)] : [p1];
+    const ap = autoPickup !== false;
+    const p1 = mkPlayer('p1', charIdx, isCoop ? -20 : 0, 0, rng.loot, ap);
+    players = isCoop ? [p1, mkPlayer('p2', charIdx, 20, 0, rng.loot, ap)] : [p1];
   }
 
   const map = genMap(floorIdx, rng.map);
@@ -182,6 +184,7 @@ export function nextFloor(world) {
     .map(p => p.id);
 
   world.floorIdx++;
+  world.hasBigKey = false;
   world.rng.map = makeRng(floorSeed(world.runSeed, world.floorIdx));
   world.map = genMap(world.floorIdx, world.rng.map);
   world.currentRoom = '0,0';
@@ -335,15 +338,50 @@ export function step(world, inputsByPlayerId = {}, dt) {
       }
     }
 
-    // Doors (any alive player can advance when room is cleared)
+    // Doors (enforce 'locked' & 'biglock' keys; any alive player can advance when room is cleared)
     if (room.cleared && p.dashing <= 0 && (isPrimary || world.onlineMode)) {
       let triggeredDoor = false;
       for (let d = 0; d < 4; d++) {
-        if (!room.doors[d]) continue;
+        const doorState = room.doors[d];
+        if (!doorState) continue;
         const dp = DP[d];
         if (rectCircle(dp.x, dp.y, dp.w, dp.h, p.x, p.y, p.r)) {
           const [gx, gy] = world.currentRoom.split(',').map(Number);
-          startTransition(world, `${gx + DIR[d].dx},${gy + DIR[d].dy}`, OPP[d]);
+          const nextKey = `${gx + DIR[d].dx},${gy + DIR[d].dy}`;
+          if (doorState === 'locked') {
+            if ((world.smallKeys || 0) > 0) {
+              world.smallKeys--;
+              room.doors[d] = 'open';
+              if (world.map[nextKey]) world.map[nextKey].doors[OPP[d]] = 'open';
+              emitMsg(world, 'Porta sbloccata!', '#fa0');
+              world.events.push({ type: 'doorUnlocked', roomKey: world.currentRoom, dir: d, kind: 'locked' });
+            } else {
+              // Nudge player slightly back from locked door
+              p.x -= DIR[d].dx * 8;
+              p.y -= DIR[d].dy * 8;
+              if (!world.msg || world.msg.t <= 0) {
+                emitMsg(world, 'Porta chiusa! Serve una Chiave.', '#fa0');
+                world.events.push({ type: 'doorLocked', roomKey: world.currentRoom, dir: d, kind: 'locked' });
+              }
+              break;
+            }
+          } else if (doorState === 'biglock') {
+            if (world.hasBigKey) {
+              room.doors[d] = 'open';
+              if (world.map[nextKey]) world.map[nextKey].doors[OPP[d]] = 'open';
+              emitMsg(world, 'Porta del Boss aperta!', '#ff0');
+              world.events.push({ type: 'doorUnlocked', roomKey: world.currentRoom, dir: d, kind: 'biglock' });
+            } else {
+              p.x -= DIR[d].dx * 8;
+              p.y -= DIR[d].dy * 8;
+              if (!world.msg || world.msg.t <= 0) {
+                emitMsg(world, 'Porta del Boss chiusa! Serve la Grande Chiave.', '#ff0');
+                world.events.push({ type: 'doorLocked', roomKey: world.currentRoom, dir: d, kind: 'biglock' });
+              }
+              break;
+            }
+          }
+          startTransition(world, nextKey, OPP[d]);
           triggeredDoor = true;
           break;
         }
@@ -374,10 +412,42 @@ export function step(world, inputsByPlayerId = {}, dt) {
       }
     }
 
-    // Item pickup
-    for (let i = room.items.length - 1; i >= 0; i--) {
-      const it = room.items[i];
-      if (dist2(p.x, p.y, it.x, it.y) < (p.r + it.r) * (p.r + it.r)) {
+    // Item pickup (respects per-player validated autoPickup flag; default true)
+    if (p.autoPickup !== false) {
+      for (let i = room.items.length - 1; i >= 0; i--) {
+        const it = room.items[i];
+        if (dist2(p.x, p.y, it.x, it.y) < (p.r + it.r) * (p.r + it.r)) {
+          addItem(world, p, it.def);
+          world.events.push({
+            type: 'itemPickedUp',
+            playerId: p.id,
+            itemId: it.def.id,
+            itemName: it.def.name,
+            rarity: it.def.rar || 'common',
+          });
+          emitMsg(
+            world,
+            `${RARITY[it.def.rar || 'common'].label}: ${it.def.name} — ${it.def.desc}`,
+            RARITY[it.def.rar || 'common'].color
+          );
+          room.items.splice(i, 1);
+        }
+      }
+    } else if (input.interact && room.items.length > 0) {
+      // Press E mode: pick up the single nearest item within interact range
+      let bestIdx = -1;
+      let bestD2 = Infinity;
+      for (let i = 0; i < room.items.length; i++) {
+        const it = room.items[i];
+        const reach = p.r + it.r + 14;
+        const d2 = dist2(p.x, p.y, it.x, it.y);
+        if (d2 < reach * reach && d2 < bestD2) {
+          bestD2 = d2;
+          bestIdx = i;
+        }
+      }
+      if (bestIdx >= 0) {
+        const it = room.items[bestIdx];
         addItem(world, p, it.def);
         world.events.push({
           type: 'itemPickedUp',
@@ -391,7 +461,7 @@ export function step(world, inputsByPlayerId = {}, dt) {
           `${RARITY[it.def.rar || 'common'].label}: ${it.def.name} — ${it.def.desc}`,
           RARITY[it.def.rar || 'common'].color
         );
-        room.items.splice(i, 1);
+        room.items.splice(bestIdx, 1);
       }
     }
 
@@ -403,12 +473,13 @@ export function step(world, inputsByPlayerId = {}, dt) {
     }
   }
 
-  // Magnet
+  // Magnet (pulls items toward player; in Press E mode pulls to feet without auto-pickup)
   for (let pi = 0; pi < world.players.length; pi++) {
     const p = world.players[pi];
     if (!p || p.hp <= 0 || !p.fx.magnet) continue;
     for (let ii = 0; ii < room.items.length; ii++) {
       const it = room.items[ii];
+      if (p.autoPickup === false && dist2(p.x, p.y, it.x, it.y) <= 14 * 14) continue;
       const a = Math.atan2(p.y - it.y, p.x - it.x);
       it.x += Math.cos(a) * 130 * dt;
       it.y += Math.sin(a) * 130 * dt;
@@ -474,9 +545,32 @@ export function step(world, inputsByPlayerId = {}, dt) {
           emitFloatText(world, b.x, b.y - 10, 'CRIT!', '#ff0');
         }
         if (e.isBoss && owner.fx.bossDmg) dmg = Math.round(dmg * 1.25);
+        // Shielded enemy: 25% damage reduction vs non-piercing bullets
+        if (!e.isBoss && ET[e.type]?.isShield && !b.pierce) {
+          dmg = Math.max(1, Math.round(dmg * 0.75));
+        }
+        // Living Forge initial 3-hit armor shield
+        if (e.shieldHp && e.shieldHp > 0) {
+          e.shieldHp--;
+          emitFloatText(world, e.x, e.y - e.r - 8, 'SCUDO!', '#f80');
+          emitParticle(world, b.x, b.y, '#f80', 6);
+          if (!b.pierce) { consumed = true; break; }
+          continue;
+        }
         e.hp -= dmg;
+        e.lastAttackerId = owner.id;
         owner.damageDealt = (owner.damageDealt || 0) + Math.round(dmg);
         emitParticle(world, b.x, b.y, b.color, 4);
+        // Nyx passive: 22% chance to disorient/blink non-boss hit enemy safely away from player
+        if (!e.isBoss && e.hp > 0 && CHARS[owner.charIdx]?.id === 'nyx' && world.rng.combat.next() < 0.22) {
+          const rx = WALL + 50 + world.rng.combat.next() * (W - WALL * 2 - 100);
+          const ry = WALL + 50 + world.rng.combat.next() * (H - WALL * 2 - 100);
+          if (dist2(rx, ry, owner.x, owner.y) >= 120 * 120) {
+            e.x = rx;
+            e.y = ry;
+            emitParticle(world, rx, ry, '#80f', 6);
+          }
+        }
         if (b.freeze) e.frozen = Math.max(e.frozen || 0, 2.2);
         if (b.poison) e.poisoned = Math.max(e.poisoned || 0, 4);
         if (b.burn) e.burning = Math.max(e.burning || 0, 3);
@@ -513,7 +607,11 @@ export function step(world, inputsByPlayerId = {}, dt) {
     const e = room.enemies[i];
     if (e.poisoned > 0) { e.poisoned -= dt; e.hp -= 7 * dt; }
     if (e.burning > 0) { e.burning -= dt; e.hp -= 9 * dt; }
-    if (e.hp <= 0) { killEnemy(world, room, i, e, world.players[0]); continue; }
+    if (e.hp <= 0) {
+      const killer = (e.lastAttackerId && getPlayerById(world, e.lastAttackerId)) || world.players[0];
+      killEnemy(world, room, i, e, killer);
+      continue;
+    }
     if (e.frozen > 0) { e.frozen -= dt; continue; }
 
     // Find nearest living player
@@ -525,7 +623,11 @@ export function step(world, inputsByPlayerId = {}, dt) {
     }
 
     if (e.isBoss && e.bossId && BDEFS[e.bossId]) {
-      BDEFS[e.bossId].upd(e, dt, world);
+      if (e.introGrace > 0) {
+        e.introGrace = Math.max(0, e.introGrace - dt);
+      } else {
+        BDEFS[e.bossId].upd(e, dt, world);
+      }
       e.x = clamp(e.x, WALL + e.r, W - WALL - e.r);
       e.y = clamp(e.y, WALL + e.r, H - WALL - e.r);
     } else {

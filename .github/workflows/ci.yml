@@ -19,11 +19,23 @@ jobs:
         working-directory: server
         run: npm install --omit=dev
 
+      - name: Install dev-only ESLint
+        run: npm install --no-save eslint@^9.0.0
+
+      - name: Run ESLint (no-undef, no-unused-vars, no-unreachable)
+        run: npx eslint shared server client/js scripts tests
+
+      - name: Run syntax & ES import check
+        run: npm run lint
+
       - name: Validate pixel-art palette, naming & atlas integrity
         run: python3 -B art/tools/validate_art.py
 
-      - name: Run unit, determinism, purity, and server integration tests
+      - name: Run unit, audio, settings, item-info, save, determinism & server tests
         run: npm test
+
+      - name: Run automated base-game audit
+        run: node scripts/audit.js --seeds=50 --bot-seeds=1
 
       - name: Run 4-player bot stress smoke test
         run: node scripts/bots.js --self-hosted --rooms=2 --players=4 --seconds=4

@@ -99,6 +99,7 @@ export class Room {
       name: p.name,
       charIdx: p.charIdx,
       characterId: p.characterId,
+      autoPickup: p.autoPickup !== false,
     }));
   }
 
@@ -117,6 +118,7 @@ export class Room {
         charIdx: 0,
         characterId: CHARS[0].id,
         ready: false,
+        autoPickup: true,
         disconnected: false,
         disconnectTimer: null,
         conn,
@@ -287,6 +289,9 @@ export class Room {
       p.ready = payload.ready;
     } else {
       p.ready = true;
+    }
+    if (typeof payload.autoPickup === 'boolean') {
+      p.autoPickup = payload.autoPickup;
     }
     return { ok: true, player: p };
   }
@@ -623,6 +628,7 @@ export class Room {
       hasBigKey: world.hasBigKey,
       cleared: room ? room.cleared : false,
       trapdoor: room ? room.trapdoor : false,
+      doors: room ? [...room.doors] : null,
       visited: Object.keys(world.map).filter(k => world.map[k].visited),
       clearedRooms: Object.keys(world.map).filter(k => world.map[k].cleared),
       transition: world.transition ? { phase: world.transition.phase, t: r3(world.transition.t) } : null,
@@ -652,6 +658,7 @@ export class Room {
         dashVy: r1(p.dashVy || 0),
         invincible: r3(p.invincible),
         disconnected: Boolean(p.disconnected),
+        autoPickup: p.autoPickup !== false,
         fx: { ...p.fx },
         inv: p.inv.map(en => ({ id: en.id, count: en.count })),
       })),

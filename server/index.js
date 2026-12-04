@@ -78,6 +78,9 @@ function resolveStaticFile(urlPath, repoRoot, allowTests) {
   return fullPath;
 }
 
+const STARTED_AT = Date.now();
+const SERVER_VERSION = '2.1.0';
+
 export function createGameServer({
   port = Number(process.env.PORT) || 8080,
   host = process.env.HOST || '0.0.0.0',
@@ -100,9 +103,18 @@ export function createGameServer({
       return;
     }
 
-    if (req.url === '/health') {
+    if (req.url === '/health' || req.url === '/healthz') {
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: true, rooms: lobby.rooms.size, protocolVersion: PROTOCOL_VERSION }));
+      res.end(JSON.stringify({
+        ok: true,
+        status: 'ok',
+        version: SERVER_VERSION,
+        rooms: lobby.rooms.size,
+        maxRooms,
+        protocolVersion: PROTOCOL_VERSION,
+        dbSchemaVersion: db.schemaVersion,
+        uptimeSec: Math.round((Date.now() - STARTED_AT) / 1000),
+      }));
       return;
     }
 
@@ -335,6 +347,7 @@ export function createGameServer({
           characterId: msg.characterId,
           charIdx: msg.charIdx,
           ready: msg.ready,
+          autoPickup: msg.autoPickup,
         });
         if (res.error) {
           sendMsg(ws, MSG.ERROR, { code: res.error, message: res.message });
@@ -422,6 +435,31 @@ export function createGameServer({
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 if (isMain) {
   const srv = createGameServer();
+  let shuttingDown = false;
+  const shutdown = (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    logJson('server_shutdown_start', { signal });
+    const forceTimer = setTimeout(() => {
+      logJson('server_shutdown_forced', { signal });
+      process.exit(1);
+    }, 5000);
+    forceTimer.unref?.();
+    srv.close()
+      .then(() => {
+        clearTimeout(forceTimer);
+        logJson('server_shutdown_complete', { signal });
+        process.exit(0);
+      })
+      .catch((err) => {
+        clearTimeout(forceTimer);
+        logJson('server_shutdown_error', { signal, error: err?.message || String(err) });
+        process.exit(1);
+      });
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+
   srv.listen().catch((err) => {
     console.error(err);
     process.exit(1);

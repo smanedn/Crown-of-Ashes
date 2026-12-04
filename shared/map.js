@@ -41,7 +41,7 @@ export function shuffle(arr, rng) {
 }
 
 export function mkRoom(gx, gy, type) {
-  const autoClear = ['start', 'treasure', 'shop', 'curse', 'keyroom', 'bigkeyroom', 'secret', 'challenge'].includes(type);
+  const autoClear = ['start', 'treasure', 'shop', 'curse', 'keyroom', 'bigkeyroom', 'secret'].includes(type);
   return {
     gx,
     gy,
@@ -55,6 +55,7 @@ export function mkRoom(gx, gy, type) {
     shopItems: null,
     isSecret: false,
     challengeCleared: false,
+    lootSpawned: false,
   };
 }
 
@@ -91,35 +92,8 @@ export function genMap(fi, rng) {
   // BFS path start -> boss
   const bossPath = bfsPath(rooms, '0,0', bk);
 
-  // Dead ends (1 door, not start, not boss)
-  const dead = Object.keys(rooms).filter(
-    k => k !== '0,0' && rooms[k].type !== 'boss' && rooms[k].doors.filter(Boolean).length === 1
-  );
-  shuffle(dead, rng);
-
-  // Assign special room types to dead ends
-  let di = 0;
-  const assign = (type) => {
-    if (di < dead.length) {
-      rooms[dead[di]].type = type;
-      di++;
-    }
-  };
-  assign('bigkeyroom');
-  assign('treasure');
-  if (dead.length > 5) assign('treasure');
-  assign('shop');
-  if (rng.next() < 0.6) assign('challenge');
-  assign('keyroom');
-  if (dead.length > di) assign('keyroom');
-  if (fi >= 5 && dead.length > di && rng.next() < 0.5) assign('curse');
-  if (dead.length > di) {
-    rooms[dead[di]].type = 'secret';
-    rooms[dead[di]].isSecret = true;
-    di++;
-  }
-
-  // ── Place locked doors ──
+  // ── Place locked doors FIRST so key rooms are guaranteed on the unlocked side ──
+  let lockedDoorsPlaced = 0;
   if (bossPath && bossPath.length >= 2) {
     const preK = bossPath[bossPath.length - 2];
     const bossK = bossPath[bossPath.length - 1];
@@ -145,6 +119,7 @@ export function genMap(fi, rng) {
         if (ax + DIR[d].dx === bx2 && ay + DIR[d].dy === by2) {
           rooms[rA].doors[d] = 'locked';
           rooms[rB].doors[OPP[d]] = 'locked';
+          lockedDoorsPlaced++;
           break;
         }
       }
@@ -159,6 +134,7 @@ export function genMap(fi, rng) {
             if (cx + DIR[d].dx === dx2 && cy + DIR[d].dy === dy2) {
               rooms[rC].doors[d] = 'locked';
               rooms[rD].doors[OPP[d]] = 'locked';
+              lockedDoorsPlaced++;
               break;
             }
           }
@@ -167,13 +143,89 @@ export function genMap(fi, rng) {
     }
   }
 
+  // BFS from start traversing ONLY 'open' doors -> guaranteed reachable without any key
+  const unlockedSet = new Set(['0,0']);
+  const uq = ['0,0'];
+  while (uq.length) {
+    const curr = uq.shift();
+    const [ux, uy] = curr.split(',').map(Number);
+    for (let d = 0; d < 4; d++) {
+      if (rooms[curr].doors[d] !== 'open') continue;
+      const nk = `${ux + DIR[d].dx},${uy + DIR[d].dy}`;
+      if (rooms[nk] && !unlockedSet.has(nk)) {
+        unlockedSet.add(nk);
+        uq.push(nk);
+      }
+    }
+  }
+
+  const deadUnlocked = Object.keys(rooms).filter(
+    k => k !== '0,0' && rooms[k].type !== 'boss' && unlockedSet.has(k) && rooms[k].doors.filter(Boolean).length === 1
+  );
+  const deadLocked = Object.keys(rooms).filter(
+    k => k !== '0,0' && rooms[k].type !== 'boss' && !unlockedSet.has(k) && rooms[k].doors.filter(Boolean).length === 1
+  );
+  const fallbackUnlocked = Object.keys(rooms).filter(
+    k => k !== '0,0' && rooms[k].type !== 'boss' && unlockedSet.has(k) && rooms[k].doors.filter(Boolean).length > 1
+  );
+  shuffle(deadUnlocked, rng);
+  shuffle(deadLocked, rng);
+  shuffle(fallbackUnlocked, rng);
+
+  const setSpecial = (key, type) => {
+    rooms[key].type = type;
+    rooms[key].cleared = ['start', 'treasure', 'shop', 'curse', 'keyroom', 'bigkeyroom', 'secret'].includes(type);
+    if (type === 'secret') rooms[key].isSecret = true;
+  };
+
+  const takeUnlocked = () => {
+    if (deadUnlocked.length) return deadUnlocked.shift();
+    if (fallbackUnlocked.length) return fallbackUnlocked.shift();
+    return null;
+  };
+
+  // Guarantee bigkeyroom and enough keyrooms on the unlocked side of all locks
+  const bkRoom = takeUnlocked();
+  if (bkRoom) setSpecial(bkRoom, 'bigkeyroom');
+
+  const requiredKeyRooms = Math.max(1, lockedDoorsPlaced);
+  for (let ki = 0; ki < requiredKeyRooms; ki++) {
+    const kr = takeUnlocked();
+    if (kr) setSpecial(kr, 'keyroom');
+  }
+
+  // Assign remaining special rooms across remaining dead ends (with fallback for treasure & shop)
+  const remainingDead = [...deadUnlocked, ...deadLocked];
+  const fallbackNormal = Object.keys(rooms).filter(
+    k => k !== '0,0' && rooms[k].type === 'normal' && !remainingDead.includes(k)
+  );
+  shuffle(fallbackNormal, rng);
+
+  const assignDead = (type, allowFallback = false) => {
+    if (remainingDead.length) {
+      setSpecial(remainingDead.shift(), type);
+      return true;
+    }
+    if (allowFallback && fallbackNormal.length) {
+      setSpecial(fallbackNormal.shift(), type);
+      return true;
+    }
+    return false;
+  };
+  assignDead('treasure', true);
+  assignDead('shop', true);
+  if (remainingDead.length > 3) assignDead('treasure');
+  if (rng.next() < 0.6) assignDead('challenge');
+  if (fi >= 5 && rng.next() < 0.5) assignDead('curse');
+  assignDead('secret');
+
   rooms['0,0'].visited = true;
   rooms['0,0'].cleared = true;
   return rooms;
 }
 
 export function genShop(floorIdx, rngLoot) {
-  const sc = 1 + floorIdx * 0.25;
+  const sc = (1 + floorIdx * 0.36) * 1.35;
   const byR = r => ITEMS.filter(i => i.rar === r && i.id !== '_smallkey' && i.id !== '_bigkey');
   const picks = [
     byR('common'),
@@ -250,7 +302,8 @@ export function enterRoom(world, key, fromDir) {
   }
 
   // ── Curse room ──
-  if (room.type === 'curse' && !room.items.length) {
+  if (room.type === 'curse' && !room.lootSpawned && !room.items.length) {
+    room.lootSpawned = true;
     const pool = ITEMS.filter(i => i.rar === 'cursed');
     for (let i = 0; i < 3; i++) {
       const def = rngLoot.pick(pool);
@@ -259,7 +312,8 @@ export function enterRoom(world, key, fromDir) {
   }
 
   // ── Key room ──
-  if (room.type === 'keyroom' && !room.items.length) {
+  if (room.type === 'keyroom' && !room.lootSpawned && !room.items.length) {
+    room.lootSpawned = true;
     room.items.push({
       x: W / 2,
       y: H / 2,
@@ -275,14 +329,15 @@ export function enterRoom(world, key, fromDir) {
         stack: false,
         apply: (_p, _rng, st) => {
           st.smallKeys = (st.smallKeys || 0) + 1;
-          emitMsg(st, 'Chiave raccolta! 🗝', '#fa0');
+          emitMsg(st, 'Chiave raccolta!', '#fa0');
         },
       },
     });
   }
 
   // ── Big Key room ──
-  if (room.type === 'bigkeyroom' && !room.items.length && !world.hasBigKey) {
+  if (room.type === 'bigkeyroom' && !room.lootSpawned && !room.items.length && !world.hasBigKey) {
+    room.lootSpawned = true;
     room.items.push({
       x: W / 2,
       y: H / 2,
@@ -298,19 +353,20 @@ export function enterRoom(world, key, fromDir) {
         stack: false,
         apply: (_p, _rng, st) => {
           st.hasBigKey = true;
-          emitMsg(st, 'Grande Chiave ottenuta! 🔑', '#ff0');
+          emitMsg(st, 'Grande Chiave ottenuta!', '#ff0');
         },
       },
     });
   }
 
   // ── Secret room ──
-  if (room.type === 'secret' && !room.items.length) {
+  if (room.type === 'secret' && !room.lootSpawned && !room.items.length) {
+    room.lootSpawned = true;
     const pool = ITEMS.filter(i => i.rar === 'rare' || i.rar === 'legendary');
     const def = rngLoot.pick(pool);
-    room.items.push({ x: W / 2, y: H / 2, r: 16, def });
+    room.items.push({ x: W / 2 - 48, y: H / 2, r: 16, def });
     room.items.push({
-      x: W / 2,
+      x: W / 2 + 48,
       y: H / 2,
       r: 16,
       def: {
@@ -327,10 +383,13 @@ export function enterRoom(world, key, fromDir) {
     });
   }
 
-  // Entry passives
+  // Entry passives & brief spawn protection when entering uncleared combat/boss rooms
   for (let i = 0; i < world.players.length; i++) {
     const p = world.players[i];
     if (!p) continue;
+    if (!room.cleared) {
+      p.invincible = Math.max(p.invincible || 0, 0.45);
+    }
     if (p.fx.stunEntry || p.fx.freezeEntry) {
       room.enemies.forEach(e => {
         e.frozen = Math.max(e.frozen || 0, p.fx.freezeEntry ? 2 : 1);

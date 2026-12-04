@@ -62,6 +62,14 @@ test('server: static HTTP + health + directory traversal guard', async () => {
     const health = await healthRes.json();
     assert.equal(health.ok, true);
     assert.equal(health.protocolVersion, PROTOCOL_VERSION);
+    assert.equal(health.dbSchemaVersion, 1);
+
+    const healthzRes = await fetch(`${base}/healthz`);
+    assert.equal(healthzRes.status, 200);
+    const healthz = await healthzRes.json();
+    assert.equal(healthz.ok, true);
+    assert.equal(healthz.status, 'ok');
+    assert.equal(healthz.dbSchemaVersion, 1);
 
     const htmlRes = await fetch(`${base}/`);
     assert.equal(htmlRes.status, 200);

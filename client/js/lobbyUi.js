@@ -1,5 +1,7 @@
 import { CHARS } from '../shared/data.js';
 import { ui } from './state.js';
+import { getSetting } from './settings.js';
+import { openSettings } from './settingsUi.js';
 import {
   netState,
   connect,
@@ -221,7 +223,7 @@ export function bindLobbyUi() {
     selectedOnlinePos = (selectedOnlinePos - 1 + ONLINE_CHARS.length) % ONLINE_CHARS.length;
     const ch = getSelectedChar();
     const me = getLocalLobbyPlayer();
-    sendReady({ charIdx: ch.idx, characterId: ch.id, ready: !!me?.ready });
+    sendReady({ charIdx: ch.idx, characterId: ch.id, ready: !!me?.ready, autoPickup: getSetting('pickupMode') !== 'press_e' });
     syncLobbyUi();
   });
 
@@ -229,14 +231,14 @@ export function bindLobbyUi() {
     selectedOnlinePos = (selectedOnlinePos + 1) % ONLINE_CHARS.length;
     const ch = getSelectedChar();
     const me = getLocalLobbyPlayer();
-    sendReady({ charIdx: ch.idx, characterId: ch.id, ready: !!me?.ready });
+    sendReady({ charIdx: ch.idx, characterId: ch.id, ready: !!me?.ready, autoPickup: getSetting('pickupMode') !== 'press_e' });
     syncLobbyUi();
   });
 
   getEl('btn-toggle-ready').addEventListener('click', () => {
     const ch = getSelectedChar();
     const me = getLocalLobbyPlayer();
-    sendReady({ charIdx: ch.idx, characterId: ch.id, ready: !me?.ready });
+    sendReady({ charIdx: ch.idx, characterId: ch.id, ready: !me?.ready, autoPickup: getSetting('pickupMode') !== 'press_e' });
   });
 
   getEl('btn-start-match').addEventListener('click', () => {
@@ -261,6 +263,13 @@ export function bindLobbyUi() {
         requestProfile();
       }
       syncLobbyUi();
+    });
+  }
+
+  const settingsBtn = getEl('btn-online-settings');
+  if (settingsBtn) {
+    settingsBtn.addEventListener('click', () => {
+      openSettings('online', 0);
     });
   }
 

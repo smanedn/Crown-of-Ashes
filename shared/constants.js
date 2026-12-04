@@ -27,6 +27,6 @@ export const ENTRY = [
   { x: WALL + 34, y: H / 2 },
 ];
 
-export const WIN_FLOOR = 29;
+export const WIN_FLOOR = 39;
 export const TICK_RATE = 60;
 export const FIXED_DT = 1 / TICK_RATE;

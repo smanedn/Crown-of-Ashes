@@ -455,8 +455,10 @@ export function leaveRoom() {
   notifyChange();
 }
 
-export function sendReady({ charIdx, characterId, ready }) {
-  return send(MSG.READY, { charIdx, characterId, ready });
+export function sendReady({ charIdx, characterId, ready, autoPickup }) {
+  const payload = { charIdx, characterId, ready };
+  if (typeof autoPickup === 'boolean') payload.autoPickup = autoPickup;
+  return send(MSG.READY, payload);
 }
 
 export function sendStartGame() {

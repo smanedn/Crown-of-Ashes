@@ -57,6 +57,9 @@ export function applySnapshotToWorld(world, snap, onlineMatch) {
     room.visited = true;
     room.cleared = Boolean(snap.cleared);
     room.trapdoor = Boolean(snap.trapdoor);
+    if (Array.isArray(snap.doors) && snap.doors.length === 4) {
+      room.doors = [...snap.doors];
+    }
     room.enemies = Array.isArray(snap.enemies) ? snap.enemies : [];
     room.items = Array.isArray(snap.items)
       ? snap.items.map(it => ({

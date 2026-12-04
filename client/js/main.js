@@ -1,12 +1,13 @@
-import { FIXED_DT, W, H } from '../shared/constants.js';
+import { FIXED_DT, W, H, WIN_FLOOR } from '../shared/constants.js';
 import { getItemById, BDEFS } from '../shared/data.js';
 import { createWorld, step, hashWorldState } from '../shared/sim.js';
 import { applySnapshotToWorld } from '../shared/snapshot.js';
 import { resize, ui, client, view, canvas } from './state.js';
 import { loadAssets, assetsState } from './assets.js';
 import { spawnParticles, spawnFloatText, spawnFxSprite, updateParticles, clearParticles, setFrameTimeMs } from './utils.js';
-import { bindInputListeners, collectInputs, updateInvHover } from './input.js';
+import { bindInputListeners, collectInputs, updateInvHover, pollGamepadMenu } from './input.js';
 import { renderFrame } from './render.js';
+import { getSetting, getSettings, onSettingChange } from './settings.js';
 import { saveCurrentRun, recordRunAndClearSave } from './save.js';
 import { netState, onMatchStart, onSnapshot, onServerEvents, sendInput, tryAutoResume, clearStoredResumeToken } from './net.js';
 import { bindLobbyUi, syncLobbyUi } from './lobbyUi.js';
@@ -24,10 +25,25 @@ import {
   sfxHurt,
   sfxKill,
   sfxPickup,
+  sfxPickupRarity,
   sfxRoomClear,
   sfxBossDefeat,
+  sfxBossIntro,
+  sfxDoorOpen,
+  sfxDoorLocked,
+  sfxTelegraph,
   sfxFloor,
   sfxAchievement,
+  sfxShopBuy,
+  sfxShopDeny,
+  sfxLevelUp,
+  sfxDashReady,
+  sfxRevive,
+  sfxVictory,
+  sfxGameOver,
+  setMusicContext,
+  setPausedAudio,
+  getAudioDebugState,
 } from './audio.js';
 
 function hydrateServerPlayer(sp) {
@@ -47,8 +63,13 @@ function hydrateServerPlayer(sp) {
 }
 
 function addScreenShake(mag, dur) {
-  if (mag >= client.fx.shakeMag || client.fx.shakeTime <= 0) {
-    client.fx.shakeMag = mag;
+  if (getSetting('reduceMotion')) return;
+  const mode = getSetting('screenShake');
+  if (mode === 'off') return;
+  const mult = mode === 'low' ? 0.45 : mode === 'high' ? 1.55 : 1.0;
+  const scaled = mag * mult;
+  if (scaled >= client.fx.shakeMag || client.fx.shakeTime <= 0) {
+    client.fx.shakeMag = scaled;
     client.fx.shakeTime = dur;
     client.fx.shakeMaxT = Math.max(0.01, dur);
   }
@@ -66,12 +87,19 @@ function handleWorldEvents(events) {
     const ev = events[i];
     if (ev.type === 'particle') {
       spawnParticles(ev.x, ev.y, ev.color, ev.count, ev.style);
-      if (ev.style === 'dash') sfxDash();
+      if (ev.style === 'dash') sfxDash(ev.x);
       else if (ev.style === 'burst' && ev.count >= 10) addScreenShake(4.5, 0.14);
+    } else if (ev.type === 'msg') {
+      if (typeof ev.text === 'string') {
+        if (ev.text.startsWith('Comprato:')) sfxShopBuy();
+        else if (ev.text.includes('Monete insufficienti')) sfxShopDeny();
+        else if (ev.text.startsWith('LEVEL UP')) sfxLevelUp();
+      }
     } else if (ev.type === 'floatText') {
       spawnFloatText(ev.x, ev.y, ev.text, ev.color);
     } else if (ev.type === 'playerHurt') {
-      sfxHurt();
+      const hurtP = client.world?.players?.find(p => p.id === ev.playerId) || client.world?.players?.[0];
+      sfxHurt(hurtP?.x);
       const localId = client.onlineMatch?.localPlayerId ?? client.world?.players?.[0]?.id;
       if (ev.playerId === undefined || ev.playerId === localId) {
         ui.dmgFlash = 0.28;
@@ -89,7 +117,9 @@ function handleWorldEvents(events) {
       sfxKill();
       addScreenShake(2.5, 0.08);
     } else if (ev.type === 'itemPickedUp') {
-      sfxPickup();
+      const pickP = client.world?.players?.find(p => p.id === ev.playerId) || client.world?.players?.[0];
+      if (ev.rarity) sfxPickupRarity(ev.rarity, pickP?.x);
+      else sfxPickup(pickP?.x);
     } else if (ev.type === 'roomCleared') {
       sfxRoomClear();
     } else if (ev.type === 'bossDefeated') {
@@ -102,20 +132,33 @@ function handleWorldEvents(events) {
       const deadP = client.world?.players?.find(p => p.id === ev.playerId);
       if (deadP) spawnParticles(deadP.x, deadP.y, '#e22', 16, 'burst');
     } else if (ev.type === 'playerRevived') {
+      sfxRevive();
       const revP = client.world?.players?.find(p => p.id === ev.playerId);
       if (revP) {
         spawnParticles(revP.x, revP.y, '#4f4', 12, 'ring');
         spawnFloatText(revP.x, revP.y - 14, 'REVIVED!', '#4f4');
       }
-    } else if (ev.type === 'roomEntered' && ev.roomType === 'boss' && ev.bossName && client.world) {
-      client.world.msg = { text: `⚠ BOSS: ${ev.bossName}`, color: '#f80', t: 2.4 };
-      const room = client.world.map[client.world.currentRoom];
-      const bossEnt = room?.enemies?.find(e => e.isBoss);
-      let bossId = bossEnt?.bossId || null;
-      if (!bossId) {
-        bossId = Object.keys(BDEFS).find(k => BDEFS[k].name === ev.bossName) || 'slime';
+    } else if (ev.type === 'doorLocked') {
+      sfxDoorLocked();
+    } else if (ev.type === 'doorUnlocked') {
+      sfxDoorOpen();
+    } else if (ev.type === 'bossTelegraph') {
+      sfxTelegraph(ev.x);
+      spawnParticles(ev.x, ev.y, '#c0f', 8, 'ring');
+    } else if (ev.type === 'roomEntered' && client.world) {
+      if (ev.roomType === 'boss' && ev.bossName) {
+        sfxBossIntro();
+        client.world.msg = { text: `⚠ BOSS: ${ev.bossName}`, color: '#f80', t: 2.4 };
+        const room = client.world.map[client.world.currentRoom];
+        const bossEnt = room?.enemies?.find(e => e.isBoss);
+        let bossId = bossEnt?.bossId || null;
+        if (!bossId) {
+          bossId = Object.keys(BDEFS).find(k => BDEFS[k].name === ev.bossName) || 'slime';
+        }
+        client.bossIntro = { bossId, bossName: ev.bossName, t: 2.3, maxT: 2.3 };
+      } else {
+        sfxDoorOpen();
       }
-      client.bossIntro = { bossId, bossName: ev.bossName, t: 2.3, maxT: 2.3 };
     } else if (ev.type === 'floorChanged') {
       sfxFloor();
       clearParticles();
@@ -141,8 +184,10 @@ function handleWorldEvents(events) {
     } else if (ev.type === 'playerRemoved' && client.world) {
       client.world.msg = { text: `${ev.name || ev.playerId} ha lasciato la partita`, color: '#aaa', t: 2.4 };
     } else if (ev.type === 'endlessChoice') {
+      sfxVictory();
       ui.scene = 'endlesschoice';
     } else if (ev.type === 'gameOver') {
+      sfxGameOver();
       if (!client.onlineMatch) recordRunAndClearSave();
       else clearStoredResumeToken();
       ui.scene = 'gameover';
@@ -240,6 +285,36 @@ onServerEvents((events) => {
 // ══ INIT ══
 resize();
 window.addEventListener('resize', resize);
+onSettingChange('pixelScale', () => resize());
+onSettingChange('pickupMode', (mode) => {
+  if (client.world && !client.onlineMatch) {
+    const ap = mode !== 'press_e';
+    for (const p of client.world.players) {
+      if (p) p.autoPickup = ap;
+    }
+  }
+});
+onSettingChange('fullscreen', (on) => {
+  try {
+    if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (!on && document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  } catch {}
+});
+
+// Auto-pause on blur/visibility change (solo mode only!)
+const handleAutoPause = () => {
+  if (getSetting('autoPauseBlur') && ui.scene === 'game' && !client.onlineMatch && client.world) {
+    ui.scene = 'pause';
+  }
+};
+window.addEventListener('blur', handleAutoPause);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) handleAutoPause();
+});
+
 bindInputListeners();
 bindLobbyUi();
 tryAutoResume();
@@ -260,6 +335,50 @@ if (typeof window !== 'undefined') {
       return out;
     },
   };
+  window.__COA_AUDIO = {
+    get state() { return getAudioDebugState(); },
+  };
+  window.__COA_SETTINGS = {
+    get all() { return getSettings(); },
+  };
+}
+
+let prevDashCd = 0;
+
+function syncAudioState() {
+  setPausedAudio(ui.scene === 'pause');
+  const world = client.world;
+  if (!world) {
+    setMusicContext({ scene: ui.scene });
+    return;
+  }
+  const room = world.map[world.currentRoom];
+  const localId = client.onlineMatch?.localPlayerId || world.players[0]?.id;
+  const p = (client.onlineMatch && client.localPlayer)
+    ? client.localPlayer
+    : (world.players.find(pl => pl && pl.id === localId) || world.players[0]);
+
+  if (p && ui.scene === 'game') {
+    if (prevDashCd > 0 && p.dashCd <= 0) sfxDashReady();
+    prevDashCd = p.dashCd || 0;
+  }
+
+  const enemies = room?.enemies || [];
+  const boss = enemies.find(e => e.isBoss && e.hp > 0);
+  const bossPhase = boss && ((boss.phase && boss.phase > 0) || boss._split || boss._split1 || (boss.maxHp > 0 && boss.hp < boss.maxHp * 0.5)) ? 1 : 0;
+  const hpRatio = p && p.maxHp > 0 ? p.hp / p.maxHp : 1;
+
+  setMusicContext({
+    scene: ui.scene,
+    floorIdx: world.floorIdx || 0,
+    roomType: room?.type || 'start',
+    enemiesAlive: enemies.length,
+    hasBoss: Boolean(boss),
+    bossId: boss?.bossId || null,
+    bossPhase,
+    hpRatio,
+    isEndless: (world.floorIdx || 0) > WIN_FLOOR,
+  });
 }
 
 let last = performance.now();
@@ -308,7 +427,7 @@ function mainLoop(ts) {
             if (client.localPlayer && !client.world.transition) {
               applyLocalInput(client.localPlayer, localInput, FIXED_DT);
               if (localInput.fire && client.localPlayer.dashing <= 0) {
-                sfxShoot();
+                sfxShoot(client.localPlayer.x);
                 if ((client.inputSeq % 6) === 0) {
                   const a = Number.isFinite(localInput.aim) ? localInput.aim : 0;
                   spawnFxSprite(client.localPlayer.x + Math.cos(a) * 18, client.localPlayer.y + Math.sin(a) * 18, 'fx_muzzle', 0.09, 2);
@@ -359,6 +478,7 @@ function mainLoop(ts) {
           if (client.world.bullets.length > prevBullets) {
             const p0 = client.world.players[0];
             if (p0 && p0.hp > 0) {
+              sfxShoot(p0.x);
               const a = Number.isFinite(p0.aim) ? p0.aim : 0;
               spawnFxSprite(p0.x + Math.cos(a) * 18, p0.y + Math.sin(a) * 18, 'fx_muzzle', 0.09, 2);
             }
@@ -377,6 +497,10 @@ function mainLoop(ts) {
     acc = 0;
   }
 
+  if (ui.scene !== 'game') {
+    pollGamepadMenu();
+  }
+  syncAudioState();
   renderFrame();
   requestAnimationFrame(mainLoop);
 }

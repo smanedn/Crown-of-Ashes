@@ -1,4 +1,5 @@
 import { canvas, ctx, view, client } from './state.js';
+import { getSetting } from './settings.js';
 
 export const MAX_PARTICLES = 180;
 
@@ -84,15 +85,21 @@ export function spawnFxSprite(x, y, fxAnim, life = 0.28, scale = 2) {
 }
 
 export function spawnParticles(x, y, color, n = 6, style = 'burst') {
-  // Graceful degradation if frame time spikes above 16.7ms
-  const count = _lastFrameMs > 18 ? Math.max(1, Math.ceil(n * 0.5)) : n;
+  const pMode = getSetting('particles');
+  const reduce = getSetting('reduceMotion');
+  let mult = pMode === 'low' ? 0.45 : pMode === 'high' ? 1.35 : 1.0;
+  if (reduce) mult *= 0.35;
+  if (_lastFrameMs > 18) mult *= 0.5;
+  const count = Math.max(1, Math.round(n * mult));
 
-  if (style === 'dash') {
-    spawnFxSprite(x, y, 'fx_dash', 0.24, 2);
-  } else if (style === 'burst' && n >= 10) {
-    spawnFxSprite(x, y, 'fx_explode', 0.34, 2);
-  } else if (style === 'burst' && n >= 4) {
-    spawnFxSprite(x, y, 'fx_hit', 0.20, 2);
+  if (!reduce) {
+    if (style === 'dash') {
+      spawnFxSprite(x, y, 'fx_dash', 0.24, 2);
+    } else if (style === 'burst' && n >= 10) {
+      spawnFxSprite(x, y, 'fx_explode', 0.34, 2);
+    } else if (style === 'burst' && n >= 4) {
+      spawnFxSprite(x, y, 'fx_hit', 0.20, 2);
+    }
   }
 
   for (let i = 0; i < count; i++) {
@@ -135,6 +142,7 @@ export function spawnParticles(x, y, color, n = 6, style = 'burst') {
 }
 
 export function spawnFloatText(x, y, text, color) {
+  if (getSetting('damageNumbers') === 'off') return;
   const pt = allocParticle();
   if (!pt) return;
   pt.x = x;

@@ -17,7 +17,7 @@ export function emitFloatText(world, x, y, text, color) {
 }
 
 // ══ MAKE PLAYER ══
-export function mkPlayer(id, ci, ox = 0, oy = 0, rngLoot) {
+export function mkPlayer(id, ci, ox = 0, oy = 0, rngLoot, autoPickup = true) {
   const ch = CHARS[ci];
   const p = {
     id,
@@ -51,6 +51,7 @@ export function mkPlayer(id, ci, ox = 0, oy = 0, rngLoot) {
     graveExtra: 0,
     damageDealt: 0,
     tookDamageThisFloor: false,
+    autoPickup: autoPickup !== false,
   };
 
   // Passives
@@ -70,7 +71,7 @@ export function mkPlayer(id, ci, ox = 0, oy = 0, rngLoot) {
   if (ch.id === 'pyro') p.fx.burn = true;
   if (ch.id === 'frost') p.fx.freeze = true;
   if (ch.id === 'luna') p.fx.vampire = true;
-  if (ch.id === 'ninja') p.bulletLife = 0.3;
+  if (ch.id === 'ninja') p.bulletLife = 0.44;
   if (ch.id === 'sniper') { p.bulletLife = 2.5; p.bspd = 2.0; }
   if (ch.id === 'mech') p.fx.explode = true;
   if (ch.id === 'sol') { p.fx.aura = true; p.barrier = 1; }
@@ -90,18 +91,29 @@ export function mkPlayer(id, ci, ox = 0, oy = 0, rngLoot) {
   if (ch.id === 'chrono') p.fx.chronoDash = true;
   if (ch.id === 'plague') { p.fx.plagueDash = true; p.fx.poison = true; }
   if (ch.id === 'mimic') {
-    const others = CHARS.filter(c => c.id !== 'mimic' && c.id !== 'duo' && c.passive !== 'Nessuno');
+    const mimicPool = ['zara', 'rex', 'echo', 'finn', 'vael', 'torr', 'omen', 'dust', 'pyro', 'frost', 'luna', 'sol', 'wraith', 'alch', 'berserk', 'chrono', 'plague', 'voidc'];
+    const others = CHARS.filter(c => mimicPool.includes(c.id));
     if (others.length && rngLoot) {
       const pick = rngLoot.pick(others);
       p.fx.mimicSrc = pick.id;
       if (pick.id === 'zara') p.fx.poison = true;
-      if (pick.id === 'rex' || pick.id === 'mech') p.fx.explode = true;
+      if (pick.id === 'rex') p.fx.explode = true;
+      if (pick.id === 'echo') { p.fx.wallBounce = true; p.bounces = 1; }
+      if (pick.id === 'finn') p.bounces = 2;
       if (pick.id === 'vael') p.fx.homing = true;
       if (pick.id === 'torr') p.fx.split = true;
+      if (pick.id === 'omen') p.fx.aura = true;
+      if (pick.id === 'dust') { p.fx.poison = true; p.fx.burn = true; }
       if (pick.id === 'pyro') p.fx.burn = true;
       if (pick.id === 'frost') p.fx.freeze = true;
       if (pick.id === 'luna') p.fx.vampire = true;
       if (pick.id === 'sol') { p.fx.aura = true; p.barrier = 1; }
+      if (pick.id === 'wraith') { p.fx.wraith = true; p.fx.wraithTimer = 0; p.fx.wraithPhase = false; }
+      if (pick.id === 'alch') p.fx.doubleHeal = true;
+      if (pick.id === 'berserk') p.fx.berserk = true;
+      if (pick.id === 'chrono') p.fx.chronoDash = true;
+      if (pick.id === 'plague') { p.fx.plagueDash = true; p.fx.poison = true; }
+      if (pick.id === 'voidc') { p.fx.voidAbsorb = true; p.fx.voidTimer = 0; }
     }
   }
   if (ch.id === 'gambler') p.fx.gambler = true;
@@ -146,6 +158,7 @@ export function spawnEnemies(world, isBoss) {
       frozen: 0,
       poisoned: 0,
       burning: 0,
+      introGrace: 0.5,
       bossName: def.name,
     };
     def.init(e);
@@ -205,7 +218,7 @@ export function mkEnemy(world, type, elite = false) {
     isBoss: false,
     shoot: t.shoot,
     keep: t.keep,
-    sCd: t.shoot ? t.si * rng.next() : 0,
+    sCd: t.shoot ? Math.max(0.5, t.si * (0.35 + rng.next() * 0.65)) : 0,
     sI: t.si || 0,
     pDmg: t.pd || 0,
     pCol: t.pc || '#fff',
@@ -216,16 +229,46 @@ export function mkEnemy(world, type, elite = false) {
 }
 
 // ══ ADD ITEM ══
+const INSTANT_HEAL_IDS = new Set(['pill', 'vial', 'holyampoule', 'potion']);
+
 export function addItem(world, p, def) {
   const rngLoot = world.rng.loot;
-  if (p.charIdx === 1 && (def.id === 'heart' || def.id === 'pill')) {
+  const isKey = def.id === '_smallkey' || def.id === '_bigkey';
+
+  // Keys are never lost to Gambler and never clutter inventory
+  if (isKey) {
+    def.apply(p, rngLoot, world);
+    return;
+  }
+
+  // Enforce stack: false (prevent duplicate passive entries/application)
+  if (def.stack === false) {
+    const alreadyOwned = p.inv.find(e => e.id === def.id);
+    if (alreadyOwned) {
+      if (INSTANT_HEAL_IDS.has(def.id)) {
+        // Consumable heal can still heal without duplicating passive slot
+        if (CHARS[p.charIdx]?.id === 'bryn' && (def.id === 'pill' || def.id === 'vial')) {
+          p.hp = Math.min(p.hp + 15, p.maxHp);
+        }
+        if (p.fx.doubleHeal) def.apply(p, rngLoot, world);
+        def.apply(p, rngLoot, world);
+        return;
+      }
+      p.coins += 10;
+      world.totalCoins += 10;
+      emitMsg(world, `${def.name} già posseduto! +10 monete`, '#f2c649');
+      return;
+    }
+  }
+
+  if (CHARS[p.charIdx]?.id === 'bryn' && (def.id === 'heart' || def.id === 'pill' || def.id === 'heart2' || def.id === 'vial')) {
     p.hp = Math.min(p.hp + 15, p.maxHp);
   }
   // Alchemist: double healing items
   if (p.fx.doubleHeal && (def.id === 'heart' || def.id === 'pill' || def.id === 'heart2' || def.id === 'potion' || def.id === 'holyampoule' || def.id === 'vial')) {
     def.apply(p, rngLoot, world);
   }
-  // Gambler: 50/50 double or nothing
+  // Gambler: 50/50 double or nothing (exempt keys above)
   if (p.fx.gambler) {
     if (rngLoot.next() < 0.5) {
       def.apply(p, rngLoot, world);
@@ -367,7 +410,10 @@ export function doExplode(world, x, y, room, owner) {
   for (let i = room.enemies.length - 1; i >= 0; i--) {
     const e = room.enemies[i];
     if (dist2(x, y, e.x, e.y) < 75 * 75) {
-      e.hp -= src.dmg * 0.72;
+      const dmg = src.dmg * 0.72;
+      e.hp -= dmg;
+      e.lastAttackerId = src.id;
+      src.damageDealt = (src.damageDealt || 0) + Math.round(dmg);
       emitParticle(world, e.x, e.y, '#f80', 4);
     }
   }
@@ -413,26 +459,37 @@ export function killEnemy(world, room, i, e, killer) {
     }
   }
 
-  // Summoner: track kills for ally spawning
+  // Summoner: every 10 kills unleash allied homing spirit bolts (friendly, never hostile!)
   if (primary.fx.summoner) {
     primary.fx.summonKills = (primary.fx.summonKills || 0) + 1;
     if (primary.fx.summonKills >= 10) {
       primary.fx.summonKills = 0;
-      bSpawn(
-        world,
-        primary.x + (rngCombat.next() - 0.5) * 60,
-        primary.y + (rngCombat.next() - 0.5) * 60,
-        '#8f8',
-        60,
-        100
-      );
-      emitMsg(world, 'Alleato evocato!', '#8a8');
+      for (let s = 0; s < 5; s++) {
+        const ang = (s / 5) * Math.PI * 2;
+        world.bullets.push({
+          id: world.nextEntityId++,
+          ownerId: primary.id,
+          x: primary.x + Math.cos(ang) * 18,
+          y: primary.y + Math.sin(ang) * 18,
+          vx: Math.cos(ang) * 280,
+          vy: Math.sin(ang) * 280,
+          r: 6,
+          dmg: Math.round(primary.dmg * 1.6),
+          life: 2.4,
+          color: '#8f8',
+          homing: true,
+          pierce: false,
+        });
+      }
+      emitParticle(world, primary.x, primary.y, '#8f8', 10, 'ring');
+      emitMsg(world, 'Spiriti alleati evocati!', '#8f8');
     }
   }
 
+  const kaelBias = CHARS[primary.charIdx]?.id === 'kael' ? 0.35 : 0;
   const dr = e.isBoss ? 1 : e.elite ? 0.68 : 0.24;
   if (rngLoot.next() < dr) {
-    const rar = e.isBoss ? 'legendary' : rollRarity(e.elite ? 0.35 : 0, rngLoot);
+    const rar = e.isBoss ? 'legendary' : rollRarity((e.elite ? 0.35 : 0) + kaelBias, rngLoot);
     const pool = ITEMS.filter(it => it.rar === rar);
     if (pool.length) {
       room.items.push({ x: e.x, y: e.y, r: 13, def: rngLoot.pick(pool) });
@@ -445,6 +502,13 @@ export function killEnemy(world, room, i, e, killer) {
 
   if (room.enemies.length === 0) {
     room.cleared = true;
+    if (room.type === 'challenge' && !room.challengeCleared) {
+      room.challengeCleared = true;
+      const rewardPool = ITEMS.filter(it => it.rar === 'rare' || it.rar === 'legendary');
+      if (rewardPool.length) {
+        room.items.push({ x: W / 2, y: H / 2, r: 16, def: rngLoot.pick(rewardPool) });
+      }
+    }
     const bonus = 2 + Math.floor(world.floorIdx * 0.8) + Math.floor(rngLoot.next() * 3);
     if (world.onlineMode) {
       for (let pi = 0; pi < world.players.length; pi++) {
@@ -461,14 +525,14 @@ export function killEnemy(world, room, i, e, killer) {
       room.trapdoor = true;
       world.events.push({ type: 'bossDefeated', bossName: e.bossName || 'Boss', floorIdx: world.floorIdx });
       world.events.push({ type: 'trapdoorOpened', roomKey: world.currentRoom });
-      if (world.floorIdx >= WIN_FLOOR) {
+      if (world.floorIdx === WIN_FLOOR) {
         world.status = 'endlesschoice';
         world.events.push({ type: 'endlessChoice' });
         return;
       }
-      emitMsg(world, `${e.bossName || 'Boss'} sconfitto! +${bonus}💰`, '#ff0');
+      emitMsg(world, `${e.bossName || 'Boss'} sconfitto! +${bonus} monete`, '#ff0');
     } else {
-      emitMsg(world, `Stanza liberata! +${bonus}💰`, '#4f4');
+      emitMsg(world, `Stanza liberata! +${bonus} monete`, '#4f4');
     }
   }
   checkLvl(world, primary);

@@ -1,4 +1,5 @@
 import { BW, BH, W, H } from '../shared/constants.js';
+import { getSetting } from './settings.js';
 
 export const canvas = document.getElementById('c');
 export const ctx = canvas.getContext('2d');
@@ -15,7 +16,13 @@ export function resize() {
   const fitX = window.innerWidth / VIRTUAL_W;
   const fitY = window.innerHeight / VIRTUAL_H;
   const maxFit = Math.min(fitX, fitY);
-  if (maxFit >= 1) {
+  const pref = getSetting('pixelScale');
+  const forced = pref === '2x' ? 2 : pref === '3x' ? 3 : pref === '4x' ? 4 : 0;
+  if (forced > 0) {
+    view.pixelScale = forced;
+    canvas.width = VIRTUAL_W * forced;
+    canvas.height = VIRTUAL_H * forced;
+  } else if (maxFit >= 1) {
     // Pick largest integer scale of the 360x280 native pixel grid; letterbox the rest
     view.pixelScale = Math.max(1, Math.floor(maxFit));
     canvas.width = VIRTUAL_W * view.pixelScale;
@@ -36,6 +43,9 @@ export const keys = {};
 
 export const ui = {
   scene: 'menu',
+  returnTo: 'menu',
+  menuIdx: 0,
+  pauseIdx: 0,
   charSel: 0,
   guideTab: 0, // 0=controls, 1=rooms, 2=chars
   guideCharPage: 0,
@@ -43,9 +53,12 @@ export const ui = {
   dmgFlash: 0,
   showInv: false,
   showDebug: false,
+  showAudioDebug: typeof location !== 'undefined' && /[?&]audio-debug\b/.test(location.search),
   useLegacyShapes: false,
   invHover: null,
+  invSelIdx: 0,
   invTarget: 1,
+  infoHoldActive: false,
 };
 
 export const client = {
