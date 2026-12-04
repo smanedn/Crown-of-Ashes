@@ -1,6 +1,6 @@
 import { W, H, WALL, WIN_FLOOR } from './constants.js';
 import { dist2 } from './math.js';
-import { CHARS, ITEMS, ET, BDEFS, getFloor, rollRarity, bSpawn } from './data.js';
+import { CHARS, ITEMS, ET, BDEFS, getFloor, rollRarity } from './data.js';
 
 // ══ EVENT HELPERS ══
 export function emitMsg(world, text, color) {
@@ -436,7 +436,6 @@ export function checkLvl(world, p) {
 export function killEnemy(world, room, i, e, killer) {
   if (!room.enemies[i] || room.enemies[i] !== e) return;
   const rngLoot = world.rng.loot;
-  const rngCombat = world.rng.combat;
   const primary = killer || world.players[0];
 
   emitParticle(world, e.x, e.y, e.color, e.isBoss ? 22 : e.elite ? 14 : 8);

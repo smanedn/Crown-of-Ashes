@@ -15,6 +15,7 @@ import {
   scanlines,
   stars,
   hex6,
+  _ashParts,
   _updateAsh,
 } from './effects.js';
 

@@ -5,7 +5,7 @@ import { FIXED_DT, W, H } from '../shared/constants.js';
 import { getItemById } from '../shared/data.js';
 import { createWorld, step, hashWorldState } from '../shared/sim.js';
 import { Room } from '../server/room.js';
-import { pickInfoTarget, layoutInfoCard, INFO_RADIUS } from '../client/js/itemInfo.js';
+import { pickInfoTarget, layoutInfoCard } from '../client/js/itemInfo.js';
 
 function makeMockWorldWithItems(items = [], shopItems = null) {
   const world = createWorld({ charIdx: 0, runSeed: 1234 });

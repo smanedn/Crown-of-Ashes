@@ -22,7 +22,6 @@ let musicFilter = null;
 let musicDuckGain = null;
 let musicPauseGain = null;
 let reverbNode = null;
-let reverbSend = null;
 let compressor = null;
 let cachedNoiseBuffer = null;
 
@@ -277,7 +276,6 @@ export function ensureAudioContext() {
     musicPauseGain = g.musicPauseGain;
     musicDuckGain = g.musicDuckGain;
     reverbNode = g.reverbNode;
-    reverbSend = g.reverbSend;
     compressor = g.compressor;
     applyBusGains(0.01);
     bindWindowLifecycle();

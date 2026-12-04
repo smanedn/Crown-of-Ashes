@@ -1,4 +1,4 @@
-import { BW, BH, W, H } from '../shared/constants.js';
+import { BW, W, H } from '../shared/constants.js';
 import { getSetting } from './settings.js';
 
 export const canvas = document.getElementById('c');

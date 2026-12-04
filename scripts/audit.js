@@ -9,13 +9,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { W, H, WALL, DIR, OPP, DP, FIXED_DT, WIN_FLOOR } from '../shared/constants.js';
+import { W, H, WALL, DIR, OPP, DP, FIXED_DT } from '../shared/constants.js';
 import { dist2 } from '../shared/math.js';
 import { makeRng } from '../shared/rng.js';
-import { CHARS, FLOORS, ITEMS, RARITY, BDEFS, ET, ACHIEVEMENTS, rollRarity, getFloor } from '../shared/data.js';
-import { mkPlayer, addItem } from '../shared/entities.js';
+import { CHARS, FLOORS, ITEMS, RARITY, BDEFS, ET, ACHIEVEMENTS, rollRarity } from '../shared/data.js';
+import { addItem } from '../shared/entities.js';
 import { genMap, genShop, bfsPath } from '../shared/map.js';
-import { createWorld, step, hashWorldState, nextFloor } from '../shared/sim.js';
+import { createWorld, step, hashWorldState } from '../shared/sim.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');

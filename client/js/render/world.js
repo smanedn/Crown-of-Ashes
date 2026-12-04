@@ -14,12 +14,12 @@ import {
   getBossSpriteId,
   syncEnemyVisuals,
   getEntityAnimator,
-  getCharSpriteId,
   getPlayerAnimName,
   getPlayerBulletAnim,
   bulletOrientation,
   getItemSpriteKey,
-  getRarityFrameKey,
+  hex6,
+  _enemyVisuals,
 } from './effects.js';
 import { drawMinimap } from './hud.js';
 

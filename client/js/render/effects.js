@@ -1,6 +1,6 @@
-import { W, H, WALL, DP } from '../../shared/constants.js';
-import { ctx, ui, client } from '../state.js';
-import { isAssetsReady, hasAnim, hasSprite, getAnim, drawSprite } from '../assets.js';
+import { W, H, WALL } from '../../shared/constants.js';
+import { ctx, client } from '../state.js';
+import { hasAnim, hasSprite, drawSprite } from '../assets.js';
 import { Animator } from '../animator.js';
 import { spawnFxSprite } from '../utils.js';
 import { getSetting } from '../settings.js';
@@ -380,5 +380,7 @@ export {
   scanlines,
   stars,
   hex6,
+  _enemyVisuals,
+  _ashParts,
   _updateAsh,
 };
