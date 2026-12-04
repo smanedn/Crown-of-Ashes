@@ -17,6 +17,17 @@ import {
   getLocalRenderPosition,
 } from './predict.js';
 import { resetInterpolation, pushSnapshot, sampleInterpolated } from './interp.js';
+import {
+  sfxShoot,
+  sfxDash,
+  sfxHurt,
+  sfxKill,
+  sfxPickup,
+  sfxRoomClear,
+  sfxBossDefeat,
+  sfxFloor,
+  sfxAchievement,
+} from './audio.js';
 
 function hydrateServerPlayer(sp) {
   if (!sp) return null;
@@ -42,8 +53,19 @@ function handleWorldEvents(events) {
     const ev = events[i];
     if (ev.type === 'particle') {
       spawnParticles(ev.x, ev.y, ev.color, ev.count, ev.style);
+      if (ev.style === 'dash') sfxDash();
     } else if (ev.type === 'floatText') {
       spawnFloatText(ev.x, ev.y, ev.text, ev.color);
+    } else if (ev.type === 'playerHurt') {
+      sfxHurt();
+    } else if (ev.type === 'enemyKilled') {
+      sfxKill();
+    } else if (ev.type === 'itemPickedUp') {
+      sfxPickup();
+    } else if (ev.type === 'roomCleared') {
+      sfxRoomClear();
+    } else if (ev.type === 'bossDefeated') {
+      sfxBossDefeat();
     } else if (ev.type === 'trapdoorOpened') {
       spawnParticles(W / 2, H / 2, '#fa0', 14, 'ring');
     } else if (ev.type === 'playerDied') {
@@ -58,12 +80,14 @@ function handleWorldEvents(events) {
     } else if (ev.type === 'roomEntered' && ev.roomType === 'boss' && ev.bossName && client.world) {
       client.world.msg = { text: `⚠ BOSS: ${ev.bossName}`, color: '#f80', t: 2.4 };
     } else if (ev.type === 'floorChanged') {
+      sfxFloor();
       client.particles = [];
       if (!client.onlineMatch) saveCurrentRun(true, true);
       if (client.onlineMatch && ui.scene === 'endlesschoice') {
         ui.scene = 'game';
       }
     } else if (ev.type === 'achievementUnlocked') {
+      sfxAchievement();
       client.achToast = {
         label: ev.label || ev.code,
         desc: ev.desc || '',
@@ -199,6 +223,7 @@ function mainLoop(ts) {
             // Instant client-side prediction for local player only
             if (client.localPlayer && !client.world.transition) {
               applyLocalInput(client.localPlayer, localInput, FIXED_DT);
+              if (localInput.fire && client.localPlayer.dashing <= 0) sfxShoot();
             }
             sendInput(localInput);
           }

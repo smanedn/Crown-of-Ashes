@@ -6,6 +6,58 @@ import { canvas, view, mouse, keys, ui, client, showClientMsg, generateRunSeed }
 import { hasSavedRun, loadSavedRun, saveCurrentRun, deleteSavedRun, recordRunAndClearSave } from './save.js';
 import { openOnlineLobby, syncLobbyUi } from './lobbyUi.js';
 import { leaveRoom, sendContinueEndless, toggleLagSim } from './net.js';
+import { unlockAudio, toggleMute } from './audio.js';
+
+const gpPrevButtons = { dash: false, interact: false, pause: false, inv: false };
+
+function readGamepadInput(fallbackAim) {
+  if (typeof navigator === 'undefined' || !navigator.getGamepads) return null;
+  const pads = navigator.getGamepads();
+  let pad = null;
+  for (let i = 0; i < pads.length; i++) {
+    if (pads[i] && pads[i].connected) { pad = pads[i]; break; }
+  }
+  if (!pad) return null;
+
+  const DEADZONE = 0.25;
+  const ax = pad.axes[0] || 0;
+  const ay = pad.axes[1] || 0;
+  const rx = pad.axes[2] || 0;
+  const ry = pad.axes[3] || 0;
+
+  let mx = Math.abs(ax) > DEADZONE ? (ax > 0 ? 1 : -1) : 0;
+  let my = Math.abs(ay) > DEADZONE ? (ay > 0 ? 1 : -1) : 0;
+  // D-pad support
+  if (pad.buttons[14]?.pressed) mx = -1;
+  if (pad.buttons[15]?.pressed) mx = 1;
+  if (pad.buttons[12]?.pressed) my = -1;
+  if (pad.buttons[13]?.pressed) my = 1;
+
+  const rMag = Math.hypot(rx, ry);
+  const aim = rMag > DEADZONE ? Math.atan2(ry, rx) : fallbackAim;
+  const fire = rMag > 0.35 || Boolean(pad.buttons[7]?.pressed || pad.buttons[0]?.pressed);
+
+  const dashNow = Boolean(pad.buttons[6]?.pressed || pad.buttons[4]?.pressed || pad.buttons[1]?.pressed);
+  const interactNow = Boolean(pad.buttons[2]?.pressed || pad.buttons[5]?.pressed);
+  const pauseNow = Boolean(pad.buttons[9]?.pressed);
+  const invNow = Boolean(pad.buttons[8]?.pressed);
+
+  const dash = dashNow && !gpPrevButtons.dash;
+  const interact = interactNow && !gpPrevButtons.interact;
+  if (pauseNow && !gpPrevButtons.pause && (ui.scene === 'game' || ui.scene === 'pause')) {
+    ui.scene = ui.scene === 'game' ? 'pause' : 'game';
+  }
+  if (invNow && !gpPrevButtons.inv && ui.scene === 'game') {
+    ui.showInv = !ui.showInv;
+  }
+
+  gpPrevButtons.dash = dashNow;
+  gpPrevButtons.interact = interactNow;
+  gpPrevButtons.pause = pauseNow;
+  gpPrevButtons.inv = invNow;
+
+  return { mx, my, aim, fire, dash, interact, hasAim: rMag > DEADZONE };
+}
 
 export function startNewGame(ci) {
   deleteSavedRun();
@@ -44,14 +96,29 @@ export function collectInputs(world) {
     if (keys['d']) mx += 1;
     if (keys['w']) my -= 1;
     if (keys['s']) my += 1;
+    let aim = Math.atan2(mouse.y - p1.y, mouse.x - p1.x);
+    let fire = mouse.down;
+    let dash = client.pendingActions.p1.dash;
+    let interact = client.pendingActions.p1.interact;
+
+    const gp = readGamepadInput(aim);
+    if (gp) {
+      if (!mx && gp.mx) mx = gp.mx;
+      if (!my && gp.my) my = gp.my;
+      if (gp.hasAim) aim = gp.aim;
+      if (gp.fire) fire = true;
+      if (gp.dash) dash = true;
+      if (gp.interact) interact = true;
+    }
+
     inputs[p1.id] = {
       seq,
       mx,
       my,
-      aim: Math.atan2(mouse.y - p1.y, mouse.x - p1.x),
-      fire: mouse.down,
-      dash: client.pendingActions.p1.dash,
-      interact: client.pendingActions.p1.interact,
+      aim,
+      fire,
+      dash,
+      interact,
     };
     client.pendingActions.p1.dash = false;
     client.pendingActions.p1.interact = false;
@@ -183,6 +250,7 @@ function handleClick(mx, my) {
 
 export function bindInputListeners() {
   window.addEventListener('keydown', e => {
+    unlockAudio();
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') {
       if (e.key === 'Escape' && ui.scene === 'online') {
@@ -195,6 +263,12 @@ export function bindInputListeners() {
     if (mk.length === 1) mk = mk.toLowerCase();
     keys[mk] = true;
     const k = e.key;
+
+    if (k === 'v' || k === 'V') {
+      const m = toggleMute();
+      showClientMsg(m ? '🔇 Audio disattivato' : '🔊 Audio attivo', m ? '#888' : '#4f4');
+      return;
+    }
 
     if (k === 'F3') {
       e.preventDefault();
@@ -319,6 +393,7 @@ export function bindInputListeners() {
   });
 
   window.addEventListener('mousedown', () => {
+    unlockAudio();
     mouse.down = true;
     handleClick(mouse.x, mouse.y);
   });

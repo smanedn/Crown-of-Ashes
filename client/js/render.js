@@ -7,6 +7,7 @@ import { hasSavedRun, getSaveScores } from './save.js';
 import { netState, netSim } from './net.js';
 import { getPredictionStats } from './predict.js';
 import { getInterpBufferLength } from './interp.js';
+import { isMuted } from './audio.js';
 
 // ══ PURE RENDERING ══
 export function renderFrame() {
@@ -687,11 +688,12 @@ function drawHUD() {
   ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(0, H - 20, W, 20);
   ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, H - 20); ctx.lineTo(W, H - 20); ctx.stroke();
   ctx.fillStyle = client.onlineMatch ? '#6a9a6a' : '#333'; ctx.font = '9px monospace';
+  const muteIcon = isMuted() ? '🔇' : '🔊';
   const hint = client.onlineMatch
-    ? `🌐 ROOM ${client.onlineMatch.code} · T:${client.onlineMatch.lastServerTick || 0} · ACK:${client.onlineMatch.lastAckSeq || 0}${netState.pingMs !== null ? ` · ${netState.pingMs}ms` : ''} · ${world.players.length}P · [F3] Debug${netSim.enabled ? ' · LAG SIM' : ''}`
+    ? `🌐 ${client.onlineMatch.code} · T:${client.onlineMatch.lastServerTick || 0} · ACK:${client.onlineMatch.lastAckSeq || 0}${netState.pingMs !== null ? ` · ${netState.pingMs}ms` : ''} · ${world.players.length}P · [F3] Debug · [V] ${muteIcon}${netSim.enabled ? ' · LAG' : ''}`
     : world.isCoop
-      ? 'WASD+Shift=Eos · Frecce+Enter=Nox · TAB=inv'
-      : 'WASD/click=muovi/spara · Shift=dash · TAB=inv · E=compra · P=pausa';
+      ? `WASD+Shift=Eos · Frecce+Enter=Nox · TAB=inv · [V] ${muteIcon}`
+      : `WASD/Gamepad=muovi/spara · Shift=dash · TAB=inv · E=compra · [V] ${muteIcon}`;
   ctx.fillText(hint, 6, H - 6);
 
   if (p.inv.length) {

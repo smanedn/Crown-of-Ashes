@@ -1,68 +1,109 @@
-# Crown of Ashes
+# Crown of Ashes v2.0 (Online Multiplayer)
 
-**Crown of Ashes** is an action-packed, top-down roguelite / bullet hell dungeon crawler built entirely in Vanilla JavaScript and HTML5 Canvas. 
-Dive into a procedurally generated dungeon, discover powerful items, and defeat massive bosses in your endless descent.
+**Crown of Ashes** is a top-down roguelite / bullet-hell dungeon crawler built with Vanilla JavaScript, HTML5 Canvas, Web Audio, and an authoritative Node.js 22 WebSocket + SQLite server.
 
-## 🚀 Features
+Play solo, local co-op, or **2–4 player online co-op** with invite codes, client-side prediction, smooth entity interpolation, reconnection, and persistent unlocks/achievements.
 
-- **Massive Roster**: Choose from nearly **30 unique characters**, each with distinct stats, passives, and bullet behaviors.
-- **Endless Depth**: Explore **30 distinct floors/biomes** (from the classic Dungeon and Volcano to the surreal Dream, Nightmare, and the Core), followed by an Endless Mode.
-- **Epic Boss Fights**: Face off against **10 unique bosses** featuring custom AI, bullet-hell patterns, and dash mechanics.
-- **Deep Item System**: Collect and stack tons of items across different rarities (Common, Rare, Legendary, Cursed) that drastically alter your gameplay.
-- **Procedural Generation**: Every run features a newly generated map with regular rooms, shops, and a trapdoor leading to the next floor.
-- **Local Co-op**: Plug in another set of controls and play with a friend on the same screen!
+## Architecture
 
-## 📂 Project Structure
+```
+┌─────────────────────────┐   WebSocket (JSON, protocol v1)   ┌───────────────────────────┐
+│ Client 1..4             │ ──────── input (60 Hz) ─────────▶ │ Node.js 22 Server         │
+│ - HTML5 Canvas + HUD    │ ◀────── snapshot (20 Hz) ───────  │ - Static HTTP + WS (ws)   │
+│ - Local prediction      │ ◀──── discrete events (reliable)  │ - Lobby (4-char codes)    │
+│ - 100ms interpolation   │                                   │ - Room sim (60 Hz fixed)  │
+│ - Gamepad + Web Audio   │                                   │ - SQLite (node:sqlite)    │
+└─────────────────────────┘                                   └───────────────────────────┘
+```
 
-The codebase has been refactored into a clean, modular architecture:
-- `index.html`: The main entry point containing the canvas and script includes.
-- `css/style.css`: Minimal styling for the canvas and fonts.
-- `js/main.js`: Initialization and resize handling.
-- `js/globals.js`: Global state variables and configuration.
-- `js/data.js`: Core data definitions (Characters, Enemies, Items, Floors, Bosses).
-- `js/entities.js`: Player factory functions, passive skill hooks, and item applying logic.
-- `js/map.js`: Procedural map generation algorithms.
-- `js/logic.js`: The core game loop, collision detection, physics, and AI logic.
-- `js/input.js`: Keyboard and mouse event listeners.
-- `js/render.js`: All Canvas rendering functions (HUD, Menus, Inventory, Game Scene).
-- `js/utils.js`: Helper functions (math, distances, messages).
+- **Authoritative server:** Clients never send positions, HP, damage, or loot. They stream sequenced inputs (`{ seq, mx, my, aim, fire, dash, interact }`), and the server runs `shared/sim.js` at a fixed 60 Hz step.
+- **Seeded procedural maps:** Maps are never sent over the network — server and clients regenerate identical floors from the shared `runSeed` and `floorSeed(runSeed, floor)` using `mulberry32` (`shared/rng.js`).
+- **Lag compensation:** Instant local movement/dash prediction with `ack` reconciliation (smooth 20% correction under 40 px, snap over 40 px) + 100 ms buffered remote entity interpolation & linear bullet extrapolation.
+- **Resilience & anti-cheat:** 30 s disconnect grace period (invulnerable standing still) with `resumeToken` tab-reload/reopen recovery, two-tab replacement, 60 s empty-room cleanup, 1 KB client message cap, and 90 inputs/s rate limiting.
+- **Persistence:** Passwordless 32-byte identity tokens (only SHA-256 hashes stored in SQLite) tracking unlocks, server-evaluated achievements, and run history across server restarts.
 
-## 🛠️ How to Run
+## Project Structure
 
-The game requires a web server to serve the modular script files correctly (due to CORS/module restrictions). A ready-to-use Docker environment is provided!
+```
+Crown-of-Ashes/
+├── shared/                # Deterministic ES modules shared by client & server
+│   ├── constants.js       # Arena geometry, doors, tick rate (60 Hz)
+│   ├── math.js            # Pure math & collision helpers
+│   ├── rng.js             # Seeded mulberry32 PRNG + subsystem RNGs
+│   ├── data.js            # 39 characters, 40 floors, items, bosses, achievements
+│   ├── entities.js        # Player/enemy factories, passives, combat helpers
+│   ├── map.js             # Seeded dungeon generation & room entry
+│   ├── sim.js             # createWorld(), step(), movePlayer(), hashWorldState()
+│   ├── snapshot.js        # Snapshot hydration & floor map regeneration
+│   ├── netcode.js         # Client prediction, reconciliation & interpolation
+│   └── protocol.js        # Message constants, validation, encode/decode
+├── server/
+│   ├── index.js           # Static HTTP + WebSocket server + rate limiting
+│   ├── lobby.js           # 4-char invite codes, session tokens, host transfer
+│   ├── room.js            # 60 Hz fixed-step loop, input queues, 20 Hz snapshots
+│   ├── db.js              # SQLite persistence (players, unlocks, achievements, runs)
+│   └── package.json
+├── client/
+│   ├── index.html
+│   ├── css/style.css
+│   └── js/                # main, state, net, lobbyUi, predict, interp, input, audio, render, save, utils
+├── scripts/bots.js        # Multi-room 4-player WebSocket stress bots
+├── deploy/                # Caddyfile & nginx.conf templates for HTTPS/wss://
+├── tests/                 # Determinism, purity, lobby, netcode, boss, reconnect & SQLite suites
+├── Dockerfile
+└── docker-compose.yml
+```
 
-### Using Docker (Recommended)
-1. Ensure you have Docker installed.
-2. Open a terminal in the project directory.
-3. Run the following command:
-   ```bash
-   docker compose up -d --build
-   ```
-4. Open your browser and navigate to: **[http://localhost:8080](http://localhost:8080)**
+## Quick Start (Docker Compose)
 
-## 🎮 Controls
+```bash
+docker compose up -d --build
+```
 
-### Player 1 (Mouse & Keyboard)
-- **W, A, S, D**: Move
-- **Mouse**: Aim
-- **Left Click**: Shoot (Hold for continuous fire)
-- **Shift**: Dash
-- **E**: Interact / Buy from Shop
-- **TAB**: Open/Close Inventory
-- **P / Esc**: Pause Game
-- **R**: Quick Restart
+Open **http://localhost:8080** in your browser. To test online multiplayer locally, open two browser tabs, press **`O`** (or click **🌐 Online**) in both, create a room in Tab 1, and join with the 4-character invite code in Tab 2.
 
-### UI Navigation
-- **Menus**: Point and click to navigate the UI, guide, and character selection.
-- **Inventory**: Use the mouse wheel to scroll through your collected items and hover over them to read their stats.
+### Running Without Docker (Node.js 22+)
 
-## 🗺️ Roadmap (Upcoming Features)
+```bash
+cd server && npm install --omit=dev && cd ..
+npm start
+```
 
-This is just the **v1.0 Release**! We have ambitious plans for the future of *Crown of Ashes*:
+### HTTPS / `wss://` Production Deployment
 
-- **💾 Save System (Local Storage)**: Save your progress, unlocked characters, and run history between sessions.
-- **🌐 Online Co-op**: Play with your friends over the internet using WebSockets or WebRTC instead of just local shared screen.
-- **🔊 Sound & Music**: Addition of an original chiptune/retro soundtrack and satisfying sound effects for shooting, dashing, and defeating bosses.
-- **🏆 Achievements & Unlocks**: Meta-progression system where you complete specific challenges to unlock the rarest characters and items.
-- **🎮 Gamepad Support**: Full controller integration for twin-stick shooter mechanics.
-- **🧩 Advanced Room Generation**: More complex dungeon layouts with puzzle rooms, hazards, and interactive elements.
+Browsers block `ws://` from `https://` pages. Put the container behind HTTPS using the included reverse-proxy templates in [deploy/Caddyfile](deploy/Caddyfile) (automatic Let's Encrypt) or [deploy/nginx.conf](deploy/nginx.conf) (includes `Upgrade` and `Connection "upgrade"` WebSocket headers). SQLite data persists in the `ashes-data` Docker volume (`/app/data/ashes.db`).
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| `W A S D` / Left Stick / D-Pad | Move |
+| Mouse / Right Stick | Aim |
+| Left Click / Right Stick / `RT` / `A` | Shoot |
+| `Shift` / `LT` / `LB` / `B` | Dash |
+| `E` / `X` / `RB` | Interact / Buy in Shop |
+| `TAB` / `Select` | Inventory |
+| `P` / `Esc` / `Start` | Pause |
+| `O` (Menu) | Open Online Lobby |
+| `V` | Mute / Unmute chiptune SFX |
+| `F3` | Toggle Netcode Debug Overlay (ping, tick, snap bytes, unconfirmed inputs, pred error) |
+| `F4` | Toggle Simulated Latency (`120 ms ±30 ms, 3% loss`) — or append `?lag=120&jitter=30&loss=0.03` |
+| `F5` / `F9` (Offline) | Quick Save / Quick Load local run |
+
+## Testing & Stress Bots
+
+```bash
+# Run all unit, determinism, purity guard, netcode, boss, reconnect, and SQLite tests
+docker run --rm crown-of-ashes-game npm test
+
+# Run 4-player WebSocket stress bots (4 rooms x 4 bots for 10s)
+docker run --rm crown-of-ashes-game node scripts/bots.js --self-hosted --rooms=4 --players=4 --seconds=10
+```
+
+## Roadmap (v2.1+)
+
+- Binary snapshot encoding (`DataView` / MessagePack) and delta compression against the last acknowledged snapshot.
+- Public matchmaking and optional account linking.
+- Match replays (recorded seed + input log) and Daily Run leaderboards.
+- Spectator mode and synchronized puzzle rooms / environmental hazards.
+- Mobile touch controls and optional voice chat.

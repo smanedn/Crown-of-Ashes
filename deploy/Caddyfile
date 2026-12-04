@@ -1,0 +1,7 @@
+# Automatic HTTPS + wss:// reverse proxy via Caddy
+# Replace your-domain.example.com with your real domain pointing to this server.
+
+your-domain.example.com {
+  encode zstd gzip
+  reverse_proxy game:8080
+}

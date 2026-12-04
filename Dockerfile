@@ -8,6 +8,7 @@ COPY package.json ./
 COPY shared ./shared
 COPY server ./server
 COPY client ./client
+COPY scripts ./scripts
 COPY tests ./tests
 
 RUN mkdir -p /app/data && chown -R node:node /app
