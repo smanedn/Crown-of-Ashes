@@ -7,7 +7,7 @@ import { spawnParticles, spawnFloatText, updateParticles } from './utils.js';
 import { bindInputListeners, collectInputs, updateInvHover } from './input.js';
 import { renderFrame } from './render.js';
 import { saveCurrentRun, recordRunAndClearSave } from './save.js';
-import { netState, onMatchStart, onSnapshot, onServerEvents, sendInput } from './net.js';
+import { netState, onMatchStart, onSnapshot, onServerEvents, sendInput, tryAutoResume, clearStoredResumeToken } from './net.js';
 import { bindLobbyUi, syncLobbyUi } from './lobbyUi.js';
 import {
   resetPrediction,
@@ -63,10 +63,17 @@ function handleWorldEvents(events) {
       if (client.onlineMatch && ui.scene === 'endlesschoice') {
         ui.scene = 'game';
       }
+    } else if (ev.type === 'playerDisconnected' && client.world) {
+      client.world.msg = { text: `⚡ ${ev.name || ev.playerId} disconnesso (30s per rientrare)`, color: '#fa0', t: 2.8 };
+    } else if (ev.type === 'playerReconnected' && client.world) {
+      client.world.msg = { text: `● ${ev.name || ev.playerId} riconnesso!`, color: '#4f4', t: 2.4 };
+    } else if (ev.type === 'playerRemoved' && client.world) {
+      client.world.msg = { text: `${ev.name || ev.playerId} ha lasciato la partita`, color: '#aaa', t: 2.4 };
     } else if (ev.type === 'endlessChoice') {
       ui.scene = 'endlesschoice';
     } else if (ev.type === 'gameOver') {
       if (!client.onlineMatch) recordRunAndClearSave();
+      else clearStoredResumeToken();
       ui.scene = 'gameover';
     }
   }
@@ -163,6 +170,7 @@ resize();
 window.addEventListener('resize', resize);
 bindInputListeners();
 bindLobbyUi();
+tryAutoResume();
 
 let last = performance.now();
 let acc = 0;

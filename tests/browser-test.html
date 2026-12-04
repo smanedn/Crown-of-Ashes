@@ -177,7 +177,24 @@
         throw new Error('One of the online canvases rendered blank');
       }
 
-      return { roomCode: code, players: 2, lagSimMs: 120, errors: 0 };
+      // Week 6 verification: reload Browser B (simulating refresh/reopen) and confirm auto-resume into the live match!
+      const reloadPromise = new Promise((resolve) => frameB.addEventListener('load', resolve, { once: true }));
+      winB.location.reload();
+      await reloadPromise;
+      const winB2 = frameB.contentWindow;
+      const docB2 = winB2.document;
+      winB2.addEventListener('error', (e) => errors.push(e.message || String(e.error)));
+      winB2.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
+
+      // Auto-resume should connect and receive START (hiding lobby overlay and running game canvas)
+      await waitMs(250);
+      if (errors.length > 0) throw new Error('Errors after reload auto-resume: ' + errors.join('; '));
+      const pxB2 = docB2.getElementById('c').getContext('2d').getImageData(0, 0, 720, 560).data;
+      if (!pxB2.some((v, i) => i % 4 !== 3 && v > 0)) {
+        throw new Error('Reloaded client canvas rendered blank');
+      }
+
+      return { roomCode: code, players: 2, lagSimMs: 120, reloadedResume: true, errors: 0 };
     }
 
     try {

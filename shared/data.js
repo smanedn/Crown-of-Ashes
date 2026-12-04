@@ -314,11 +314,11 @@ export function getBossTarget(st, e) {
   let bestD = Infinity;
   for (let i = 0; i < st.players.length; i++) {
     const p = st.players[i];
-    if (!p || p.hp <= 0) continue;
+    if (!p || p.hp <= 0 || p.disconnected) continue;
     const d = dist2(e.x, e.y, p.x, p.y);
     if (d < bestD) { bestD = d; best = p; }
   }
-  return best || st.players[0] || null;
+  return best || st.players.find(p => p && !p.disconnected) || st.players[0] || null;
 }
 
 export function bSpawn(st, x, y, col, hp, spd) {

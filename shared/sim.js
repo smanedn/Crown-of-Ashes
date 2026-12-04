@@ -221,10 +221,10 @@ export function step(world, inputsByPlayerId = {}, dt) {
   world.tick++;
   world.time += dt;
 
-  // Player passive drains, regen, timers
+  // Player passive drains, regen, timers (skip disconnected/invulnerable players)
   for (let i = 0; i < world.players.length; i++) {
     const p = world.players[i];
-    if (!p) continue;
+    if (!p || p.disconnected) continue;
     if (p.fx.cursed) p.hp -= 1.2 * dt;
     if (p.fx.doomed && p.fx.doomed > 0) {
       p.fx.doomed -= dt;
@@ -254,10 +254,17 @@ export function step(world, inputsByPlayerId = {}, dt) {
     if (p.hp < 0) p.hp = 0;
   }
 
-  const activePlayers = world.players.filter(p => p && p.hp > 0);
-  if (activePlayers.length === 0) {
+  const livingPlayers = world.players.filter(p => p && p.hp > 0);
+  if (livingPlayers.length === 0) {
     world.status = 'gameover';
     world.events.push({ type: 'gameOver' });
+    return world.events;
+  }
+
+  // Only connected living players can be targeted or take damage
+  const activePlayers = livingPlayers.filter(p => !p.disconnected);
+  if (activePlayers.length === 0) {
+    if (world.msg) world.msg.t -= dt;
     return world.events;
   }
 
@@ -285,10 +292,10 @@ export function step(world, inputsByPlayerId = {}, dt) {
     world.scheduledBullets = remaining;
   }
 
-  // Update players
+  // Update players (disconnected players stand still and are invulnerable)
   for (let pi = 0; pi < world.players.length; pi++) {
     const p = world.players[pi];
-    if (!p || p.hp <= 0) continue;
+    if (!p || p.hp <= 0 || p.disconnected) continue;
     const input = inputsByPlayerId[p.id] || {};
     const isPrimary = pi === 0;
 

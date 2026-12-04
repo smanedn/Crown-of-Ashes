@@ -3,6 +3,9 @@ export const PROTOCOL_VERSION = 1;
 export const MAX_PLAYERS_PER_ROOM = 4;
 export const MAX_MSG_BYTES = 1024;           // Client -> Server max message size
 export const MAX_SERVER_MSG_BYTES = 65536;   // Server -> Client max snapshot/event size
+export const MAX_INPUTS_PER_SEC = 90;        // Anti-cheat input rate limit
+export const RECONNECT_GRACE_MS = 30_000;    // 30s grace period for disconnected players
+export const EMPTY_ROOM_TTL_MS = 60_000;     // 60s before destroying an empty active room
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const ROOM_CODE_LEN = 4;
 
@@ -42,6 +45,8 @@ export const ERR = {
   NOT_HOST: 'NOT_HOST',
   NOT_ALL_READY: 'NOT_ALL_READY',
   INVALID_CODE: 'INVALID_CODE',
+  RATE_LIMITED: 'RATE_LIMITED',
+  SESSION_REPLACED: 'SESSION_REPLACED',
 };
 
 export function createEmptyInput(seq = 0) {

@@ -7,6 +7,9 @@ import { WebSocketServer } from 'ws';
 import {
   PROTOCOL_VERSION,
   MAX_MSG_BYTES,
+  MAX_INPUTS_PER_SEC,
+  RECONNECT_GRACE_MS,
+  EMPTY_ROOM_TTL_MS,
   MSG,
   ERR,
   sanitizeName,
@@ -46,7 +49,7 @@ function resolveStaticFile(urlPath, repoRoot, allowTests) {
     const rawPath = urlPath.split('?')[0].split('#')[0];
     const decodedRaw = decodeURIComponent(rawPath);
     if (decodedRaw.includes('\0') || decodedRaw.includes('\\') || /(^|\/)\.\.(\/|$)/.test(decodedRaw)) {
-      return null; // directory traversal blocked
+      return null;
     }
     pathname = decodeURIComponent(new URL(urlPath, 'http://localhost').pathname);
   } catch {
@@ -69,7 +72,7 @@ function resolveStaticFile(urlPath, repoRoot, allowTests) {
   const normalizedBase = path.resolve(baseDir);
   const fullPath = path.resolve(normalizedBase, relPath);
   if (fullPath !== normalizedBase && !fullPath.startsWith(normalizedBase + path.sep)) {
-    return null; // directory traversal blocked
+    return null;
   }
   return fullPath;
 }
@@ -78,10 +81,13 @@ export function createGameServer({
   port = Number(process.env.PORT) || 8080,
   host = process.env.HOST || '0.0.0.0',
   maxRooms = Number(process.env.MAX_ROOMS) || 50,
+  maxInputsPerSec = MAX_INPUTS_PER_SEC,
+  reconnectGraceMs = RECONNECT_GRACE_MS,
+  emptyRoomTtlMs = EMPTY_ROOM_TTL_MS,
   repoRoot = REPO_ROOT,
   allowTests = process.env.NODE_ENV !== 'production',
 } = {}) {
-  const lobby = new LobbyManager({ maxRooms });
+  const lobby = new LobbyManager({ maxRooms, reconnectGraceMs, emptyRoomTtlMs });
   let nextPlayerNum = 1;
 
   const httpServer = http.createServer(async (req, res) => {
@@ -138,13 +144,52 @@ export function createGameServer({
     const conn = {
       ws,
       identified: false,
+      replaced: false,
       playerId: null,
       name: 'Player',
       resumeToken: null,
+      // Sliding 1-second input rate limiter
+      inputWindowStart: Date.now(),
+      inputCountInWindow: 0,
+      rateViolationStrikes: 0,
+      droppedInputs: 0,
     };
 
+    function checkInputRateLimit() {
+      const now = Date.now();
+      if (now - conn.inputWindowStart >= 1000) {
+        if (conn.inputCountInWindow > maxInputsPerSec) {
+          conn.rateViolationStrikes++;
+        } else {
+          conn.rateViolationStrikes = 0;
+        }
+        conn.inputWindowStart = now;
+        conn.inputCountInWindow = 0;
+      }
+
+      conn.inputCountInWindow++;
+      if (conn.inputCountInWindow > maxInputsPerSec) {
+        conn.droppedInputs++;
+        logJson('dropped_input_rate_limit', {
+          playerId: conn.playerId,
+          rate: conn.inputCountInWindow,
+          strikes: conn.rateViolationStrikes,
+        });
+        // Severe burst (>2x limit) or repeated violation windows -> disconnect client
+        if (conn.inputCountInWindow > maxInputsPerSec * 2 || conn.rateViolationStrikes >= 3) {
+          sendMsg(ws, MSG.ERROR, {
+            code: ERR.RATE_LIMITED,
+            message: 'Input rate limit exceeded. Connection closed.',
+          });
+          ws.close(4008, 'Rate limited');
+        }
+        return false;
+      }
+      return true;
+    }
+
     ws.on('message', (raw) => {
-      const decoded = decodeMsg(raw);
+      const decoded = decodeMsg(raw, MAX_MSG_BYTES);
       if (decoded.error) {
         sendMsg(ws, MSG.ERROR, { code: decoded.error, message: decoded.message });
         return;
@@ -164,17 +209,49 @@ export function createGameServer({
           });
           return;
         }
+
+        const requestedName = sanitizeName(msg.name);
+        if (!conn.identified && typeof msg.resumeToken === 'string' && msg.resumeToken.length > 0) {
+          conn.name = requestedName;
+          const resumed = lobby.resumeSession(msg.resumeToken, conn);
+          if (resumed) {
+            const room = resumed.room;
+            sendMsg(ws, MSG.WELCOME, {
+              playerId: conn.playerId,
+              name: conn.name,
+              resumeToken: conn.resumeToken,
+              serverTick: room.world?.tick || 0,
+              resumed: true,
+            });
+            logJson('player_resumed', {
+              playerId: conn.playerId,
+              code: room.code,
+              status: room.status,
+              floor: room.world?.floorIdx ?? 0,
+            });
+            if (room.status === 'lobby') {
+              room.broadcast(MSG.LOBBY, room.getLobbyPayload());
+            } else if (room.status === 'playing') {
+              room.sendResumeState(conn);
+            }
+            return;
+          }
+        }
+
         if (!conn.identified) {
           conn.playerId = `p${nextPlayerNum++}`;
           conn.resumeToken = crypto.randomBytes(16).toString('hex');
           conn.identified = true;
         }
-        conn.name = sanitizeName(msg.name);
+        conn.name = requestedName;
+        lobby.registerSession(conn);
+
         sendMsg(ws, MSG.WELCOME, {
           playerId: conn.playerId,
           name: conn.name,
           resumeToken: conn.resumeToken,
           serverTick: 0,
+          resumed: false,
         });
         logJson('player_hello', { playerId: conn.playerId, name: conn.name });
         return;
@@ -182,6 +259,17 @@ export function createGameServer({
 
       if (!conn.identified) {
         sendMsg(ws, MSG.ERROR, { code: ERR.NOT_IDENTIFIED, message: 'Send hello before other commands.' });
+        return;
+      }
+
+      if (msg.type === MSG.INPUT) {
+        if (!checkInputRateLimit()) return;
+        const room = lobby.getRoomForPlayer(conn.playerId);
+        if (!room) return;
+        const res = room.enqueueInput(conn.playerId, msg);
+        if (res.error) {
+          logJson('dropped_input', { playerId: conn.playerId, code: res.error });
+        }
         return;
       }
 
@@ -211,7 +299,10 @@ export function createGameServer({
         const { room, deleted } = lobby.leaveRoom(conn.playerId);
         if (room) {
           logJson('room_left', { code: room.code, playerId: conn.playerId, deleted });
-          if (!deleted) room.broadcast(MSG.LOBBY, room.getLobbyPayload());
+          if (!deleted) {
+            if (room.status === 'lobby') room.broadcast(MSG.LOBBY, room.getLobbyPayload());
+            else room.broadcastSnapshot();
+          }
         }
         return;
       }
@@ -232,16 +323,6 @@ export function createGameServer({
           return;
         }
         room.broadcast(MSG.LOBBY, room.getLobbyPayload());
-        return;
-      }
-
-      if (msg.type === MSG.INPUT) {
-        const room = lobby.getRoomForPlayer(conn.playerId);
-        if (!room) return;
-        const res = room.enqueueInput(conn.playerId, msg);
-        if (res.error) {
-          logJson('dropped_input', { playerId: conn.playerId, code: res.error });
-        }
         return;
       }
 
@@ -282,13 +363,15 @@ export function createGameServer({
 
     ws.on('close', () => {
       if (!conn.identified) return;
-      const { room, deleted } = lobby.leaveRoom(conn.playerId);
+      const { room, disconnected, deleted } = lobby.handleDisconnect(conn);
       logJson('player_disconnected', {
         playerId: conn.playerId,
         code: room?.code || null,
+        replaced: conn.replaced,
+        gracePeriod: disconnected,
         roomDeleted: deleted,
       });
-      if (room && !deleted) {
+      if (room && !disconnected && !deleted && room.status === 'lobby') {
         room.broadcast(MSG.LOBBY, room.getLobbyPayload());
       }
     });

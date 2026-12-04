@@ -2,6 +2,7 @@ import {
   PROTOCOL_VERSION,
   MAX_SERVER_MSG_BYTES,
   MSG,
+  ERR,
   encodeMsg,
   decodeMsg,
   sanitizeName,
@@ -10,6 +11,8 @@ import {
 
 const NAME_KEY = 'coa_player_name';
 const RESUME_KEY = 'coa_resume_token';
+const CLOSED_RESUME_KEY = 'coa_closed_resume';
+const CLOSED_RESUME_MAX_AGE_MS = 60_000;
 
 function parseLagQueryParams() {
   const cfg = {
@@ -62,17 +65,38 @@ function sampleOneWayDelayMs() {
   return Math.max(0, Math.round(halfDelay + jitter));
 }
 
+function loadInitialResumeToken() {
+  try {
+    const sess = sessionStorage.getItem(RESUME_KEY);
+    if (sess) return sess;
+    const rawClosed = localStorage.getItem(CLOSED_RESUME_KEY);
+    if (rawClosed) {
+      localStorage.removeItem(CLOSED_RESUME_KEY);
+      const parsed = JSON.parse(rawClosed);
+      if (parsed && typeof parsed.token === 'string' && Date.now() - (parsed.ts || 0) < CLOSED_RESUME_MAX_AGE_MS) {
+        sessionStorage.setItem(RESUME_KEY, parsed.token);
+        return parsed.token;
+      }
+    }
+  } catch {}
+  return null;
+}
+
+export function clearStoredResumeToken() {
+  netState.resumeToken = null;
+  try { sessionStorage.removeItem(RESUME_KEY); } catch {}
+  try { localStorage.removeItem(CLOSED_RESUME_KEY); } catch {}
+}
+
 export const netState = {
   status: 'disconnected', // 'disconnected' | 'connecting' | 'connected'
+  reconnecting: false,
   playerId: null,
   name: (() => {
     try { return sanitizeName(localStorage.getItem(NAME_KEY) || 'Player'); }
     catch { return 'Player'; }
   })(),
-  resumeToken: (() => {
-    try { return sessionStorage.getItem(RESUME_KEY) || null; }
-    catch { return null; }
-  })(),
+  resumeToken: loadInitialResumeToken(),
   lobby: null,
   matchInfo: null,
   pingMs: null,
@@ -82,6 +106,8 @@ export const netState = {
 
 let ws = null;
 let pingTimer = null;
+let reconnectTimer = null;
+let autoResumeProbe = false;
 const changeListeners = new Set();
 const startListeners = new Set();
 const snapListeners = new Set();
@@ -131,6 +157,38 @@ function stopPing() {
     clearInterval(pingTimer);
     pingTimer = null;
   }
+}
+
+function stopReconnectTimer() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+}
+
+// Save resumeToken for a reopened tab ONLY when an active match tab closes
+try {
+  window.addEventListener('pagehide', () => {
+    if (netState.matchInfo && netState.resumeToken) {
+      try {
+        localStorage.setItem(
+          CLOSED_RESUME_KEY,
+          JSON.stringify({ token: netState.resumeToken, ts: Date.now() })
+        );
+      } catch {}
+    }
+  });
+} catch {}
+
+export function tryAutoResume() {
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get('noresume') === '1') return false;
+  } catch {}
+  if (!netState.resumeToken) return false;
+  autoResumeProbe = true;
+  connect(netState.name);
+  return true;
 }
 
 export function setPlayerName(rawName) {
@@ -205,13 +263,24 @@ export function connect(rawName) {
     }
 
     if (msg.type === MSG.WELCOME) {
+      stopReconnectTimer();
       netState.status = 'connected';
+      netState.reconnecting = false;
       netState.playerId = msg.playerId;
       netState.name = msg.name || netState.name;
       netState.resumeToken = msg.resumeToken || null;
       netState.error = null;
       if (netState.resumeToken) {
         try { sessionStorage.setItem(RESUME_KEY, netState.resumeToken); } catch {}
+      }
+      if (autoResumeProbe) {
+        autoResumeProbe = false;
+        if (!msg.resumed) {
+          // Stale token (room expired or server restarted): disconnect quietly and stay on menu
+          clearStoredResumeToken();
+          disconnect();
+          return;
+        }
       }
       socket.send(encodeMsg(MSG.PING, { t: Date.now() }));
       notifyChange();
@@ -272,18 +341,42 @@ export function connect(rawName) {
     }
 
     if (msg.type === MSG.ERROR) {
+      if (msg.code === ERR.SESSION_REPLACED) {
+        stopReconnectTimer();
+        netState.reconnecting = false;
+        netState.matchInfo = null;
+        clearStoredResumeToken();
+      }
       netState.error = msg.message || msg.code || 'Server error';
       notifyChange();
     }
   });
 
-  socket.addEventListener('close', () => {
+  socket.addEventListener('close', (ev) => {
     if (ws !== socket) return;
     stopPing();
     ws = null;
     netState.status = 'disconnected';
     netState.lobby = null;
     netState.pingMs = null;
+
+    const shouldAutoReconnect =
+      Boolean(netState.matchInfo && netState.resumeToken) &&
+      ev.code !== 4001 && // session replaced
+      ev.code !== 4008;   // rate limited
+
+    if (shouldAutoReconnect) {
+      netState.reconnecting = true;
+      stopReconnectTimer();
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        if (netState.matchInfo && netState.resumeToken && !ws) {
+          connect(netState.name);
+        }
+      }, 1500);
+    } else {
+      netState.reconnecting = false;
+    }
     notifyChange();
   });
 
@@ -296,12 +389,15 @@ export function connect(rawName) {
 
 export function disconnect() {
   stopPing();
+  stopReconnectTimer();
+  autoResumeProbe = false;
   if (ws) {
     const old = ws;
     ws = null;
     old.close();
   }
   netState.status = 'disconnected';
+  netState.reconnecting = false;
   netState.lobby = null;
   netState.matchInfo = null;
   netState.pingMs = null;
@@ -320,9 +416,12 @@ export function joinRoom(rawCode) {
 }
 
 export function leaveRoom() {
+  stopReconnectTimer();
+  netState.reconnecting = false;
   netState.lobby = null;
   netState.matchInfo = null;
   netState.error = null;
+  clearStoredResumeToken();
   if (ws && ws.readyState === WebSocket.OPEN) {
     send(MSG.LEAVE_ROOM);
   }

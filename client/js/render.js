@@ -564,8 +564,8 @@ function drawGame() {
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
     if (client.onlineMatch) {
       const spec = client.onlineMatch.players?.find(s => s.id === p.id);
-      const label = spec?.name || p.id;
-      ctx.fillStyle = p.id === client.onlineMatch.localPlayerId ? '#ff8' : pcol;
+      const label = p.disconnected ? `⚡ ${spec?.name || p.id}` : (spec?.name || p.id);
+      ctx.fillStyle = p.disconnected ? '#fa0' : (p.id === client.onlineMatch.localPlayerId ? '#ff8' : pcol);
       ctx.font = 'bold 8px monospace'; ctx.textAlign = 'center';
       ctx.fillText(label, p.x, p.y - p.r - 4); ctx.textAlign = 'left';
     } else if (world.isCoop) {
@@ -650,9 +650,10 @@ function drawHUD() {
         const spec = client.onlineMatch.players?.find(s => s.id === tp.id);
         const name = (spec?.name || tp.id).slice(0, 10);
         const alive = tp.hp > 0;
-        ctx.fillStyle = alive ? (CHARS[tp.charIdx]?.color || '#ccc') : '#777';
+        const dc = Boolean(tp.disconnected);
+        ctx.fillStyle = dc ? '#fa0' : alive ? (CHARS[tp.charIdx]?.color || '#ccc') : '#777';
         ctx.font = 'bold 9px monospace';
-        ctx.fillText(`${alive ? '●' : '☠'} ${name}`, tx, 34);
+        ctx.fillText(`${dc ? '⚡' : alive ? '●' : '☠'} ${name}`, tx, 34);
         tx += 76;
         ctx.fillStyle = '#1a1a1a'; ctx.fillRect(tx, 27, 46, 7);
         ctx.fillStyle = !alive ? '#555' : tp.hp / tp.maxHp > 0.5 ? '#4c4' : tp.hp / tp.maxHp > 0.25 ? '#fa0' : '#e44';
@@ -660,6 +661,16 @@ function drawHUD() {
         tx += 58;
       });
     }
+  }
+
+  if (client.onlineMatch && netState.reconnecting) {
+    ctx.fillStyle = 'rgba(40, 24, 0, 0.85)';
+    ctx.fillRect(W / 2 - 200, H / 2 - 14, 400, 28);
+    ctx.strokeStyle = '#fa0'; ctx.lineWidth = 1;
+    ctx.strokeRect(W / 2 - 200, H / 2 - 14, 400, 28);
+    ctx.fillStyle = '#fa0'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('◌ Connessione persa — riconnessione in corso...', W / 2, H / 2 + 4);
+    ctx.textAlign = 'left';
   }
 
   if (client.onlineMatch && p && p.hp <= 0 && world.status === 'playing') {

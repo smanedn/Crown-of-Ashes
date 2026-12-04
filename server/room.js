@@ -6,6 +6,8 @@ import {
   MSG,
   ERR,
   MAX_PLAYERS_PER_ROOM,
+  RECONNECT_GRACE_MS,
+  EMPTY_ROOM_TTL_MS,
   createEmptyInput,
   sanitizeInput,
   encodeMsg,
@@ -36,7 +38,6 @@ function resolveOnlineCharIdx({ characterId, charIdx } = {}) {
 }
 
 function serializeItemRef(def) {
-  // Built-in items can be resolved by id on client; custom room items (keys, etc.) carry metadata
   if (!def) return null;
   if (def.id === '_smallkey' || def.id === '_bigkey') {
     return {
@@ -51,8 +52,19 @@ function serializeItemRef(def) {
   return { id: def.id };
 }
 
+function sendFrame(ws, type, payload) {
+  if (ws && ws.readyState === 1) {
+    ws.send(encodeMsg(type, payload));
+  }
+}
+
 export class Room {
-  constructor(code) {
+  constructor(code, {
+    reconnectGraceMs = RECONNECT_GRACE_MS,
+    emptyRoomTtlMs = EMPTY_ROOM_TTL_MS,
+    onPlayerExpired = null,
+    onRoomExpired = null,
+  } = {}) {
     this.code = code;
     this.hostId = null;
     this.status = 'lobby'; // 'lobby' | 'playing' | 'ended'
@@ -60,7 +72,29 @@ export class Room {
     this.world = null;
     this.runSeed = null;
     this.timer = null;
+    this.emptyTimer = null;
+    this.reconnectGraceMs = reconnectGraceMs;
+    this.emptyRoomTtlMs = emptyRoomTtlMs;
+    this.onPlayerExpired = onPlayerExpired;
+    this.onRoomExpired = onRoomExpired;
     this.createdAt = Date.now();
+  }
+
+  getConnectedCount() {
+    let n = 0;
+    for (const p of this.players.values()) {
+      if (!p.disconnected) n++;
+    }
+    return n;
+  }
+
+  getPlayerSpecs() {
+    return [...this.players.values()].map(p => ({
+      id: p.id,
+      name: p.name,
+      charIdx: p.charIdx,
+      characterId: p.characterId,
+    }));
   }
 
   addPlayer(conn) {
@@ -77,6 +111,8 @@ export class Room {
         charIdx: 0,
         characterId: CHARS[0].id,
         ready: false,
+        disconnected: false,
+        disconnectTimer: null,
         conn,
         inputQueue: [],
         lastInput: createEmptyInput(0),
@@ -92,8 +128,16 @@ export class Room {
   }
 
   removePlayer(playerId) {
-    if (!this.players.has(playerId)) return this.players.size === 0;
+    const p = this.players.get(playerId);
+    if (!p) return this.players.size === 0;
+    if (p.disconnectTimer) {
+      clearTimeout(p.disconnectTimer);
+      p.disconnectTimer = null;
+    }
     this.players.delete(playerId);
+    if (this.world) {
+      this.world.players = this.world.players.filter(wp => wp.id !== playerId);
+    }
     if (this.hostId === playerId) {
       const next = this.players.keys().next();
       this.hostId = next.done ? null : next.value;
@@ -103,6 +147,123 @@ export class Room {
       return true;
     }
     return false;
+  }
+
+  markDisconnected(playerId) {
+    const p = this.players.get(playerId);
+    if (!p || this.status !== 'playing') return false;
+    p.disconnected = true;
+    p.inputQueue = [];
+    p.lastInput = createEmptyInput(p.lastAckSeq);
+
+    if (this.world) {
+      const wp = this.world.players.find(w => w.id === playerId);
+      if (wp) wp.disconnected = true;
+    }
+
+    if (p.disconnectTimer) clearTimeout(p.disconnectTimer);
+    p.disconnectTimer = setTimeout(() => {
+      this.expirePlayer(playerId);
+    }, this.reconnectGraceMs);
+
+    this.broadcast(MSG.EVENT, {
+      t: this.world?.tick || 0,
+      events: [{ type: 'playerDisconnected', playerId, name: p.name, graceMs: this.reconnectGraceMs }],
+    });
+    this.broadcastSnapshot();
+
+    if (this.getConnectedCount() === 0) {
+      this.scheduleEmptyCleanup();
+    }
+    return true;
+  }
+
+  expirePlayer(playerId) {
+    const p = this.players.get(playerId);
+    if (!p || !p.disconnected) return;
+    p.disconnectTimer = null;
+    const name = p.name;
+    const isEmpty = this.removePlayer(playerId);
+
+    if (this.onPlayerExpired) {
+      this.onPlayerExpired(playerId, this);
+    }
+
+    if (!isEmpty) {
+      this.broadcast(MSG.EVENT, {
+        t: this.world?.tick || 0,
+        events: [{ type: 'playerRemoved', playerId, name }],
+      });
+      this.broadcastSnapshot();
+    } else if (!this.emptyTimer) {
+      this.scheduleEmptyCleanup();
+    }
+  }
+
+  scheduleEmptyCleanup() {
+    if (this.emptyTimer) return;
+    this.emptyTimer = setTimeout(() => {
+      this.emptyTimer = null;
+      if (this.getConnectedCount() === 0) {
+        this.destroy();
+        if (this.onRoomExpired) this.onRoomExpired(this);
+      }
+    }, this.emptyRoomTtlMs);
+  }
+
+  cancelEmptyCleanup() {
+    if (this.emptyTimer) {
+      clearTimeout(this.emptyTimer);
+      this.emptyTimer = null;
+    }
+  }
+
+  rebindPlayer(playerId, newConn) {
+    const p = this.players.get(playerId);
+    if (!p) return { error: ERR.ROOM_NOT_FOUND, message: 'Player no longer in room.' };
+
+    if (p.disconnectTimer) {
+      clearTimeout(p.disconnectTimer);
+      p.disconnectTimer = null;
+    }
+    this.cancelEmptyCleanup();
+
+    p.conn = newConn;
+    p.name = newConn.name || p.name;
+    p.disconnected = false;
+    // Reset input sequence baseline so the reopened client starting at seq 1 is accepted immediately
+    p.inputQueue = [];
+    p.lastReceivedSeq = 0;
+    p.lastAckSeq = 0;
+    p.staleTicks = 0;
+    p.lastInput = createEmptyInput(0);
+
+    if (this.world) {
+      const wp = this.world.players.find(w => w.id === playerId);
+      if (wp) wp.disconnected = false;
+    }
+
+    return { ok: true, player: p };
+  }
+
+  sendResumeState(conn) {
+    if (!this.world || this.status !== 'playing') return;
+    const startPayload = {
+      code: this.code,
+      runSeed: this.runSeed,
+      floor: this.world.floorIdx,
+      players: this.getPlayerSpecs(),
+      mapHash: hashWorldState(this.world),
+      resumed: true,
+    };
+    sendFrame(conn.ws, MSG.START, startPayload);
+    sendFrame(conn.ws, MSG.SNAP, this.buildSnapshot());
+
+    this.broadcast(MSG.EVENT, {
+      t: this.world.tick,
+      events: [{ type: 'playerReconnected', playerId: conn.playerId, name: conn.name }],
+    });
+    this.broadcastSnapshot();
   }
 
   setPlayerReady(playerId, payload = {}) {
@@ -151,12 +312,7 @@ export class Room {
         ? (forcedSeed >>> 0)
         : crypto.randomBytes(4).readUInt32BE(0);
 
-    const playerSpecs = [...this.players.values()].map(p => ({
-      id: p.id,
-      name: p.name,
-      charIdx: p.charIdx,
-      characterId: p.characterId,
-    }));
+    const playerSpecs = this.getPlayerSpecs();
 
     for (const p of this.players.values()) {
       p.inputQueue = [];
@@ -196,6 +352,7 @@ export class Room {
     if (this.status !== 'playing' || !this.world) return { ok: false, ignored: true };
     const p = this.players.get(playerId);
     if (!p) return { error: ERR.ROOM_NOT_FOUND, message: 'Player not in room.' };
+    if (p.disconnected) return { ok: false, ignored: true };
 
     const input = sanitizeInput(rawInput);
     if (!input) {
@@ -215,6 +372,10 @@ export class Room {
   collectInputs() {
     const inputsByPlayerId = {};
     for (const p of this.players.values()) {
+      if (p.disconnected) {
+        inputsByPlayerId[p.id] = createEmptyInput(p.lastAckSeq);
+        continue;
+      }
       if (p.inputQueue.length > 0) {
         const inp = p.inputQueue.shift();
         p.lastInput = inp;
@@ -261,7 +422,7 @@ export class Room {
       const now = process.hrtime.bigint();
       acc += Number(now - last) / 1e9;
       last = now;
-      acc = Math.min(acc, 0.25); // prevent spiral of death
+      acc = Math.min(acc, 0.25);
       while (acc >= FIXED_DT) {
         this.tick();
         acc -= FIXED_DT;
@@ -278,12 +439,20 @@ export class Room {
 
   destroy() {
     this.stopLoop();
+    this.cancelEmptyCleanup();
+    for (const p of this.players.values()) {
+      if (p.disconnectTimer) {
+        clearTimeout(p.disconnectTimer);
+        p.disconnectTimer = null;
+      }
+    }
     this.status = 'ended';
   }
 
   tick() {
     if (!this.world || this.status !== 'playing') return;
     if (this.world.status !== 'playing') return;
+    if (this.getConnectedCount() === 0) return;
 
     const inputs = this.collectInputs();
     const events = step(this.world, inputs, FIXED_DT);
@@ -376,6 +545,7 @@ export class Room {
         dashVx: r1(p.dashVx || 0),
         dashVy: r1(p.dashVy || 0),
         invincible: r3(p.invincible),
+        disconnected: Boolean(p.disconnected),
         fx: { ...p.fx },
         inv: p.inv.map(en => ({ id: en.id, count: en.count })),
       })),
@@ -454,6 +624,7 @@ export class Room {
         charIdx: p.charIdx,
         characterId: p.characterId,
         ready: p.ready,
+        disconnected: Boolean(p.disconnected),
       })),
     };
   }
@@ -461,6 +632,7 @@ export class Room {
   broadcast(type, payload) {
     const frame = encodeMsg(type, payload);
     for (const p of this.players.values()) {
+      if (p.disconnected) continue;
       const ws = p.conn?.ws;
       if (ws && ws.readyState === 1) {
         ws.send(frame);

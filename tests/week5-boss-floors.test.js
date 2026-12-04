@@ -226,14 +226,14 @@ test('week5: live WebSocket >1KB boss snapshots and downed teammate revival on f
     // Wait for a snapshot larger than 1024 bytes (proving >1KB boss snapshots transmit & decode cleanly)
     let bigSnapBytes = 0;
     const waitBigSnap = async (client) => {
-      for (let i = 0; i < 60; i++) {
+      for (let i = 0; i < 80; i++) {
         const entry = await client.next();
-        if (entry.msg.type === MSG.SNAP && entry.rawLen > 1024) {
+        if (entry.msg.type === MSG.SNAP && entry.rawLen > 1024 && entry.msg.eBullets.length > 0) {
           bigSnapBytes = Math.max(bigSnapBytes, entry.rawLen);
           return entry.msg;
         }
       }
-      throw new Error('Never received >1KB boss snapshot');
+      throw new Error('Never received >1KB boss snapshot with bullets');
     };
 
     const [sA, sB] = await Promise.all([waitBigSnap(c1), waitBigSnap(c2)]);
