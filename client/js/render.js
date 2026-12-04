@@ -515,7 +515,8 @@ function drawGame() {
     ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
     if (e.isBoss) { ctx.strokeStyle = '#f80'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.stroke(); }
     else if (e.elite) { ctx.strokeStyle = '#fa0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.stroke(); }
-    const ea = Math.atan2(p1.y - e.y, p1.x - e.x);
+    const eyeTarget = world.players.find(pl => pl && pl.hp > 0) || p1;
+    const ea = eyeTarget ? Math.atan2(eyeTarget.y - e.y, eyeTarget.x - e.x) : 0;
     ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(e.x + Math.cos(ea) * e.r * 0.44, e.y + Math.sin(ea) * e.r * 0.44, Math.max(2, e.r * 0.22), 0, Math.PI * 2); ctx.fill();
     const bw = e.r * 2.5;
     ctx.fillStyle = '#111'; ctx.fillRect(e.x - bw / 2, e.y - e.r - 11, bw, 5);
@@ -557,6 +558,8 @@ function drawGame() {
     if (isLocalAim) {
       const pa = Math.atan2(mouse.y - p.y, mouse.x - p.x);
       ctx.fillStyle = '#ffffff88'; ctx.beginPath(); ctx.arc(p.x + Math.cos(pa) * 7, p.y + Math.sin(pa) * 7, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (client.onlineMatch && Number.isFinite(p.aim)) {
+      ctx.fillStyle = '#ffffff66'; ctx.beginPath(); ctx.arc(p.x + Math.cos(p.aim) * 7, p.y + Math.sin(p.aim) * 7, 3, 0, Math.PI * 2); ctx.fill();
     }
     ctx.fillStyle = '#111'; ctx.fillRect(p.x - 26, p.y + 14, 52, 5);
     ctx.fillStyle = p.hp / p.maxHp > 0.5 ? '#4c4' : p.hp / p.maxHp > 0.25 ? '#fa0' : '#e44';
@@ -625,7 +628,7 @@ function drawHUD() {
   ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, H - 20); ctx.lineTo(W, H - 20); ctx.stroke();
   ctx.fillStyle = client.onlineMatch ? '#6a9a6a' : '#333'; ctx.font = '9px monospace';
   const hint = client.onlineMatch
-    ? `🌐 ROOM ${client.onlineMatch.code} · SEED ${client.onlineMatch.runSeed.toString(16).toUpperCase()}${netState.pingMs !== null ? ` · ${netState.pingMs}ms` : ''} · MAP ${client.onlineMatch.localMapHash === client.onlineMatch.serverMapHash ? 'SYNC ✓' : 'DIFF!'}`
+    ? `🌐 ROOM ${client.onlineMatch.code} · T:${client.onlineMatch.lastServerTick || 0} · ACK:${client.onlineMatch.lastAckSeq || 0}${netState.pingMs !== null ? ` · ${netState.pingMs}ms` : ''} · ${world.players.length}P`
     : world.isCoop
       ? 'WASD+Shift=Eos · Frecce+Enter=Nox · TAB=inv'
       : 'WASD/click=muovi/spara · Shift=dash · TAB=inv · E=compra · P=pausa';

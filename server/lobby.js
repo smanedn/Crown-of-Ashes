@@ -85,9 +85,18 @@ export class LobbyManager {
     this.playerToRoom.delete(playerId);
     const isEmpty = room.removePlayer(playerId);
     if (isEmpty) {
+      room.destroy();
       this.rooms.delete(room.code);
       return { room, deleted: true };
     }
     return { room, deleted: false };
+  }
+
+  destroyAll() {
+    for (const room of this.rooms.values()) {
+      room.destroy();
+    }
+    this.rooms.clear();
+    this.playerToRoom.clear();
   }
 }

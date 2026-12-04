@@ -84,15 +84,19 @@ test('room: ready checks, only host starts, duo character disallowed online, sha
   // Non-host cannot start
   assert.equal(room.startMatch('p2').error, ERR.NOT_HOST);
 
-  // Host starts with deterministic seed
-  const started = room.startMatch('p1', 0x12345678);
+  // Host starts with deterministic seed (manual loop for unit test)
+  const started = room.startMatch('p1', 0x12345678, { autoStartLoop: false });
   assert.ok(started.ok);
   assert.equal(started.startPayload.runSeed, 0x12345678);
   assert.equal(started.startPayload.players.length, 2);
-  assert.equal(c1.sent.at(-1).type, 'start');
-  assert.equal(c2.sent.at(-1).type, 'start');
-  assert.equal(c1.sent.at(-1).mapHash, c2.sent.at(-1).mapHash);
+  const s1 = c1.sent.find(m => m.type === 'start');
+  const s2 = c2.sent.find(m => m.type === 'start');
+  assert.ok(s1 && s2);
+  assert.equal(s1.mapHash, s2.mapHash);
+  assert.equal(c1.sent.at(-1).type, 'snap');
+  assert.equal(c2.sent.at(-1).type, 'snap');
 
   // Late joiner rejected once match started
   assert.equal(mgr.joinRoom(room.code, fakeConn('p3')).error, ERR.ROOM_IN_PROGRESS);
+  room.destroy();
 });

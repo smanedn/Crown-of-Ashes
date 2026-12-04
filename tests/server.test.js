@@ -158,17 +158,45 @@ test('server: two WebSocket clients join same room, ready up, start, and regener
       floorIdx: s1.floor,
       charIdx: s1.players[0].charIdx,
       playerSpecs: s1.players,
+      onlineMode: true,
     });
     const worldB = createWorld({
       runSeed: s2.runSeed,
       floorIdx: s2.floor,
       charIdx: s2.players[0].charIdx,
       playerSpecs: s2.players,
+      onlineMode: true,
     });
 
     assert.equal(JSON.stringify(worldA.map), JSON.stringify(worldB.map), 'Both clients must regenerate identical floor maps');
     assert.equal(hashWorldState(worldA), s1.mapHash, 'Client A world hash must match server hash');
     assert.equal(hashWorldState(worldB), s2.mapHash, 'Client B world hash must match server hash');
+
+    // Stream live inputs from client 1 (move right + shoot) and verify both clients receive authoritative snapshots
+    const initX = worldA.players[0].x;
+    for (let seq = 1; seq <= 8; seq++) {
+      c1.send(MSG.INPUT, { seq, mx: 1, my: 0, aim: 0, fire: seq === 1, dash: false, interact: false });
+    }
+
+    const waitForSnap = async (client, predicate) => {
+      for (let i = 0; i < 40; i++) {
+        const m = await client.nextMessage(2000);
+        if (m.type === MSG.SNAP && predicate(m)) return m;
+      }
+      throw new Error('Did not receive matching snapshot');
+    };
+
+    const [snap1, snap2] = await Promise.all([
+      waitForSnap(c1, m => (m.ack?.[w1.playerId] || 0) >= 8),
+      waitForSnap(c2, m => (m.ack?.[w1.playerId] || 0) >= 8),
+    ]);
+
+    assert.ok(snap1.t >= 8, `expected server tick >= 8, got ${snap1.t}`);
+    const p1InSnap1 = snap1.players.find(p => p.id === w1.playerId);
+    const p1InSnap2 = snap2.players.find(p => p.id === w1.playerId);
+    assert.ok(p1InSnap1.x > initX, 'Client 1 should see authoritative movement');
+    assert.ok(p1InSnap2.x > initX, 'Client 2 should see Client 1 authoritative movement');
+    assert.ok(snap1.bullets.length >= 1 || snap2.bullets.length >= 1, 'Shot bullet should appear in snapshots');
   } finally {
     await Promise.all([c1.close(), c2.close()]);
     await srv.close();

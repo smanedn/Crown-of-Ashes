@@ -24,6 +24,7 @@ export const netState = {
   lobby: null,
   matchInfo: null,
   pingMs: null,
+  lastSnapBytes: 0,
   error: null,
 };
 
@@ -31,6 +32,8 @@ let ws = null;
 let pingTimer = null;
 const changeListeners = new Set();
 const startListeners = new Set();
+const snapListeners = new Set();
+const eventListeners = new Set();
 
 function notifyChange() {
   for (const fn of changeListeners) fn(netState);
@@ -44,6 +47,16 @@ export function onNetChange(fn) {
 export function onMatchStart(fn) {
   startListeners.add(fn);
   return () => startListeners.delete(fn);
+}
+
+export function onSnapshot(fn) {
+  snapListeners.add(fn);
+  return () => snapListeners.delete(fn);
+}
+
+export function onServerEvents(fn) {
+  eventListeners.add(fn);
+  return () => eventListeners.delete(fn);
 }
 
 function getWsUrl() {
@@ -159,6 +172,19 @@ export function connect(rawName) {
       return;
     }
 
+    if (msg.type === MSG.SNAP) {
+      netState.lastSnapBytes = typeof ev.data === 'string' ? ev.data.length : 0;
+      for (const fn of snapListeners) fn(msg);
+      return;
+    }
+
+    if (msg.type === MSG.EVENT) {
+      if (Array.isArray(msg.events)) {
+        for (const fn of eventListeners) fn(msg.events, msg.t);
+      }
+      return;
+    }
+
     if (msg.type === MSG.ERROR) {
       netState.error = msg.message || msg.code || 'Server error';
       notifyChange();
@@ -223,4 +249,14 @@ export function sendReady({ charIdx, characterId, ready }) {
 
 export function sendStartGame() {
   return send(MSG.START_GAME);
+}
+
+export function sendInput(input) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return false;
+  ws.send(encodeMsg(MSG.INPUT, input));
+  return true;
+}
+
+export function sendContinueEndless() {
+  return send(MSG.CONTINUE_ENDLESS);
 }

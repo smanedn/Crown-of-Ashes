@@ -19,7 +19,7 @@ import {
 import { genMap, enterRoom } from './map.js';
 
 // ══ WORLD FACTORY ══
-export function createWorld({ charIdx = 0, runSeed = 1, floorIdx = 0, playerSpecs = null } = {}) {
+export function createWorld({ charIdx = 0, runSeed = 1, floorIdx = 0, playerSpecs = null, onlineMode = false } = {}) {
   const seed = runSeed >>> 0;
   const rng = makeSubsystemRngs(seed, floorIdx);
 
@@ -61,6 +61,7 @@ export function createWorld({ charIdx = 0, runSeed = 1, floorIdx = 0, playerSpec
     totalCoins: 0,
     roomsVisited: 0,
     status: 'playing', // 'playing' | 'gameover' | 'endlesschoice'
+    onlineMode: Boolean(onlineMode),
     nextEntityId: 1,
     rng,
   };
@@ -308,8 +309,8 @@ export function step(world, inputsByPlayerId = {}, dt) {
       }
     }
 
-    // Doors
-    if (room.cleared && p.dashing <= 0 && isPrimary) {
+    // Doors (any alive player can advance when room is cleared)
+    if (room.cleared && p.dashing <= 0 && (isPrimary || world.onlineMode)) {
       let triggeredDoor = false;
       for (let d = 0; d < 4; d++) {
         if (!room.doors[d]) continue;
@@ -328,18 +329,20 @@ export function step(world, inputsByPlayerId = {}, dt) {
     }
 
     // Trapdoor
-    if (isPrimary && room.trapdoor && dist2(p.x, p.y, W / 2, H / 2) < (p.r + 24) * (p.r + 24)) {
+    if ((isPrimary || world.onlineMode) && room.trapdoor && dist2(p.x, p.y, W / 2, H / 2) < (p.r + 24) * (p.r + 24)) {
       nextFloor(world);
       if (world.msg) world.msg.t -= dt;
       return world.events;
     }
 
     // Shop proximity & purchase
-    if (room.type === 'shop' && room.shopItems && isPrimary) {
+    if (room.type === 'shop' && room.shopItems && (isPrimary || world.onlineMode)) {
       for (let si = 0; si < room.shopItems.length; si++) {
         const it = room.shopItems[si];
-        it._near = !it.sold && dist2(p.x, p.y, it.x, it.y) < (p.r + 30) * (p.r + 30);
-        if (input.interact && it._near) {
+        const nearThis = !it.sold && dist2(p.x, p.y, it.x, it.y) < (p.r + 30) * (p.r + 30);
+        if (isPrimary) it._near = nearThis;
+        else if (nearThis) it._near = true;
+        if (input.interact && nearThis) {
           buyShopItem(world, p, it);
         }
       }

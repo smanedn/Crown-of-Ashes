@@ -155,10 +155,20 @@
         docB.getElementById('online-overlay').style.display === 'none'
       );
 
+      // Drive real movement, dash, and shooting inputs from Browser A over WebSocket
+      winA.dispatchEvent(new winA.KeyboardEvent('keydown', { key: 'd', bubbles: true }));
+      winA.dispatchEvent(new winA.MouseEvent('mousedown', { bubbles: true }));
+      await waitMs(140);
+      winA.dispatchEvent(new winA.KeyboardEvent('keydown', { key: 'Shift', bubbles: true }));
+      winA.dispatchEvent(new winA.KeyboardEvent('keyup', { key: 'Shift', bubbles: true }));
+      await waitMs(140);
+      winA.dispatchEvent(new winA.MouseEvent('mouseup', { bubbles: true }));
+      winA.dispatchEvent(new winA.KeyboardEvent('keyup', { key: 'd', bubbles: true }));
       await waitMs(120);
+
       if (errors.length > 0) throw new Error('Online client errors: ' + errors.join('; '));
 
-      // Confirm both canvases rendered the synced game frame
+      // Confirm both canvases rendered live authoritative frames
       const pxA = docA.getElementById('c').getContext('2d').getImageData(0, 0, 720, 560).data;
       const pxB = docB.getElementById('c').getContext('2d').getImageData(0, 0, 720, 560).data;
       if (!pxA.some((v, i) => i % 4 !== 3 && v > 0) || !pxB.some((v, i) => i % 4 !== 3 && v > 0)) {

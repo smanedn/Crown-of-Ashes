@@ -235,6 +235,29 @@ export function createGameServer({
         return;
       }
 
+      if (msg.type === MSG.INPUT) {
+        const room = lobby.getRoomForPlayer(conn.playerId);
+        if (!room) return;
+        const res = room.enqueueInput(conn.playerId, msg);
+        if (res.error) {
+          logJson('dropped_input', { playerId: conn.playerId, code: res.error });
+        }
+        return;
+      }
+
+      if (msg.type === MSG.CONTINUE_ENDLESS) {
+        const room = lobby.getRoomForPlayer(conn.playerId);
+        if (!room) {
+          sendMsg(ws, MSG.ERROR, { code: ERR.ROOM_NOT_FOUND, message: 'You are not in a room.' });
+          return;
+        }
+        const res = room.continueEndless(conn.playerId);
+        if (res.error) {
+          sendMsg(ws, MSG.ERROR, { code: res.error, message: res.message });
+        }
+        return;
+      }
+
       if (msg.type === MSG.START_GAME) {
         const room = lobby.getRoomForPlayer(conn.playerId);
         if (!room) {
@@ -283,6 +306,7 @@ export function createGameServer({
       return { host, port: actualPort };
     },
     async close() {
+      lobby.destroyAll();
       for (const client of wss.clients) {
         client.terminate();
       }

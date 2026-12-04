@@ -13,6 +13,7 @@ export const MSG = {
   LEAVE_ROOM: 'leaveRoom',
   READY: 'ready',
   START_GAME: 'startGame',
+  CONTINUE_ENDLESS: 'continueEndless',
   INPUT: 'input',
 
   // Server -> Client
@@ -51,6 +52,33 @@ export function createEmptyInput(seq = 0) {
     fire: false,
     dash: false,
     interact: false,
+  };
+}
+
+export function sanitizeInput(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const seq = Number.isInteger(raw.seq) && raw.seq >= 0 ? raw.seq : null;
+  if (seq === null) return null;
+
+  const mx = raw.mx > 0 ? 1 : raw.mx < 0 ? -1 : 0;
+  const my = raw.my > 0 ? 1 : raw.my < 0 ? -1 : 0;
+
+  let aim = Number(raw.aim);
+  if (!Number.isFinite(aim)) {
+    aim = 0;
+  } else {
+    // Normalize into [-PI, PI]
+    aim = Math.atan2(Math.sin(aim), Math.cos(aim));
+  }
+
+  return {
+    seq,
+    mx,
+    my,
+    aim,
+    fire: Boolean(raw.fire),
+    dash: Boolean(raw.dash),
+    interact: Boolean(raw.interact),
   };
 }
 

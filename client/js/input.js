@@ -5,7 +5,7 @@ import { createWorld, nextFloor } from '../shared/sim.js';
 import { canvas, view, mouse, keys, ui, client, showClientMsg, generateRunSeed } from './state.js';
 import { hasSavedRun, loadSavedRun, saveCurrentRun, deleteSavedRun, recordRunAndClearSave } from './save.js';
 import { openOnlineLobby, syncLobbyUi } from './lobbyUi.js';
-import { leaveRoom } from './net.js';
+import { leaveRoom, sendContinueEndless } from './net.js';
 
 export function startNewGame(ci) {
   deleteSavedRun();
@@ -155,12 +155,17 @@ function handleClick(mx, my) {
   if (ui.scene === 'endlesschoice' && client.world) {
     if (mx >= W / 2 - 150 && mx <= W / 2 + 150) {
       if (my >= H / 2 + 10 && my <= H / 2 + 66) {
-        nextFloor(client.world);
-        saveCurrentRun(true, true);
-        client.particles = [];
-        ui.scene = 'game';
+        if (client.onlineMatch) {
+          sendContinueEndless();
+        } else {
+          nextFloor(client.world);
+          saveCurrentRun(true, true);
+          client.particles = [];
+          ui.scene = 'game';
+        }
       } else if (my >= H / 2 + 80 && my <= H / 2 + 136) {
-        recordRunAndClearSave();
+        if (client.onlineMatch) { leaveRoom(); client.onlineMatch = null; }
+        else recordRunAndClearSave();
         ui.scene = 'menu';
       }
     }
@@ -223,13 +228,18 @@ export function bindInputListeners() {
       if (k === 'Enter' || k === 'Escape') ui.scene = 'menu';
     } else if (ui.scene === 'endlesschoice' && client.world) {
       if (k === 'Enter') {
-        nextFloor(client.world);
-        saveCurrentRun(true, true);
-        client.particles = [];
-        ui.scene = 'game';
+        if (client.onlineMatch) {
+          sendContinueEndless();
+        } else {
+          nextFloor(client.world);
+          saveCurrentRun(true, true);
+          client.particles = [];
+          ui.scene = 'game';
+        }
       }
       if (k === 'Escape') {
-        recordRunAndClearSave();
+        if (client.onlineMatch) { leaveRoom(); client.onlineMatch = null; }
+        else recordRunAndClearSave();
         ui.scene = 'menu';
       }
     } else if (ui.scene === 'gameover' && client.world) {

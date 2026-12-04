@@ -5,8 +5,9 @@ import { spawnParticles, spawnFloatText, updateParticles } from './utils.js';
 import { bindInputListeners, collectInputs, updateInvHover } from './input.js';
 import { renderFrame } from './render.js';
 import { saveCurrentRun, recordRunAndClearSave } from './save.js';
-import { netState, onMatchStart } from './net.js';
+import { netState, onMatchStart, onSnapshot, onServerEvents, sendInput } from './net.js';
 import { bindLobbyUi, syncLobbyUi } from './lobbyUi.js';
+import { applySnapshotToWorld } from '../shared/snapshot.js';
 
 function handleWorldEvents(events) {
   for (let i = 0; i < events.length; i++) {
@@ -18,6 +19,9 @@ function handleWorldEvents(events) {
     } else if (ev.type === 'floorChanged') {
       client.particles = [];
       if (!client.onlineMatch) saveCurrentRun(true, true);
+      if (client.onlineMatch && ui.scene === 'endlesschoice') {
+        ui.scene = 'game';
+      }
     } else if (ev.type === 'endlessChoice') {
       ui.scene = 'endlesschoice';
     } else if (ev.type === 'gameOver') {
@@ -34,6 +38,7 @@ onMatchStart((matchInfo) => {
     floorIdx: matchInfo.floor ?? 0,
     charIdx: meSpec ? meSpec.charIdx : 0,
     playerSpecs: matchInfo.players,
+    onlineMode: true,
   });
   const localMapHash = hashWorldState(world);
 
@@ -45,6 +50,9 @@ onMatchStart((matchInfo) => {
     players: matchInfo.players,
     serverMapHash: matchInfo.mapHash,
     localMapHash,
+    lastServerTick: 0,
+    lastAckSeq: 0,
+    snapCount: 0,
   };
   client.particles = [];
   client.inputSeq = 0;
@@ -54,6 +62,23 @@ onMatchStart((matchInfo) => {
   ui.invScroll = 0;
   ui.scene = 'game';
   syncLobbyUi();
+});
+
+onSnapshot((snap) => {
+  if (!client.onlineMatch || !client.world) return;
+  applySnapshotToWorld(client.world, snap, client.onlineMatch);
+  if (snap.status === 'gameover' && ui.scene === 'game') {
+    ui.scene = 'gameover';
+  } else if (snap.status === 'endlesschoice' && ui.scene === 'game') {
+    ui.scene = 'endlesschoice';
+  } else if (snap.status === 'playing' && ui.scene === 'endlesschoice') {
+    ui.scene = 'game';
+  }
+});
+
+onServerEvents((events) => {
+  if (!client.onlineMatch) return;
+  handleWorldEvents(events);
 });
 
 // ══ INIT ══
@@ -70,7 +95,19 @@ function mainLoop(ts) {
   last = ts;
 
   if (ui.scene === 'game' && client.world) {
-    if (ui.showInv) {
+    if (client.onlineMatch) {
+      if (ui.showInv) updateInvHover();
+      acc += frameDt;
+      while (acc >= FIXED_DT && ui.scene === 'game' && client.onlineMatch) {
+        if (!ui.showInv) {
+          const inputs = collectInputs(client.world);
+          const localInput = inputs[client.onlineMatch.localPlayerId];
+          if (localInput) sendInput(localInput);
+        }
+        updateParticles(FIXED_DT);
+        acc -= FIXED_DT;
+      }
+    } else if (ui.showInv) {
       updateInvHover();
       acc = 0;
     } else {
