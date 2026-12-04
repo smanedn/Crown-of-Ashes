@@ -332,10 +332,16 @@ export function bSpawn(st, x, y, col, hp, spd) {
   });
 }
 
+export function pushEBullet(st, bullet) {
+  if (st.eBullets.length >= 300) return;
+  const id = st.nextEBulletId ? st.nextEBulletId++ : 0;
+  st.eBullets.push({ id, ...bullet });
+}
+
 export function bRing(st, e, n, spd, col, dmg, offset = 0) {
   for (let i = 0; i < n; i++) {
     const a = offset + (i / n) * Math.PI * 2;
-    st.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 6, dmg, life: 2.4, color: col });
+    pushEBullet(st, { x: e.x, y: e.y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: 6, dmg, life: 2.4, color: col });
   }
 }
 
@@ -343,12 +349,12 @@ export function bAimed(st, e, px, py, n, spread, spd, col, dmg) {
   const a = Math.atan2(py - e.y, px - e.x);
   for (let s = 0; s < n; s++) {
     const off = n === 1 ? 0 : (s - (n - 1) / 2) * spread;
-    st.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(a + off) * spd, vy: Math.sin(a + off) * spd, r: 5, dmg, life: 1.8, color: col });
+    pushEBullet(st, { x: e.x, y: e.y, vx: Math.cos(a + off) * spd, vy: Math.sin(a + off) * spd, r: 5, dmg, life: 1.8, color: col });
   }
 }
 
 export function bShootAt(st, e, angle, spd, col, dmg) {
-  st.eBullets.push({ x: e.x, y: e.y, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, r: 5, dmg, life: 2.2, color: col });
+  pushEBullet(st, { x: e.x, y: e.y, vx: Math.cos(angle) * spd, vy: Math.sin(angle) * spd, r: 5, dmg, life: 2.2, color: col });
 }
 
 export function bMoveToward(e, px, py, dt) {
@@ -450,7 +456,7 @@ export const BDEFS = {
     upd(e,dt,st){
       const p=getBossTarget(st,e);if(!p)return;
       e.t+=dt;e.sA+=dt*5;
-      if(e.t>0.25){e.t=0;bRing(st,e,6,235,'#aaa',12,e.sA);bAimed(st,e,p.x,p.y,3,0.15,310,'#fff',15);for(let i=0;i<2;i++){const a=st.rng.combat.next()*Math.PI*2;st.eBullets.push({x:e.x,y:e.y,vx:Math.cos(a)*270,vy:Math.sin(a)*270,r:5,dmg:10,life:2,color:'#666'});}}
+      if(e.t>0.25){e.t=0;bRing(st,e,6,235,'#aaa',12,e.sA);bAimed(st,e,p.x,p.y,3,0.15,310,'#fff',15);for(let i=0;i<2;i++){const a=st.rng.combat.next()*Math.PI*2;pushEBullet(st,{x:e.x,y:e.y,vx:Math.cos(a)*270,vy:Math.sin(a)*270,r:5,dmg:10,life:2,color:'#666'});}}
       bMoveToward(e,p.x,p.y,dt);
       e.x=clamp(e.x,WALL+e.r,W-WALL-e.r);e.y=clamp(e.y,WALL+e.r,H-WALL-e.r);
     }},

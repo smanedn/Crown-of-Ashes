@@ -45,6 +45,12 @@ export function applySnapshotToWorld(world, snap, onlineMatch) {
       if (world.map[k]) world.map[k].visited = true;
     }
   }
+  if (Array.isArray(snap.clearedRooms)) {
+    for (let i = 0; i < snap.clearedRooms.length; i++) {
+      const k = snap.clearedRooms[i];
+      if (world.map[k]) world.map[k].cleared = true;
+    }
+  }
 
   const room = world.map[world.currentRoom];
   if (room) {

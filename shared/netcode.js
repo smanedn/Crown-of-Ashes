@@ -204,20 +204,30 @@ export function lerpSnapshot(aSnap, bSnap, k, dtFromASec = 0) {
     return bb;
   });
 
-  // Enemy bullets move linearly: extrapolate from snapshot A or render B cleanly
-  const eBullets = (aSnap.eBullets && dtFromASec > 0 && clampedK < 0.99
-    ? aSnap.eBullets
-    : (bSnap.eBullets || [])
-  ).map(eb => {
-    if (aSnap.eBullets && dtFromASec > 0 && clampedK < 0.99) {
-      return {
-        ...eb,
-        x: eb.x + (eb.vx || 0) * dtFromASec,
-        y: eb.y + (eb.vy || 0) * dtFromASec,
-      };
-    }
-    return eb;
-  });
+  // Enemy bullets: interpolate by id when available, else extrapolate linearly from A
+  const hasEBulletIds = (bSnap.eBullets || []).some(b => b.id);
+  let eBullets;
+  if (hasEBulletIds) {
+    const aEBullets = new Map((aSnap.eBullets || []).filter(b => b.id).map(b => [b.id, b]));
+    eBullets = (bSnap.eBullets || []).map(eb => {
+      const aeb = eb.id ? aEBullets.get(eb.id) : null;
+      if (aeb) {
+        return {
+          ...eb,
+          x: lerp(aeb.x, eb.x, clampedK),
+          y: lerp(aeb.y, eb.y, clampedK),
+        };
+      }
+      return eb;
+    });
+  } else {
+    const useA = aSnap.eBullets && dtFromASec > 0 && clampedK < 0.99;
+    eBullets = (useA ? aSnap.eBullets : (bSnap.eBullets || [])).map(eb =>
+      useA
+        ? { ...eb, x: eb.x + (eb.vx || 0) * dtFromASec, y: eb.y + (eb.vy || 0) * dtFromASec }
+        : eb
+    );
+  }
 
   return {
     ...bSnap,

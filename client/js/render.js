@@ -537,6 +537,21 @@ function drawGame() {
     if (!p) return;
     const ch = CHARS[p.charIdx];
     const pcol = (!client.onlineMatch && pi === 1) ? '#f80' : ch.color;
+    if (p.hp <= 0) {
+      if (client.onlineMatch) {
+        const spec = client.onlineMatch.players?.find(s => s.id === p.id);
+        ctx.globalAlpha = 0.35 * al;
+        ctx.fillStyle = '#555';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e44'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('☠', p.x, p.y + 4);
+        ctx.fillStyle = '#999'; ctx.font = '8px monospace';
+        ctx.fillText(spec?.name || p.id, p.x, p.y - p.r - 4);
+        ctx.textAlign = 'left';
+        ctx.globalAlpha = al;
+      }
+      return;
+    }
     const isNyx = ch.id === 'nyx';
     const flicker = p.invincible > 0 && Math.floor(p.invincible / 0.06) % 2 === 0;
     const nAlpha = (isNyx && p.invincible > 0) ? 0.2 : flicker ? 0.35 : 1;
@@ -626,6 +641,35 @@ function drawHUD() {
       ctx.fillText('♥', 4 + i * 13, 35);
     }
     ctx.fillStyle = '#f80'; ctx.font = '9px monospace'; ctx.fillText('Nox', h2 * 13 + 6, 35);
+  } else if (client.onlineMatch && world.players.length > 1) {
+    const teammates = world.players.filter(pl => pl && pl.id !== client.onlineMatch.localPlayerId);
+    if (teammates.length) {
+      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(0, 24, W, 14);
+      let tx = 6;
+      teammates.forEach(tp => {
+        const spec = client.onlineMatch.players?.find(s => s.id === tp.id);
+        const name = (spec?.name || tp.id).slice(0, 10);
+        const alive = tp.hp > 0;
+        ctx.fillStyle = alive ? (CHARS[tp.charIdx]?.color || '#ccc') : '#777';
+        ctx.font = 'bold 9px monospace';
+        ctx.fillText(`${alive ? '●' : '☠'} ${name}`, tx, 34);
+        tx += 76;
+        ctx.fillStyle = '#1a1a1a'; ctx.fillRect(tx, 27, 46, 7);
+        ctx.fillStyle = !alive ? '#555' : tp.hp / tp.maxHp > 0.5 ? '#4c4' : tp.hp / tp.maxHp > 0.25 ? '#fa0' : '#e44';
+        ctx.fillRect(tx, 27, 46 * Math.max(0, tp.hp / tp.maxHp), 7);
+        tx += 58;
+      });
+    }
+  }
+
+  if (client.onlineMatch && p && p.hp <= 0 && world.status === 'playing') {
+    ctx.fillStyle = 'rgba(20, 0, 0, 0.78)';
+    ctx.fillRect(W / 2 - 210, H - 46, 420, 20);
+    ctx.fillStyle = '#f88';
+    ctx.font = 'bold 10px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('☠ SEI CADUTO — Spettatore (rinasci al prossimo piano)', W / 2, H - 33);
+    ctx.textAlign = 'left';
   }
 
   ctx.fillStyle = 'rgba(0,0,0,0.72)'; ctx.fillRect(0, H - 20, W, 20);
@@ -846,7 +890,7 @@ function drawDebugOverlay() {
   const lines = [
     `DEBUG [F3] · MODE: ${match ? `ONLINE (${match.code})` : 'LOCAL'}`,
     `PING: ${netState.pingMs !== null ? `${netState.pingMs} ms` : '—'}  |  TICK: ${match ? match.lastServerTick : (client.world?.tick ?? 0)}`,
-    `SNAP: ${netState.lastSnapBytes} B  |  INTERP BUF: ${bufLen} (100ms delay)`,
+    `SNAP: ${netState.lastSnapBytes} B  |  INTERP BUF: ${bufLen}  |  EV: ${match ? match.eventCount || 0 : 0}`,
     `UNCONFIRMED INPUTS: ${pred.pendingCount}`,
     `PRED ERR: avg ${pred.avgErrorPx.toFixed(1)} px  (last ${pred.lastErrorPx.toFixed(1)} px)`,
     `LAG SIM [F4]: ${netSim.enabled ? `ON (${netSim.delayMs}ms ±${netSim.jitterMs}, ${(netSim.lossRate * 100).toFixed(0)}% loss, drop ${netSim.droppedInputs}/${netSim.droppedSnaps})` : 'OFF'}`,

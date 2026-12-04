@@ -115,6 +115,11 @@ export function spawnEnemies(world, isBoss) {
     const bossId = BDEFS[fl.bossId] ? fl.bossId : 'slime';
     const def = BDEFS[bossId];
     const lvl = world.floorIdx + 1;
+    const baseHp = def.hpB + lvl * 55;
+    const coopScale = world.onlineMode && world.players.length > 1
+      ? 1 + (world.players.length - 1) * 0.45
+      : 1;
+    const bossHp = Math.round(baseHp * coopScale);
     const e = {
       id: world.nextEntityId++,
       x: W / 2,
@@ -123,8 +128,8 @@ export function spawnEnemies(world, isBoss) {
       bossId,
       elite: false,
       r: def.r,
-      hp: def.hpB + lvl * 55,
-      maxHp: def.hpB + lvl * 55,
+      hp: bossHp,
+      maxHp: bossHp,
       spd: def.spdB + lvl * 5,
       color: def.color,
       isBoss: true,
@@ -265,6 +270,7 @@ export function hurtPlayer(world, p, dmg) {
       return;
     }
     p.hp = 0;
+    world.events.push({ type: 'playerDied', playerId: p.id });
   }
 }
 
@@ -436,11 +442,21 @@ export function killEnemy(world, room, i, e, killer) {
   if (room.enemies.length === 0) {
     room.cleared = true;
     const bonus = 2 + Math.floor(world.floorIdx * 0.8) + Math.floor(rngLoot.next() * 3);
-    primary.coins += bonus;
-    world.totalCoins += bonus;
+    if (world.onlineMode) {
+      for (let pi = 0; pi < world.players.length; pi++) {
+        const pl = world.players[pi];
+        if (pl && pl.hp > 0) pl.coins += bonus;
+      }
+      world.totalCoins += bonus;
+    } else {
+      primary.coins += bonus;
+      world.totalCoins += bonus;
+    }
+    world.events.push({ type: 'roomCleared', roomKey: world.currentRoom, roomType: room.type, bonus });
     if (room.type === 'boss') {
       room.trapdoor = true;
       world.events.push({ type: 'bossDefeated', bossName: e.bossName || 'Boss', floorIdx: world.floorIdx });
+      world.events.push({ type: 'trapdoorOpened', roomKey: world.currentRoom });
       if (world.floorIdx >= WIN_FLOOR) {
         world.status = 'endlesschoice';
         world.events.push({ type: 'endlessChoice' });

@@ -1,5 +1,6 @@
 import {
   PROTOCOL_VERSION,
+  MAX_SERVER_MSG_BYTES,
   MSG,
   encodeMsg,
   decodeMsg,
@@ -184,7 +185,7 @@ export function connect(rawName) {
 
   socket.addEventListener('message', (ev) => {
     if (ws !== socket) return;
-    const decoded = decodeMsg(ev.data);
+    const decoded = decodeMsg(ev.data, MAX_SERVER_MSG_BYTES);
     if (decoded.error) return;
     const { msg } = decoded;
 

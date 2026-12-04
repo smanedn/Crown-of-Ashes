@@ -293,7 +293,15 @@ export class Room {
     }
 
     const forceSnap = events.some(
-      e => e.type === 'floorChanged' || e.type === 'gameOver' || e.type === 'endlessChoice'
+      e =>
+        e.type === 'roomEntered' ||
+        e.type === 'roomCleared' ||
+        e.type === 'bossDefeated' ||
+        e.type === 'trapdoorOpened' ||
+        e.type === 'playerDied' ||
+        e.type === 'floorChanged' ||
+        e.type === 'gameOver' ||
+        e.type === 'endlessChoice'
     );
     if (forceSnap || this.world.tick % SNAPSHOT_EVERY === 0) {
       this.broadcastSnapshot();
@@ -341,6 +349,7 @@ export class Room {
       cleared: room ? room.cleared : false,
       trapdoor: room ? room.trapdoor : false,
       visited: Object.keys(world.map).filter(k => world.map[k].visited),
+      clearedRooms: Object.keys(world.map).filter(k => world.map[k].cleared),
       transition: world.transition ? { phase: world.transition.phase, t: r3(world.transition.t) } : null,
       msg: world.msg && world.msg.t > 0
         ? { text: world.msg.text, color: world.msg.color, t: r1(world.msg.t) }
@@ -399,6 +408,7 @@ export class Room {
         color: b.color,
       })),
       eBullets: world.eBullets.map(b => ({
+        id: b.id || 0,
         x: r1(b.x),
         y: r1(b.y),
         vx: r1(b.vx),

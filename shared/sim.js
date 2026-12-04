@@ -1,7 +1,7 @@
 import { W, H, WALL, DP, OPP, DIR, WIN_FLOOR } from './constants.js';
 import { clamp, dist2, rectCircle } from './math.js';
 import { makeRng, floorSeed, makeSubsystemRngs } from './rng.js';
-import { CHARS, RARITY, ET, BDEFS, getFloor } from './data.js';
+import { CHARS, RARITY, ET, BDEFS, getFloor, pushEBullet } from './data.js';
 import {
   mkPlayer,
   addItem,
@@ -63,6 +63,7 @@ export function createWorld({ charIdx = 0, runSeed = 1, floorIdx = 0, playerSpec
     status: 'playing', // 'playing' | 'gameover' | 'endlesschoice'
     onlineMode: Boolean(onlineMode),
     nextEntityId: 1,
+    nextEBulletId: 1,
     rng,
   };
 
@@ -186,9 +187,17 @@ export function nextFloor(world) {
   for (let i = 0; i < world.players.length; i++) {
     const p = world.players[i];
     if (!p) continue;
-    p.x = W / 2 + (world.isCoop ? (i === 0 ? -20 : 20) : 0);
+    const spread = world.onlineMode
+      ? (i - (world.players.length - 1) / 2) * 24
+      : (world.isCoop ? (i === 0 ? -20 : 20) : 0);
+    p.x = W / 2 + spread;
     p.y = H / 2;
-    p.hp = Math.min(p.hp + 22, p.maxHp);
+    if (world.onlineMode && p.hp <= 0) {
+      p.hp = Math.max(1, Math.round(p.maxHp * 0.5));
+      world.events.push({ type: 'playerRevived', playerId: p.id, hp: p.hp });
+    } else {
+      p.hp = Math.min(p.hp + 22, p.maxHp);
+    }
   }
   world.bullets = [];
   world.eBullets = [];
@@ -201,7 +210,7 @@ export function nextFloor(world) {
     isE ? `∞ ${fl.name} — Piano ${world.floorIdx + 1}` : `${fl.name} — Piano ${world.floorIdx + 1}/${WIN_FLOOR + 1}`,
     isE ? '#c0f' : '#4af'
   );
-  world.events.push({ type: 'floorChanged', floorIdx: world.floorIdx });
+  world.events.push({ type: 'floorChanged', floorIdx: world.floorIdx, floorName: fl.name });
 }
 
 // ══ PURE FIXED-STEP SIMULATION ══
@@ -353,6 +362,13 @@ export function step(world, inputsByPlayerId = {}, dt) {
       const it = room.items[i];
       if (dist2(p.x, p.y, it.x, it.y) < (p.r + it.r) * (p.r + it.r)) {
         addItem(world, p, it.def);
+        world.events.push({
+          type: 'itemPickedUp',
+          playerId: p.id,
+          itemId: it.def.id,
+          itemName: it.def.name,
+          rarity: it.def.rar || 'common',
+        });
         emitMsg(
           world,
           `${RARITY[it.def.rar || 'common'].label}: ${it.def.name} — ${it.def.desc}`,
@@ -514,7 +530,7 @@ export function step(world, inputsByPlayerId = {}, dt) {
         if (e.sCd <= 0) {
           e.sCd = e.sI * (0.75 + world.rng.combat.next() * 0.5);
           const a2 = Math.atan2(target.y - e.y, target.x - e.x);
-          world.eBullets.push({
+          pushEBullet(world, {
             x: e.x,
             y: e.y,
             vx: Math.cos(a2) * 270,

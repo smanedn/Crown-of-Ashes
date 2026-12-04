@@ -1,4 +1,5 @@
-import { W, H, DIR, OPP, ENTRY } from './constants.js';
+import { W, H, WALL, DIR, OPP, ENTRY } from './constants.js';
+import { clamp } from './math.js';
 import { ITEMS } from './data.js';
 import { spawnEnemies, emitMsg } from './entities.js';
 
@@ -201,11 +202,21 @@ export function enterRoom(world, key, fromDir) {
     const p = world.players[i];
     if (!p) continue;
     if (fromDir >= 0) {
-      p.x = ENTRY[fromDir].x + i * 22;
-      p.y = ENTRY[fromDir].y + i * 22;
+      if (world.onlineMode) {
+        const spread = (i - (world.players.length - 1) / 2) * 24;
+        const horizontal = fromDir === 0 || fromDir === 2;
+        const bx = ENTRY[fromDir].x + (horizontal ? spread : 0);
+        const by = ENTRY[fromDir].y + (horizontal ? 0 : spread);
+        p.x = clamp(bx, WALL + p.r + 4, W - WALL - p.r - 4);
+        p.y = clamp(by, WALL + p.r + 4, H - WALL - p.r - 4);
+      } else {
+        p.x = ENTRY[fromDir].x + i * 22;
+        p.y = ENTRY[fromDir].y + i * 22;
+      }
     } else {
-      p.x = W / 2 + i * 22;
-      p.y = H / 2 + i * 22;
+      const spread = world.onlineMode ? (i - (world.players.length - 1) / 2) * 24 : i * 22;
+      p.x = clamp(W / 2 + spread, WALL + p.r + 4, W - WALL - p.r - 4);
+      p.y = clamp(H / 2 + (world.onlineMode ? 0 : i * 22), WALL + p.r + 4, H - WALL - p.r - 4);
     }
   }
 
@@ -222,7 +233,8 @@ export function enterRoom(world, key, fromDir) {
   }
 
   // ── Treasure room ──
-  if (room.type === 'treasure' && !room.items.length && !room.cleared) {
+  if (room.type === 'treasure' && !room.items.length && !room.treasureOpened) {
+    room.treasureOpened = true;
     const pool = ITEMS.filter(i => i.rar === 'legendary' || i.rar === 'rare');
     const picks = [];
     while (picks.length < 2) {
@@ -230,7 +242,6 @@ export function enterRoom(world, key, fromDir) {
       if (!picks.find(p => p.id === def.id)) picks.push(def);
     }
     room.items = picks.map((def, i) => ({ x: W / 2 - 80 + i * 160, y: H / 2, r: 18, def }));
-    room.cleared = false;
   }
 
   // ── Shop ──
@@ -333,4 +344,13 @@ export function enterRoom(world, key, fromDir) {
   world.bullets = [];
   world.eBullets = [];
   world.scheduledBullets = [];
+
+  if (world.events) {
+    world.events.push({
+      type: 'roomEntered',
+      roomKey: key,
+      roomType: room.type,
+      bossName: room.enemies[0]?.bossName || null,
+    });
+  }
 }

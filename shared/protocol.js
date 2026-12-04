@@ -1,7 +1,8 @@
 // ══ NETWORK PROTOCOL CONSTANTS & HELPERS (v2.0) ══
 export const PROTOCOL_VERSION = 1;
 export const MAX_PLAYERS_PER_ROOM = 4;
-export const MAX_MSG_BYTES = 1024;
+export const MAX_MSG_BYTES = 1024;           // Client -> Server max message size
+export const MAX_SERVER_MSG_BYTES = 65536;   // Server -> Client max snapshot/event size
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export const ROOM_CODE_LEN = 4;
 
@@ -105,9 +106,9 @@ export function encodeMsg(type, payload = {}) {
   return JSON.stringify({ type, ...payload });
 }
 
-export function decodeMsg(raw) {
+export function decodeMsg(raw, maxBytes = MAX_MSG_BYTES) {
   const str = typeof raw === 'string' ? raw : raw.toString('utf8');
-  if (str.length > MAX_MSG_BYTES) {
+  if (str.length > maxBytes) {
     return { error: ERR.MSG_TOO_LARGE, message: 'Message exceeds maximum size.' };
   }
   let obj;

@@ -1,4 +1,4 @@
-import { FIXED_DT } from '../shared/constants.js';
+import { FIXED_DT, W, H } from '../shared/constants.js';
 import { getItemById } from '../shared/data.js';
 import { createWorld, step, hashWorldState } from '../shared/sim.js';
 import { applySnapshotToWorld } from '../shared/snapshot.js';
@@ -35,12 +35,28 @@ function hydrateServerPlayer(sp) {
 }
 
 function handleWorldEvents(events) {
+  if (client.onlineMatch) {
+    client.onlineMatch.eventCount = (client.onlineMatch.eventCount || 0) + events.length;
+  }
   for (let i = 0; i < events.length; i++) {
     const ev = events[i];
     if (ev.type === 'particle') {
       spawnParticles(ev.x, ev.y, ev.color, ev.count, ev.style);
     } else if (ev.type === 'floatText') {
       spawnFloatText(ev.x, ev.y, ev.text, ev.color);
+    } else if (ev.type === 'trapdoorOpened') {
+      spawnParticles(W / 2, H / 2, '#fa0', 14, 'ring');
+    } else if (ev.type === 'playerDied') {
+      const deadP = client.world?.players?.find(p => p.id === ev.playerId);
+      if (deadP) spawnParticles(deadP.x, deadP.y, '#e22', 16, 'burst');
+    } else if (ev.type === 'playerRevived') {
+      const revP = client.world?.players?.find(p => p.id === ev.playerId);
+      if (revP) {
+        spawnParticles(revP.x, revP.y, '#4f4', 12, 'ring');
+        spawnFloatText(revP.x, revP.y - 14, 'REVIVED!', '#4f4');
+      }
+    } else if (ev.type === 'roomEntered' && ev.roomType === 'boss' && ev.bossName && client.world) {
+      client.world.msg = { text: `⚠ BOSS: ${ev.bossName}`, color: '#f80', t: 2.4 };
     } else if (ev.type === 'floorChanged') {
       client.particles = [];
       if (!client.onlineMatch) saveCurrentRun(true, true);
@@ -85,6 +101,7 @@ onMatchStart((matchInfo) => {
     lastAuthRoom: world.currentRoom,
     lastAuthFloor: world.floorIdx,
     snapCount: 0,
+    eventCount: 0,
   };
   client.particles = [];
   client.inputSeq = 0;
